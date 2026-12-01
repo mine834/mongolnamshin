@@ -11,7 +11,7 @@ const data = {
   mn: {
     nav: ["Аяллууд", "Бидний тухай", "Үйлчилгээ", "Түүх", "Холбоо барих"],
     action: "Аялал үзэх", heroTop: "MONGOL NAMSHIN · SINCE 2005", hero: ["Beyond", "Travel."],
-    heroText: "Монгол ба дэлхийг холбосон аялал, соёл, бизнесийн шинэ боломж.", discover: "Дэлгэрэнгүй танилцах", scroll: "ДООШ ГҮЙЛГЭХ ↓",
+    heroText: "Монгол–Солонгосын аялал жуулчлал, бизнес, үйлчилгээний хамтын ажиллагаа.", discover: "Дэлгэрэнгүй танилцах", scroll: "ДООШ ГҮЙЛГЭХ ↓",
     featured: "01 / ОНЦЛОХ АЯЛАЛ", featureTitle: "Аяллаас илүү туршлага.",
     featureDesc: "Доорх аяллын багцууд нь K-Gate-ийн нийтэлсэн жишиг хөтөлбөрүүд. MONGOL NAMSHIN-ийн өөрийн баталгаат санал, үнэ биш.",
     source: "K-Gate-ийн мэдээлэл", air: "Нислэгийн тийз тусдаа", view: "Хөтөлбөр үзэх", close: "Хаах", previous: "Өмнөх", next: "Дараагийн",
@@ -20,22 +20,27 @@ const data = {
       { title:"Канвон бүсийн аялал", kind:"КАНВОН · СОЁЛ · КАМПУС", date:"2027.01.04–08 · 5 өдөр", route:"Инчон → Каннын → Сөүл → Инчон", detail:"Канвоны их сургуулиуд, далайн эрэг, хотын амьдралтай танилцах хөтөлбөр." },
       { title:"Media Arts өвлийн сургалт", kind:"СЭЖОН · МЕДИА УРЛАГ", date:"2027.01.11–19 · 9 өдөр", route:"Инчон → Сэжон → Инчон", detail:"Медиа урлагийн боловсрол, бүтээлч туршлагатай танилцах өвлийн хөтөлбөр." },
     ],
-    aboutOverline: "02 / КОМПАНИЙН ТУХАЙ", aboutTitle: "Хил дамнасан итгэлцэл.", aboutCopy: "MONGOL NAMSHIN нь компанийн танилцуулгад дурдсанаар 2005 оноос Монгол, БНСУ-ын хооронд боловсрол, аялал жуулчлал болон бизнесийн чиглэлээр үйл ажиллагаа өргөжүүлсэн байгууллага юм. Аяллаас гадна орчуулга, хүний нөөцийн үйлчилгээ, байгууллагын үйл ажиллагааны дэмжлэг зэрэг чиглэлүүдийг танилцуулдаг.",
+    aboutOverline: "02 / КОМПАНИЙН ТУХАЙ", aboutTitle: "Хил дамнасан итгэлцэл.", aboutCopy: "«Монгол Намшин» ХХК нь Монгол, БНСУ-ын хооронд аялал жуулчлал, бизнесийн хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлт зэрэг чиглэлээр үйл ажиллагаа эрхэлдэг үндсэн компани юм. Компанийн танилцуулгад үйл ажиллагааны эхлэлийг 2005 он гэж тэмдэглэсэн. БНСУ-ын Элчин сайдын яам болон бусад байгууллагатай холбоотой үйлчилгээний хүрээ, эрх олголтыг албан ёсоор баталгаажуулж байж дэлгэрэнгүй нийтэлнэ.",
     years: "ҮЙЛ АЖИЛЛАГААНЫ ЭХЛЭЛ", bridge: "МОНГОЛ · БНСУ", quote: "Хүмүүс, соёл, боломжуудыг хооронд нь холбоно.",
-    servicesOverline: "03 / ЧИГЛЭЛҮҮД", servicesTitle: "Нэг холбоо. Олон боломж.", servicesIntro: "Танилцуулгад дурдсан бизнесийн чиглэлүүд. Тухайн үйлчилгээний идэвхтэй нөхцөлийг холбогдож лавлана уу.",
+    servicesOverline: "03 / ЧИГЛЭЛҮҮД", servicesTitle: "Монгол Намшин ХХК-ийн үйл ажиллагаа.", servicesIntro: "«Монгол Намшин» ХХК-ийн үндсэн үйл ажиллагааны чиглэлүүд.",
     services: [
-      {title:"Аялал жуулчлал",desc:"Монгол дахь inbound аялал, гадаад аялал, хөтөч, байгууллагын болон захиалгат хөтөлбөр."},
-      {title:"Боловсрол ба хүний нөөц",desc:"Суралцах, сургалт, хүний нөөц бэлтгэх болон Монгол–Солонгосын хамтын ажиллагааны хөтөлбөрүүд."},
-      {title:"Орчуулга, бичиг баримт",desc:"Монгол–Солонгосын албан бичиг, визийн материал болон төрөл бүрийн мэргэжлийн орчуулгын үйлчилгээ."},
-      {title:"Арга хэмжээ, бизнес дэмжлэг",desc:"Үзэсгэлэн, бизнес уулзалт, арга хэмжээний зохион байгуулалт, зочин төлөөлөгчийн үйлчилгээ."},
-      {title:"Тээвэр, захиалга",desc:"Автомашин түрээс, нислэг, зочид буудал, газар дээрх аяллын зохион байгуулалт."},
-      {title:"Бизнесийн хамтын ажиллагаа",desc:"Хил дамнасан бизнесийн харилцаа, түншлэл, төслийн уялдаа холбоо."},
+      {title:"Аялал жуулчлал",desc:"Дотоод, гадаад аяллын зохион байгуулалт, аяллын хөтөлбөр, Монгол дахь жуулчны үйлчилгээ."},
+      {title:"БНСУ-тай холбоотой байгууллагын үйлчилгээ",desc:"Монгол–БНСУ-ын байгууллагын хамтын ажиллагаа болон холбогдох үйлчилгээ. Элчин сайдын яамны албан ёсны эрх, төлөөллийг баталгаажаагүй тул тийм статусыг зарлахгүй."},
+      {title:"Экспорт, импортын зөвлөгөө",desc:"Монгол–Солонгосын худалдаа, экспорт–импортын үйл ажиллагаатай холбоотой зөвлөх үйлчилгээ."},
+      {title:"Үл хөдлөх хөрөнгийн хөгжүүлэлт",desc:"Үл хөдлөх хөрөнгийн төсөл, бүтээн байгуулалт, хөгжүүлэлтийн чиглэл."},
+    ],
+    groupOverline:"КОМПАНИЙН БҮТЭЦ", groupTitle:"Нэг компани. Тодорхой чиглэлүүд.", groupIntro:"Охин компани, бизнесийн нэгж, үйлчилгээний брэндийг ялган танилцуулж байна.",
+    group: [
+      {type:"ОХИН КОМПАНИ",name:"OGCT LLC · Өү Жи Си Ти ХХК",desc:"Ажиллах хүчний аутсорсинг, худалдаа болон холбогдох бизнесийн үйлчилгээ."},
+      {type:"OGCT-ИЙН ХООЛ ҮЙЛЧИЛГЭЭ",name:"Balida Casual Pub",desc:"Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээний чиглэл."},
+      {type:"ВИЗИЙН ҮЙЛЧИЛГЭЭНИЙ НЭГЖ",name:"EZ-VISA & TOUR",desc:"Визийн материалтай холбоотой зөвлөгөө, үйлчилгээ хариуцсан нэгж. Элчин сайдын яамны албан ёсны төлөөлөгч гэж ойлгож болохгүй."},
+      {type:"АЯЛЛЫН БРЭНД",name:"Good Morning Tour",desc:"Аялал жуулчлалын хөтөлбөр, аяллын үйлчилгээг хариуцсан брэнд."},
     ],
     historyOverline: "04 / ТҮҮХЭН ЗАМНАЛ", historyTitle: "Өчигдөр эхэлсэн зам. Маргаашийн боломж.",
     history: [
       {year:"2005",text:"Компанийн үйл ажиллагааны эхлэл."},
       {year:"2012",text:"Монгол дахь аяллын чиглэлийн үйл ажиллагааг өргөжүүлсэн тухай танилцуулгад дурдсан."},
-      {year:"2014",text:"OGCT нэртэй холбоотой хүний нөөц, аяллын үйлчилгээний үйл ажиллагааг эхлүүлсэн тухай танилцуулсан."},
+      {year:"2014",text:"Компанийн танилцуулгад OGCT-ийн бизнес, хүний нөөцийн үйл ажиллагааны тухай дурдсан."},
       {year:"2016",text:"ASEM-ийн үеийн зохион байгуулалт, зочны үйлчилгээтэй холбоотой туршлага."},
       {year:"2022–2026",text:"Үзэсгэлэн, бизнес арга хэмжээ, Монгол–БНСУ-ын хамтарсан үйл ажиллагаанд оролцсон тухай танилцуулгад тэмдэглэсэн."},
     ],
@@ -44,27 +49,32 @@ const data = {
     footer: ["Аяллууд", "Компани", "Мэдээлэл"], footerDesc:"Travel · Culture · Business · Connection", rights:"Компанийн танилцуулгад үндэслэсэн веб загвар", note:"Аяллын үнэ, хугацаа нь гуравдагч эх сурвалжийн жишиг мэдээлэл бөгөөд өөрчлөгдөж болно.",
   },
   en: {
-    nav:["Tours","About","Services","History","Contact"],action:"Explore tours",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"Connecting Mongolia and the world through travel, culture and business.",discover:"Discover our company",scroll:"SCROLL TO EXPLORE ↓",
+    nav:["Tours","About","Services","History","Contact"],action:"Explore tours",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"Connecting Mongolia and Korea through tourism, business and services.",discover:"Discover our company",scroll:"SCROLL TO EXPLORE ↓",
     featured:"01 / FEATURED TRAVEL",featureTitle:"More than a journey.",featureDesc:"These example programmes and prices are published by K-Gate. They are not confirmed MONGOL NAMSHIN offerings.",source:"K-Gate source",air:"Flights excluded",view:"View programme",close:"Close",previous:"Previous",next:"Next",
     trip:[
       {title:"SKY 3 University Tour",kind:"SEOUL · UNIVERSITIES",date:"Jan 4–8, 2027 · 5 days",route:"Incheon → Seoul → Incheon",detail:"An educational visit to major universities and cultural landmarks in Seoul."},
       {title:"Gangwon Region Tour",kind:"GANGWON · CULTURE · CAMPUS",date:"Jan 4–8, 2027 · 5 days",route:"Incheon → Gangneung → Seoul → Incheon",detail:"Universities, seaside destinations and cultural experiences in Gangwon."},
       {title:"Media Arts Winter Programme",kind:"SEJONG · MEDIA ARTS",date:"Jan 11–19, 2027 · 9 days",route:"Incheon → Sejong → Incheon",detail:"A winter programme exploring media arts and creative education."},
     ],
-    aboutOverline:"02 / ABOUT THE COMPANY",aboutTitle:"Trust across borders.",aboutCopy:"According to its company profile, MONGOL NAMSHIN traces its activities to 2005 and has developed work connecting Mongolia and South Korea through education, tourism and business. The profile also presents translation, staffing support and event-related services alongside travel.",years:"PROFILE START YEAR",bridge:"MONGOLIA · KOREA",quote:"Connecting people, cultures and possibilities.",
-    servicesOverline:"03 / WHAT WE DO",servicesTitle:"One connection. Many possibilities.",servicesIntro:"Business areas described in the supplied company profile. Confirm current availability directly with the company.",
+    aboutOverline:"02 / ABOUT THE COMPANY",aboutTitle:"Trust across borders.",aboutCopy:"Mongol Namshin LLC is the parent company, operating across tourism, Mongolia–Korea business cooperation, import–export consulting and real estate development. Its profile traces its history to 2005. Details of any services relating to the Embassy of the Republic of Korea or other institutions are subject to formal verification.",years:"PROFILE START YEAR",bridge:"MONGOLIA · KOREA",quote:"Connecting people, cultures and possibilities.",
+    servicesOverline:"03 / WHAT WE DO",servicesTitle:"What Mongol Namshin LLC does.",servicesIntro:"Core business areas of the parent company, Mongol Namshin LLC.",
     services:[
-      {title:"Tourism & travel",desc:"Inbound Mongolia tours, outbound travel, guides, group and custom programmes."},
-      {title:"Education & staffing",desc:"Education, training, workforce development and cross-border cooperation."},
-      {title:"Translation & documents",desc:"Mongolian–Korean documents, visa paperwork and specialist translations."},
-      {title:"Events & business support",desc:"Exhibitions, business meetings, event coordination and delegate support."},
-      {title:"Transport & reservations",desc:"Car hire, flights, accommodation and local trip arrangements."},
-      {title:"Business partnerships",desc:"Cross-border business relations, partnerships and project coordination."},
+      {title:"Tourism",desc:"Domestic and international tours, travel programmes and visitor services in Mongolia."},
+      {title:"Korea-related institutional services",desc:"Mongolia–Korea institutional cooperation and related support. No embassy affiliation or authorization is claimed without verification."},
+      {title:"Import–export consulting",desc:"Consulting for trade and import–export activities involving Mongolia and Korea."},
+      {title:"Real estate development",desc:"Property development and related projects."},
+    ],
+    groupOverline:"COMPANY STRUCTURE",groupTitle:"One group. Clear roles.",groupIntro:"Distinguishing the subsidiary from service units and brands.",
+    group:[
+      {type:"SUBSIDIARY",name:"OGCT LLC",desc:"Workforce outsourcing, trade and related business services."},
+      {type:"OGCT FOOD SERVICE",name:"Balida Casual Pub",desc:"Food production, dining and hospitality operations."},
+      {type:"VISA SERVICE UNIT",name:"EZ-VISA & TOUR",desc:"Visa documentation advice and related services; not an official embassy representative."},
+      {type:"TOURISM BRAND",name:"Good Morning Tour",desc:"Travel programme and tourism service brand."},
     ],
     historyOverline:"04 / OUR JOURNEY",historyTitle:"Built over time. Looking ahead.",history:[
       {year:"2005",text:"The company profile records the beginning of operations."},
       {year:"2012",text:"Development of Mongolia-focused travel activity noted in the profile."},
-      {year:"2014",text:"Staffing and travel-related operations associated with OGCT described in the profile."},
+      {year:"2014",text:"The company profile describes OGCT-related business and staffing operations."},
       {year:"2016",text:"Experience supporting event and guest arrangements during ASEM in Mongolia."},
       {year:"2022–2026",text:"The profile records participation in exhibitions and Mongolia–Korea business activities."},
     ],
@@ -73,27 +83,32 @@ const data = {
     footer:["Tours","Company","Information"],footerDesc:"Travel · Culture · Business · Connection",rights:"Website concept based on supplied company materials",note:"The sample tour prices and schedules are third-party information and may change.",
   },
   ko: {
-    nav:["여행 상품","회사 소개","사업 분야","연혁","문의"],action:"여행 둘러보기",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"여행, 문화, 비즈니스를 통해 몽골과 세계를 연결합니다.",discover:"회사 소개 보기",scroll:"아래로 스크롤 ↓",
+    nav:["여행 상품","회사 소개","사업 분야","연혁","문의"],action:"여행 둘러보기",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.",discover:"회사 소개 보기",scroll:"아래로 스크롤 ↓",
     featured:"01 / 추천 여행",featureTitle:"여행 그 이상의 경험.",featureDesc:"아래 일정과 가격은 K-Gate에서 게시한 예시입니다. MONGOL NAMSHIN의 확정 상품이나 공식 가격이 아닙니다.",source:"K-Gate 원문",air:"항공권 별도",view:"일정 확인",close:"닫기",previous:"이전",next:"다음",
     trip:[
       {title:"SKY 3 대학 탐방",kind:"서울 · 대학교",date:"2027.01.04–08 · 5일",route:"인천 → 서울 → 인천",detail:"서울 주요 대학과 한국 문화를 살펴보는 교육 탐방 프로그램."},
       {title:"강원 지역 탐방",kind:"강원 · 문화 · 캠퍼스",date:"2027.01.04–08 · 5일",route:"인천 → 강릉 → 서울 → 인천",detail:"강원 지역 대학과 해변, 문화 명소를 탐방하는 프로그램."},
       {title:"미디어아트 겨울 교육",kind:"세종 · 미디어아트",date:"2027.01.11–19 · 9일",route:"인천 → 세종 → 인천",detail:"미디어아트와 창의 교육을 경험하는 겨울 프로그램."},
     ],
-    aboutOverline:"02 / 회사 소개",aboutTitle:"국경을 넘어 이어지는 신뢰.",aboutCopy:"제공해 주신 회사소개서에 따르면 MONGOL NAMSHIN은 2005년부터 몽골과 한국을 연결하는 교육, 관광, 비즈니스 관련 활동을 발전시켜 왔습니다. 관광 외에도 통번역, 인력 지원, 행사 운영 관련 서비스를 소개하고 있습니다.",years:"회사소개서상 시작 연도",bridge:"몽골 · 대한민국",quote:"사람과 문화, 새로운 기회를 연결합니다.",
-    servicesOverline:"03 / 사업 분야",servicesTitle:"하나의 연결, 다양한 가능성.",servicesIntro:"제공된 회사소개서에 기재된 사업 분야입니다. 현재 제공 여부와 조건은 회사에 직접 확인해 주세요.",
+    aboutOverline:"02 / 회사 소개",aboutTitle:"국경을 넘어 이어지는 신뢰.",aboutCopy:"몽골남신 유한회사는 관광, 한·몽 비즈니스 협력, 수출입 컨설팅, 부동산 개발 사업을 운영하는 모회사입니다. 회사 소개자료에는 2005년부터의 활동 이력이 기재되어 있습니다. 대한민국 대사관 및 기타 기관 관련 업무의 구체적인 범위는 공식 확인 후 안내합니다.",years:"회사소개서상 시작 연도",bridge:"몽골 · 대한민국",quote:"사람과 문화, 새로운 기회를 연결합니다.",
+    servicesOverline:"03 / 사업 분야",servicesTitle:"몽골남신 유한회사 사업 분야.",servicesIntro:"모회사 몽골남신 유한회사의 주요 사업 분야입니다.",
     services:[
-      {title:"관광·여행",desc:"몽골 인바운드 여행, 해외여행, 가이드, 단체 및 맞춤형 프로그램."},
-      {title:"교육·인력",desc:"교육, 연수, 인재 양성 및 한·몽 협력 프로그램."},
-      {title:"통번역·서류",desc:"한·몽 서류, 비자 관련 서류 및 전문 분야 번역 서비스."},
-      {title:"행사·비즈니스 지원",desc:"전시회, 비즈니스 미팅, 행사 운영 및 방문단 지원."},
-      {title:"교통·예약",desc:"차량 렌트, 항공권, 숙박 및 현지 일정 조정."},
-      {title:"비즈니스 협력",desc:"국제 비즈니스 네트워크, 협력사 및 프로젝트 연계."},
+      {title:"관광·여행",desc:"몽골 국내 및 해외여행 운영, 여행 프로그램과 방문객 지원 서비스."},
+      {title:"한국 관련 기관 협력 서비스",desc:"한·몽 기관 협력 및 관련 지원 업무. 대사관 공식 지정 또는 권한은 확인 없이 표기하지 않습니다."},
+      {title:"수출입 컨설팅",desc:"몽골과 한국 간 무역 및 수출입 관련 상담과 자문."},
+      {title:"부동산 개발",desc:"부동산 개발 및 관련 프로젝트."},
+    ],
+    groupOverline:"기업 구조",groupTitle:"각 사업의 역할을 명확하게.",groupIntro:"자회사와 서비스 부서, 브랜드를 구분하여 소개합니다.",
+    group:[
+      {type:"자회사",name:"OGCT LLC · 오지씨티",desc:"인력 아웃소싱, 무역 및 관련 비즈니스 서비스."},
+      {type:"OGCT 외식 사업",name:"Balida Casual Pub",desc:"식음료 제조, 외식 및 접객 서비스."},
+      {type:"비자 서비스 부서",name:"EZ-VISA & TOUR",desc:"비자 서류 상담 및 관련 서비스. 대사관 공식 대리기관이라는 의미는 아닙니다."},
+      {type:"관광 브랜드",name:"Good Morning Tour",desc:"관광 프로그램과 여행 서비스를 담당하는 브랜드."},
     ],
     historyOverline:"04 / 연혁",historyTitle:"쌓아온 경험, 이어갈 미래.",history:[
       {year:"2005",text:"회사소개서에 기재된 사업 시작 연도."},
       {year:"2012",text:"몽골 국내 관광 관련 사업 확대 내용 수록."},
-      {year:"2014",text:"OGCT 관련 인력·여행 사업 운영 내용 수록."},
+      {year:"2014",text:"회사소개서에 OGCT 관련 비즈니스 및 인력 사업이 소개됨."},
       {year:"2016",text:"몽골 ASEM 기간 행사 및 방문객 지원 경험."},
       {year:"2022–2026",text:"각종 전시·행사 및 한·몽 비즈니스 활동 이력 수록."},
     ],
@@ -147,6 +162,7 @@ export default function Home() {
         .mn .gallery{display:flex;height:590px;gap:9px;overflow:hidden}.mn .panel{position:relative;flex:0 0 14%;min-width:0;background:#233;border:0;transition:flex-basis .65s cubic-bezier(.23,1,.32,1);overflow:hidden}.mn .panel.current{flex:1 1 auto}.mn .panel img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.88)}.mn .panel:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0014 0%,transparent 38%,#001c 100%);pointer-events:none}.mn .panel-preview{position:absolute;inset:0;z-index:2;border:0;background:transparent;color:white;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 2px}.mn .panel-preview span:last-child{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;white-space:nowrap;max-height:380px;overflow:hidden}.mn .panel-preview b{font-size:16px}.mn .panel-content{position:absolute;left:0;bottom:0;z-index:2;color:white;padding:35px 40px;max-width:740px}.mn .panel-content h3{font-size:clamp(30px,4vw,54px);letter-spacing:-.05em;margin:13px 0}.mn .panel-content p{margin:7px 0;font-size:15px}.mn .panel-content .price{font-size:31px;font-weight:850;margin:17px 0}.mn .panel-content button{display:inline-flex;align-items:center;border:0;border-radius:999px;background:white;color:var(--ink);padding:13px 20px;font-size:14px;font-weight:750}.mn .fineprint{font-size:13px;color:#777;margin-top:15px}
         .mn .about{background:#f7f7f6}.mn .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.mn .about-visual{min-height:570px;background-image:url("https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1400&q=85");background-position:center;background-size:cover;position:relative}.mn .about-label{position:absolute;left:-25px;bottom:25px;background:var(--clay);color:#fff;padding:27px 35px;min-width:230px}.mn .about-label strong{display:block;font-size:66px;line-height:.9;letter-spacing:-.06em}.mn .about-label span{font-size:11px;letter-spacing:.15em}.mn .about-copy{font-size:18px;color:#4e5558}.mn .quote{font-size:23px;letter-spacing:-.03em;font-weight:800;margin:30px 0}
         .mn .business-intro{max-width:680px;font-size:17px;color:var(--muted)}.mn .business-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:45px 35px;margin-top:55px}.mn .business-card{padding-top:24px;border-top:1px solid #b8bfc0}.mn .business-card small{color:var(--clay);letter-spacing:.15em;font-weight:800}.mn .business-card h3{font-size:24px;letter-spacing:-.045em;margin:18px 0 10px}.mn .business-card p{color:#676d70;font-size:15px}
+        .mn .group-structure{background:#f7f7f6;padding:76px 0 90px}.mn .group-structure .heading{max-width:800px}.mn .group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:38px}.mn .group-card{border-top:2px solid var(--ink);background:#fff;padding:23px 20px;min-height:220px}.mn .group-card small{color:#9b604a;font-size:11px;font-weight:800;letter-spacing:.09em}.mn .group-card h3{font-size:22px;line-height:1.14;letter-spacing:-.04em;margin:17px 0 9px}.mn .group-card p{font-size:14px;color:var(--muted);line-height:1.6}
         .mn .history{background:var(--navy);color:white}.mn .history .eyebrow{color:#d9a388}.mn .timeline{margin-top:55px}.mn .timeline-row{display:grid;grid-template-columns:180px 1fr;border-top:1px solid #ffffff44;padding:27px 0;gap:38px}.mn .timeline-row strong{font-size:31px;letter-spacing:-.05em}.mn .timeline-row p{font-size:18px;margin:0;color:#d9d9dd}
         .mn .leader{background:#f7f7f6}.mn .leader-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}.mn .leader-card{padding:56px;background:#fff;border-left:8px solid var(--clay)}.mn .leader-card strong{display:block;font-size:27px}.mn .leader-card span{display:block;color:#777;margin-top:12px;font-size:14px}
         .mn .contact{background:#fff}
@@ -173,6 +189,7 @@ export default function Home() {
         @media(max-width:1100px){.mn .navlinks{gap:12px;font-size:12px}.mn .footer-cols{grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:24px}}
         @media(max-width:850px){.mn .wrap{width:min(100% - 36px,1200px)}.mn .navlinks{display:none;position:absolute;left:18px;right:18px;top:78px;background:#fff;padding:23px;flex-direction:column;align-items:flex-start;border:1px solid #ddd}.mn .navlinks.open{display:flex}.mn .mobileMenu{display:block}.mn .navrow{height:78px}.mn .hero{min-height:800px;padding-top:110px}.mn .hero-inner{display:block}.mn .hero-brand{font-size:clamp(65px,13vw,112px)}.mn .hero-right{padding-top:30px}.mn .hero-right h1{font-size:60px}.mn .hero-right p{font-size:16px;max-width:450px;margin:14px 0}.mn .hero-image{top:340px;background-position:50% 50%}.mn .section-top,.mn .about-grid,.mn .leader-grid,.mn .contact-grid{grid-template-columns:1fr;gap:30px}.mn .business-grid{grid-template-columns:repeat(2,1fr)}.mn .about-visual{min-height:430px}.mn .gallery{height:525px}.mn .panel-content{padding:24px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .footer-brandline{grid-column:1/-1}.mn .contact-side{padding-top:0}.mn .timeline-row{grid-template-columns:140px 1fr}}
         @media(max-width:550px){.mn .brand{font-size:15px}.mn .lang button{font-size:11px;padding:7px}.mn .hero-brand{font-size:clamp(56px,14.5vw,83px)}.mn .hero-right h1{font-size:53px}.mn .hero{min-height:740px}.mn .hero-image{top:365px}.mn .hero-bottom{font-size:9px}.mn section.content{padding:74px 0}.mn .heading{font-size:clamp(38px,11vw,57px)}.mn .gallery{height:495px;gap:5px}.mn .panel{flex-basis:11%}.mn .panel-preview{padding:16px 0}.mn .panel-preview span:last-child{font-size:10px;max-height:300px}.mn .panel-content{padding:18px 12px}.mn .panel-content h3{font-size:26px}.mn .panel-content p{font-size:12px}.mn .panel-content .price{font-size:24px}.mn .panel-content button{font-size:12px;padding:10px 12px}.mn .about-label{left:0;bottom:0;padding:20px}.mn .about-label strong{font-size:50px}.mn .business-grid{grid-template-columns:1fr}.mn .timeline-row{grid-template-columns:90px 1fr;gap:12px}.mn .timeline-row strong{font-size:22px}.mn .timeline-row p{font-size:14px}.mn .leader-card{padding:28px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;padding-bottom:45px}.mn .footer-col a{font-size:13px}.mn .footer-brandline{grid-column:1/-1}.mn .footer-mark{width:48px;height:48px;font-size:19px}.mn .contact-info{grid-template-columns:1fr}.mn .contact-disclaimer{grid-column:1}.mn .contact-photo{height:175px}.mn .contact-copy .heading{font-size:clamp(46px,12vw,64px)}}
+        @media(max-width:900px){.mn .group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mn .group-grid{grid-template-columns:1fr}.mn .group-card{min-height:0}}
         @media(prefers-reduced-motion:reduce){.mn .panel,.mn .pill{transition:none}}
       `}</style>
 
@@ -222,7 +239,12 @@ export default function Home() {
 
       <section className="content" id="services"><div className="wrap">
         <div className="eyebrow">{d.servicesOverline}</div><h2 className="heading">{d.servicesTitle}</h2><p className="business-intro">{d.servicesIntro}</p>
-        <div className="business-grid">{d.services.map((s,i)=><article key={i} className="business-card"><small>0{i+1} / 06</small><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
+        <div className="business-grid">{d.services.map((s,i)=><article key={i} className="business-card"><small>0{i+1} / 0{d.services.length}</small><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
+      </div></section>
+
+      <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
+        <div className="eyebrow">{d.groupOverline}</div><h2 id="group-title" className="heading">{d.groupTitle}</h2><p className="business-intro">{d.groupIntro}</p>
+        <div className="group-grid">{d.group.map((g,i)=><article className="group-card" key={i}><small>{g.type}</small><h3>{g.name}</h3><p>{g.desc}</p></article>)}</div>
       </div></section>
 
       <section className="content history" id="history"><div className="wrap">
