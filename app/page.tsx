@@ -133,7 +133,7 @@ export default function Home() {
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
   const d = data[lang];
-  const navIds = ["tours", "about", "services", "history", "contact"];
+  const navIds = ["tours", "history", "services", "history", "contact"];
   const historyLead = lang === "mn"
     ? "2005 оноос эхэлсэн энэ замнал нь аялал жуулчлал, Монгол–БНСУ-ын бизнесийн хамтын ажиллагаа, OGCT охин компани болон үйлчилгээний брэндүүдийн өсөлтөөр үргэлжилж байна."
     : lang === "en"
@@ -280,11 +280,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="content about" id="about"><div className="wrap about-grid">
-        <div className="about-visual" role="img" aria-label="Cityscape"><div className="about-label"><strong>2005</strong><span>{d.years}</span></div></div>
-        <div><div className="eyebrow">{d.aboutOverline}</div><h2 className="heading">{d.aboutTitle}</h2><p className="about-copy">{d.aboutCopy}</p><div className="quote">“{d.quote}”</div><div className="eyebrow" style={{color:"#bc7155"}}>{d.bridge}</div></div>
-      </div></section>
-
       <section className="content services-showcase" id="services">
         <div className="wrap services-head">
           <div className="eyebrow">{d.servicesOverline}</div>
@@ -354,7 +349,7 @@ export default function Home() {
 
       <footer className="footer"><div className="wrap">
         <div className="footer-cols"><div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
-          {d.footer.map((title,i)=><div className="footer-col" key={title}><strong>{title}</strong>{i===0?<><a href="#tours">{d.trip[0].title}</a><a href="#tours">{d.trip[1].title}</a><a href="#tours">{d.trip[2].title}</a></>:i===1?<><a href="#about">{d.nav[1]}</a><a href="#history">{d.nav[3]}</a></>:i===2?<><a href="#services">{d.nav[2]}</a><a href={`mailto:${companyEmail}`}>{d.email}</a><a href={`tel:${companyPhone}`}>{d.phone}</a></>:null}</div>)}
+          {d.footer.map((title,i)=><div className="footer-col" key={title}><strong>{title}</strong>{i===0?<><a href="#tours">{d.trip[0].title}</a><a href="#tours">{d.trip[1].title}</a><a href="#tours">{d.trip[2].title}</a></>:i===1?<><a href="#history">{d.nav[1]}</a><a href="#history">{d.nav[3]}</a></>:i===2?<><a href="#services">{d.nav[2]}</a><a href={`mailto:${companyEmail}`}>{d.email}</a><a href={`tel:${companyPhone}`}>{d.phone}</a></>:null}</div>)}
         </div><div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><span>{d.rights}</span><div className="social-links"><a href="#contact" aria-label="Contact MONGOL NAMSHIN">{d.nav[4]} ↗</a><a href="#top">↑ TOP</a></div></div><p style={{fontSize:11,color:"#888",marginTop:16}}>{d.note}</p>
       </div></footer>
 
