@@ -233,6 +233,12 @@ export default function Home() {
         <div className="hero-bottom wrap"><span>TRAVEL · CULTURE · DISCOVERY</span><span>{d.scroll}</span></div>
       </section>
 
+      <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
+        <div className="eyebrow">{d.groupOverline}</div><h2 id="group-title" className="heading">{d.groupTitle}</h2><p className="business-intro">{d.groupIntro}</p>
+        <div className="group-grid">{d.group.map((g,i)=><article className="group-card" key={i}><small>{g.type}</small><h3>{g.name}</h3><p>{g.desc}</p></article>)}</div>
+      </div></section>
+
+      
       <section className="content" id="tours">
         <div className="wrap">
           <div className="section-top"><div className="eyebrow">{d.featured}</div><div><h2 className="heading">{d.featureTitle}</h2><p>{d.featureDesc}</p></div></div>
@@ -256,11 +262,6 @@ export default function Home() {
       <section className="content" id="services"><div className="wrap">
         <div className="eyebrow">{d.servicesOverline}</div><h2 className="heading">{d.servicesTitle}</h2><p className="business-intro">{d.servicesIntro}</p>
         <div className="business-grid">{d.services.map((s,i)=><article key={i} className="business-card"><small>0{i+1} / 0{d.services.length}</small><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
-      </div></section>
-
-      <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
-        <div className="eyebrow">{d.groupOverline}</div><h2 id="group-title" className="heading">{d.groupTitle}</h2><p className="business-intro">{d.groupIntro}</p>
-        <div className="group-grid">{d.group.map((g,i)=><article className="group-card" key={i}><small>{g.type}</small><h3>{g.name}</h3><p>{g.desc}</p></article>)}</div>
       </div></section>
 
       <section className="content history" id="history"><div className="wrap">
