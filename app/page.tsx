@@ -163,6 +163,28 @@ export default function Home() {
         .mn .about{background:#f7f7f6}.mn .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.mn .about-visual{min-height:570px;background-image:url("https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1400&q=85");background-position:center;background-size:cover;position:relative}.mn .about-label{position:absolute;left:-25px;bottom:25px;background:var(--clay);color:#fff;padding:27px 35px;min-width:230px}.mn .about-label strong{display:block;font-size:66px;line-height:.9;letter-spacing:-.06em}.mn .about-label span{font-size:11px;letter-spacing:.15em}.mn .about-copy{font-size:18px;color:#4e5558}.mn .quote{font-size:23px;letter-spacing:-.03em;font-weight:800;margin:30px 0}
         .mn .business-intro{max-width:680px;font-size:17px;color:var(--muted)}.mn .business-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:45px 35px;margin-top:55px}.mn .business-card{padding-top:24px;border-top:1px solid #b8bfc0}.mn .business-card small{color:var(--clay);letter-spacing:.15em;font-weight:800}.mn .business-card h3{font-size:24px;letter-spacing:-.045em;margin:18px 0 10px}.mn .business-card p{color:#676d70;font-size:15px}
         .mn .group-structure{background:#f7f7f6;padding:76px 0 90px}.mn .group-structure .heading{max-width:800px}.mn .group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:38px}.mn .group-card{border-top:2px solid var(--ink);background:#fff;padding:23px 20px;min-height:220px}.mn .group-card small{color:#9b604a;font-size:11px;font-weight:800;letter-spacing:.09em}.mn .group-card h3{font-size:22px;line-height:1.14;letter-spacing:-.04em;margin:17px 0 9px}.mn .group-card p{font-size:14px;color:var(--muted);line-height:1.6}
+        /* Editorial business units: three photography-led panels, no white card grid. */
+        .mn .group-structure{background:#f8f8f6;padding:105px 0 110px}
+        .mn .group-structure .structure-title{max-width:1100px}
+        .mn .structure-features{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:500px 420px;gap:20px;margin-top:42px}
+        .mn .structure-feature{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;background:#111;min-width:0}
+        .mn .structure-tour{grid-column:1/-1}
+        .mn .structure-media,.mn .structure-shade{position:absolute;inset:0}
+        .mn .structure-media{background-size:cover;background-position:center;transform:scale(1.01);transition:transform .8s cubic-bezier(.22,1,.36,1)}
+        .mn .structure-feature:hover .structure-media{transform:scale(1.065)}
+        .mn .structure-ogct .structure-media{background-image:url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1300&q=85")}
+        .mn .structure-visa .structure-media{background-image:url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1300&q=85")}
+        .mn .structure-tour .structure-media{background-image:url("https://images.unsplash.com/photo-1533130061792-64b345e4d833?auto=format&fit=crop&w=1800&q=85")}
+        .mn .structure-shade{background:linear-gradient(180deg,rgba(3,8,14,.25),rgba(3,8,14,.15) 40%,rgba(3,8,14,.88) 100%)}
+        .mn .structure-content{position:absolute;inset:auto 0 0;z-index:2;padding:38px 42px 40px;color:#fff;max-width:820px}
+        .mn .structure-tag{font-size:12px;letter-spacing:.14em;font-weight:750;color:#e8dad1}
+        .mn .structure-content h3{font-size:clamp(31px,3.5vw,53px);letter-spacing:-.055em;line-height:1.03;margin:19px 0 14px}
+        .mn .structure-content p{color:#e5e6e7;font-size:16px;max-width:660px;margin:0;line-height:1.64}
+        .mn .structure-subservice{display:flex;gap:8px;flex-direction:column;margin-top:20px;padding:16px 0 0;border-top:1px solid #ffffff55}
+        .mn .structure-subservice span{font-size:18px;font-weight:800}
+        .mn .structure-subservice small{font-size:13px;color:#d8dbde;line-height:1.5}
+        @media(max-width:800px){.mn .structure-features{grid-template-columns:1fr;grid-template-rows:none}.mn .structure-feature,.mn .structure-tour{grid-column:auto;min-height:430px}.mn .structure-content{padding:24px}.mn .structure-content h3{font-size:35px}}
+        @media(prefers-reduced-motion:reduce){.mn .structure-media{transition:none}}
         .mn .history{background:var(--navy);color:white}.mn .history .eyebrow{color:#d9a388}.mn .timeline{margin-top:55px}.mn .timeline-row{display:grid;grid-template-columns:180px 1fr;border-top:1px solid #ffffff44;padding:27px 0;gap:38px}.mn .timeline-row strong{font-size:31px;letter-spacing:-.05em}.mn .timeline-row p{font-size:18px;margin:0;color:#d9d9dd}
         .mn .leader{background:#f7f7f6}.mn .leader-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}.mn .leader-card{padding:56px;background:#fff;border-left:8px solid var(--clay)}.mn .leader-card strong{display:block;font-size:27px}.mn .leader-card span{display:block;color:#777;margin-top:12px;font-size:14px}
         .mn .contact{background:#fff}
@@ -233,12 +255,6 @@ export default function Home() {
         <div className="hero-bottom wrap"><span>TRAVEL · CULTURE · DISCOVERY</span><span>{d.scroll}</span></div>
       </section>
 
-      <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
-        <div className="eyebrow">{d.groupOverline}</div><h2 id="group-title" className="heading">{d.groupTitle}</h2><p className="business-intro">{d.groupIntro}</p>
-        <div className="group-grid">{d.group.map((g,i)=><article className="group-card" key={i}><small>{g.type}</small><h3>{g.name}</h3><p>{g.desc}</p></article>)}</div>
-      </div></section>
-
-      
       <section className="content" id="tours">
         <div className="wrap">
           <div className="section-top"><div className="eyebrow">{d.featured}</div><div><h2 className="heading">{d.featureTitle}</h2><p>{d.featureDesc}</p></div></div>
@@ -262,6 +278,42 @@ export default function Home() {
       <section className="content" id="services"><div className="wrap">
         <div className="eyebrow">{d.servicesOverline}</div><h2 className="heading">{d.servicesTitle}</h2><p className="business-intro">{d.servicesIntro}</p>
         <div className="business-grid">{d.services.map((s,i)=><article key={i} className="business-card"><small>0{i+1} / 0{d.services.length}</small><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
+      </div></section>
+
+      <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
+        <div className="eyebrow">{d.groupOverline}</div>
+        <h2 id="group-title" className="heading structure-title">{d.groupTitle}</h2>
+        <p className="business-intro">{d.groupIntro}</p>
+        <div className="structure-features">
+          <article className="structure-feature structure-ogct">
+            <div className="structure-media" role="img" aria-label="Business cooperation" />
+            <div className="structure-shade" />
+            <div className="structure-content">
+              <span className="structure-tag">01 / {d.group[0].type}</span>
+              <h3>{d.group[0].name}</h3>
+              <p>{d.group[0].desc}</p>
+              <div className="structure-subservice"><span>↳ {d.group[1].name}</span><small>{d.group[1].desc}</small></div>
+            </div>
+          </article>
+          <article className="structure-feature structure-visa">
+            <div className="structure-media" role="img" aria-label="Passport and travel documents" />
+            <div className="structure-shade" />
+            <div className="structure-content">
+              <span className="structure-tag">02 / {d.group[2].type}</span>
+              <h3>{d.group[2].name}</h3>
+              <p>{d.group[2].desc}</p>
+            </div>
+          </article>
+          <article className="structure-feature structure-tour">
+            <div className="structure-media" role="img" aria-label="Mongolian landscape and travel" />
+            <div className="structure-shade" />
+            <div className="structure-content">
+              <span className="structure-tag">03 / {d.group[3].type}</span>
+              <h3>{d.group[3].name}</h3>
+              <p>{d.group[3].desc}</p>
+            </div>
+          </article>
+        </div>
       </div></section>
 
       <section className="content history" id="history"><div className="wrap">
