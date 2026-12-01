@@ -134,6 +134,31 @@ export default function Home() {
   const [modal, setModal] = useState<number | null>(null);
   const d = data[lang];
   const navIds = ["tours", "about", "services", "history", "contact"];
+  const historyLead = lang === "mn"
+    ? "2005 оноос эхэлсэн энэ замнал нь аялал жуулчлал, Монгол–БНСУ-ын бизнесийн хамтын ажиллагаа, OGCT охин компани болон үйлчилгээний брэндүүдийн өсөлтөөр үргэлжилж байна."
+    : lang === "en"
+      ? "Since 2005, the group has continued to grow through tourism, Mongolia–Korea business collaboration, its OGCT subsidiary and service brands."
+      : "2005년부터 시작된 이 여정은 관광, 한·몽 비즈니스 협력, OGCT 자회사와 각 서비스 브랜드의 성장으로 이어지고 있습니다.";
+  const historyHighlights = lang === "mn"
+    ? [
+        { label: "ҮЙЛ АЖИЛЛАГААНЫ ЭХЛЭЛ", value: "2005 оноос" },
+        { label: "ҮНДСЭН КОМПАНИ", value: "Монгол Намшин ХХК" },
+        { label: "ОХИН КОМПАНИ", value: "OGCT LLC" },
+        { label: "БРЭНДҮҮД", value: "EZ-VISA · Good Morning Tour" },
+      ]
+    : lang === "en"
+      ? [
+          { label: "START OF OPERATIONS", value: "Since 2005" },
+          { label: "PARENT COMPANY", value: "Mongol Namshin LLC" },
+          { label: "SUBSIDIARY", value: "OGCT LLC" },
+          { label: "BRANDS", value: "EZ-VISA · Good Morning Tour" },
+        ]
+      : [
+          { label: "사업 시작", value: "2005년부터" },
+          { label: "모회사", value: "몽골남신 유한회사" },
+          { label: "자회사", value: "OGCT LLC" },
+          { label: "브랜드", value: "EZ-VISA · Good Morning Tour" },
+        ];
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -163,29 +188,7 @@ export default function Home() {
         .mn .about{background:#f7f7f6}.mn .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.mn .about-visual{min-height:570px;background-image:url("https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1400&q=85");background-position:center;background-size:cover;position:relative}.mn .about-label{position:absolute;left:-25px;bottom:25px;background:var(--clay);color:#fff;padding:27px 35px;min-width:230px}.mn .about-label strong{display:block;font-size:66px;line-height:.9;letter-spacing:-.06em}.mn .about-label span{font-size:11px;letter-spacing:.15em}.mn .about-copy{font-size:18px;color:#4e5558}.mn .quote{font-size:23px;letter-spacing:-.03em;font-weight:800;margin:30px 0}
         .mn .business-intro{max-width:680px;font-size:17px;color:var(--muted)}.mn .business-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:45px 35px;margin-top:55px}.mn .business-card{padding-top:24px;border-top:1px solid #b8bfc0}.mn .business-card small{color:var(--clay);letter-spacing:.15em;font-weight:800}.mn .business-card h3{font-size:24px;letter-spacing:-.045em;margin:18px 0 10px}.mn .business-card p{color:#676d70;font-size:15px}
         .mn .group-structure{background:#f7f7f6;padding:76px 0 90px}.mn .group-structure .heading{max-width:800px}.mn .group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:38px}.mn .group-card{border-top:2px solid var(--ink);background:#fff;padding:23px 20px;min-height:220px}.mn .group-card small{color:#9b604a;font-size:11px;font-weight:800;letter-spacing:.09em}.mn .group-card h3{font-size:22px;line-height:1.14;letter-spacing:-.04em;margin:17px 0 9px}.mn .group-card p{font-size:14px;color:var(--muted);line-height:1.6}
-        /* Editorial business units: three photography-led panels, no white card grid. */
-        .mn .group-structure{background:#f8f8f6;padding:105px 0 110px}
-        .mn .group-structure .structure-title{max-width:1100px}
-        .mn .structure-features{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:500px 420px;gap:20px;margin-top:42px}
-        .mn .structure-feature{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;background:#111;min-width:0}
-        .mn .structure-tour{grid-column:1/-1}
-        .mn .structure-media,.mn .structure-shade{position:absolute;inset:0}
-        .mn .structure-media{background-size:cover;background-position:center;transform:scale(1.01);transition:transform .8s cubic-bezier(.22,1,.36,1)}
-        .mn .structure-feature:hover .structure-media{transform:scale(1.065)}
-        .mn .structure-ogct .structure-media{background-image:url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1300&q=85")}
-        .mn .structure-visa .structure-media{background-image:url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1300&q=85")}
-        .mn .structure-tour .structure-media{background-image:url("https://images.unsplash.com/photo-1533130061792-64b345e4d833?auto=format&fit=crop&w=1800&q=85")}
-        .mn .structure-shade{background:linear-gradient(180deg,rgba(3,8,14,.25),rgba(3,8,14,.15) 40%,rgba(3,8,14,.88) 100%)}
-        .mn .structure-content{position:absolute;inset:auto 0 0;z-index:2;padding:38px 42px 40px;color:#fff;max-width:820px}
-        .mn .structure-tag{font-size:12px;letter-spacing:.14em;font-weight:750;color:#e8dad1}
-        .mn .structure-content h3{font-size:clamp(31px,3.5vw,53px);letter-spacing:-.055em;line-height:1.03;margin:19px 0 14px}
-        .mn .structure-content p{color:#e5e6e7;font-size:16px;max-width:660px;margin:0;line-height:1.64}
-        .mn .structure-subservice{display:flex;gap:8px;flex-direction:column;margin-top:20px;padding:16px 0 0;border-top:1px solid #ffffff55}
-        .mn .structure-subservice span{font-size:18px;font-weight:800}
-        .mn .structure-subservice small{font-size:13px;color:#d8dbde;line-height:1.5}
-        @media(max-width:800px){.mn .structure-features{grid-template-columns:1fr;grid-template-rows:none}.mn .structure-feature,.mn .structure-tour{grid-column:auto;min-height:430px}.mn .structure-content{padding:24px}.mn .structure-content h3{font-size:35px}}
-        @media(prefers-reduced-motion:reduce){.mn .structure-media{transition:none}}
-        .mn .history{background:var(--navy);color:white}.mn .history .eyebrow{color:#d9a388}.mn .timeline{margin-top:55px}.mn .timeline-row{display:grid;grid-template-columns:180px 1fr;border-top:1px solid #ffffff44;padding:27px 0;gap:38px}.mn .timeline-row strong{font-size:31px;letter-spacing:-.05em}.mn .timeline-row p{font-size:18px;margin:0;color:#d9d9dd}
+        .mn .history{padding:120px 0;background:#f4f4f2}.mn .history-wrap{max-width:1380px}.mn .history-shell{border-radius:38px;padding:42px 42px 48px;color:#f7f7f4;background:radial-gradient(circle at 18% 100%, rgba(37,128,212,.58), transparent 28%),radial-gradient(circle at 84% 100%, rgba(111,122,246,.46), transparent 32%),linear-gradient(180deg,#050608 0%,#0b0f14 58%,#1c242e 100%);box-shadow:0 24px 80px rgba(14,16,28,.24);overflow:hidden}.mn .history .eyebrow{color:rgba(255,255,255,.72);margin-bottom:24px}.mn .history-head{text-align:center;max-width:860px;margin:0 auto 54px}.mn .history-head .heading{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(46px,6vw,78px);line-height:.98;letter-spacing:-.04em;font-weight:500}.mn .history-head p{max-width:740px;margin:22px auto 0;font-size:22px;line-height:1.55;color:rgba(255,255,255,.72)}.mn .history-highlightRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:30px}.mn .history-highlight{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:18px;padding:18px 18px 20px;backdrop-filter:blur(6px)}.mn .history-highlight span{display:block;font-size:12px;letter-spacing:.16em;color:rgba(255,255,255,.58);margin-bottom:12px}.mn .history-highlight strong{display:block;font-size:20px;line-height:1.35;color:#fff}.mn .history-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.mn .history-card{min-height:235px;border-radius:22px;padding:24px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.mn .history-year{display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);font-size:13px;letter-spacing:.12em;font-weight:700;margin-bottom:18px}.mn .history-card p{margin:0;font-size:16px;line-height:1.72;color:rgba(255,255,255,.74)}
         .mn .leader{background:#f7f7f6}.mn .leader-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}.mn .leader-card{padding:56px;background:#fff;border-left:8px solid var(--clay)}.mn .leader-card strong{display:block;font-size:27px}.mn .leader-card span{display:block;color:#777;margin-top:12px;font-size:14px}
         .mn .contact{background:#fff}
         .mn .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,8vw,120px);align-items:start}
@@ -206,29 +209,13 @@ export default function Home() {
         .mn .footer-col{display:flex;flex-direction:column;gap:15px}.mn .footer-col strong{font-size:16px;margin-bottom:8px}
         .mn .footer-col a{font-size:15px;color:#555;line-height:1.4}.mn .footer-col a:hover{color:#000;text-decoration:underline;text-underline-offset:4px}
         .mn .footbottom{border-top:1px solid #1b2226;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:25px;color:#777;font-size:12px;flex-wrap:wrap}
-        .mn .social-links{display:flex;align-items:center;gap:18px;color:#050e11}.mn .social-links .social-icon{width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center}.mn .social-links svg{width:23px;height:23px;display:block}.mn .footbottom{min-height:57px}
+        .mn .social-links{display:flex;gap:14px}.mn .social-links a{color:#000;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
         .mn .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:100;display:grid;place-items:center;padding:16px}.mn .modal-body{max-width:620px;width:100%;max-height:85vh;overflow:auto;background:#fff;padding:42px;position:relative}.mn .modal-body h3{font-size:39px;line-height:1.1;letter-spacing:-.05em;margin:20px 0}.mn .modal-body p{font-size:17px}.mn .modal-close{position:absolute;top:17px;right:19px;border:0;background:transparent;font-size:32px}.mn .modal-body .price{font-weight:850;font-size:28px}.mn .modal-body a{display:inline-flex;margin-top:12px;text-decoration:underline}
         @media(max-width:1100px){.mn .navlinks{gap:12px;font-size:12px}.mn .footer-cols{grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:24px}}
-        @media(max-width:850px){.mn .wrap{width:min(100% - 36px,1200px)}.mn .navlinks{display:none;position:absolute;left:18px;right:18px;top:78px;background:#fff;padding:23px;flex-direction:column;align-items:flex-start;border:1px solid #ddd}.mn .navlinks.open{display:flex}.mn .mobileMenu{display:block}.mn .navrow{height:78px}.mn .hero{min-height:800px;padding-top:110px}.mn .hero-inner{display:block}.mn .hero-brand{font-size:clamp(65px,13vw,112px)}.mn .hero-right{padding-top:30px}.mn .hero-right h1{font-size:60px}.mn .hero-right p{font-size:16px;max-width:450px;margin:14px 0}.mn .hero-image{top:340px;background-position:50% 50%}.mn .section-top,.mn .about-grid,.mn .leader-grid,.mn .contact-grid{grid-template-columns:1fr;gap:30px}.mn .business-grid{grid-template-columns:repeat(2,1fr)}.mn .about-visual{min-height:430px}.mn .gallery{height:525px}.mn .panel-content{padding:24px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .footer-brandline{grid-column:1/-1}.mn .contact-side{padding-top:0}.mn .timeline-row{grid-template-columns:140px 1fr}}
-        @media(max-width:550px){.mn .brand{font-size:15px}.mn .lang button{font-size:11px;padding:7px}.mn .hero-brand{font-size:clamp(56px,14.5vw,83px)}.mn .hero-right h1{font-size:53px}.mn .hero{min-height:740px}.mn .hero-image{top:365px}.mn .hero-bottom{font-size:9px}.mn section.content{padding:74px 0}.mn .heading{font-size:clamp(38px,11vw,57px)}.mn .gallery{height:495px;gap:5px}.mn .panel{flex-basis:11%}.mn .panel-preview{padding:16px 0}.mn .panel-preview span:last-child{font-size:10px;max-height:300px}.mn .panel-content{padding:18px 12px}.mn .panel-content h3{font-size:26px}.mn .panel-content p{font-size:12px}.mn .panel-content .price{font-size:24px}.mn .panel-content button{font-size:12px;padding:10px 12px}.mn .about-label{left:0;bottom:0;padding:20px}.mn .about-label strong{font-size:50px}.mn .business-grid{grid-template-columns:1fr}.mn .timeline-row{grid-template-columns:90px 1fr;gap:12px}.mn .timeline-row strong{font-size:22px}.mn .timeline-row p{font-size:14px}.mn .leader-card{padding:28px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;padding-bottom:45px}.mn .footer-col a{font-size:13px}.mn .footer-brandline{grid-column:1/-1}.mn .footer-mark{width:48px;height:48px;font-size:19px}.mn .contact-info{grid-template-columns:1fr}.mn .contact-disclaimer{grid-column:1}.mn .contact-photo{height:175px}.mn .contact-copy .heading{font-size:clamp(46px,12vw,64px)}}
+        @media(max-width:850px){.mn .wrap{width:min(100% - 36px,1200px)}.mn .navlinks{display:none;position:absolute;left:18px;right:18px;top:78px;background:#fff;padding:23px;flex-direction:column;align-items:flex-start;border:1px solid #ddd}.mn .navlinks.open{display:flex}.mn .mobileMenu{display:block}.mn .navrow{height:78px}.mn .hero{min-height:800px;padding-top:110px}.mn .hero-inner{display:block}.mn .hero-brand{font-size:clamp(65px,13vw,112px)}.mn .hero-right{padding-top:30px}.mn .hero-right h1{font-size:60px}.mn .hero-right p{font-size:16px;max-width:450px;margin:14px 0}.mn .hero-image{top:340px;background-position:50% 50%}.mn .section-top,.mn .about-grid,.mn .leader-grid,.mn .contact-grid{grid-template-columns:1fr;gap:30px}.mn .business-grid{grid-template-columns:repeat(2,1fr)}.mn .about-visual{min-height:430px}.mn .gallery{height:525px}.mn .panel-content{padding:24px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .footer-brandline{grid-column:1/-1}.mn .contact-side{padding-top:0}.mn .history-highlightRow{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .history-shell{padding:32px 28px 36px}}
+        @media(max-width:550px){.mn .brand{font-size:15px}.mn .lang button{font-size:11px;padding:7px}.mn .hero-brand{font-size:clamp(56px,14.5vw,83px)}.mn .hero-right h1{font-size:53px}.mn .hero{min-height:740px}.mn .hero-image{top:365px}.mn .hero-bottom{font-size:9px}.mn section.content{padding:74px 0}.mn .heading{font-size:clamp(38px,11vw,57px)}.mn .gallery{height:495px;gap:5px}.mn .panel{flex-basis:11%}.mn .panel-preview{padding:16px 0}.mn .panel-preview span:last-child{font-size:10px;max-height:300px}.mn .panel-content{padding:18px 12px}.mn .panel-content h3{font-size:26px}.mn .panel-content p{font-size:12px}.mn .panel-content .price{font-size:24px}.mn .panel-content button{font-size:12px;padding:10px 12px}.mn .about-label{left:0;bottom:0;padding:20px}.mn .about-label strong{font-size:50px}.mn .business-grid{grid-template-columns:1fr}.mn .history-shell{padding:28px 18px 24px;border-radius:28px}.mn .history .eyebrow{margin-bottom:20px}.mn .history-head{text-align:left;margin-bottom:28px}.mn .history-head .heading{font-size:clamp(38px,11vw,56px)}.mn .history-head p{margin:16px 0 0;font-size:17px}.mn .history-highlightRow,.mn .history-grid{grid-template-columns:1fr}.mn .history-card{min-height:auto}.mn .leader-card{padding:28px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;padding-bottom:45px}.mn .footer-col a{font-size:13px}.mn .footer-brandline{grid-column:1/-1}.mn .footer-mark{width:48px;height:48px;font-size:19px}.mn .contact-info{grid-template-columns:1fr}.mn .contact-disclaimer{grid-column:1}.mn .contact-photo{height:175px}.mn .contact-copy .heading{font-size:clamp(46px,12vw,64px)}}
         @media(max-width:900px){.mn .group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mn .group-grid{grid-template-columns:1fr}.mn .group-card{min-height:0}}
         @media(prefers-reduced-motion:reduce){.mn .panel,.mn .pill{transition:none}}
-        /* Final three-column company footer */
-        .mn .footer{background:#fff;padding:78px 0 26px;border-top:1px solid #e9e9e9}
-        .mn .footer-cols{display:grid;grid-template-columns:minmax(340px,1.6fr) minmax(185px,.8fr) minmax(260px,1fr);gap:clamp(30px,5vw,92px);align-items:start;padding-bottom:58px}
-        .mn .footer-brand-area{min-width:0}
-        .mn .footer-brandline{display:flex;align-items:center;gap:18px}
-        .mn .footer-summary{font-size:15px;line-height:1.85;color:#596165;max-width:450px;margin:24px 0 18px}
-        .mn .footer-affiliates{font-weight:750;font-size:13px;letter-spacing:.02em;margin-bottom:9px}
-        .mn .footer-affiliate-list{display:flex;flex-direction:column;gap:7px;color:#636b6d;font-size:14px;line-height:1.55}
-        .mn .footer-col{gap:16px}.mn .footer-col strong{font-size:18px;margin-bottom:8px}
-        .mn .footer-contact a,.mn .footer-location{display:flex;align-items:flex-start;gap:12px;color:#49535a;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
-        .mn .footer-contact-icon{width:21px;height:21px;flex:0 0 21px;color:#0b2b46;margin-top:1px}
-        .mn .footer-contact-icon svg{width:100%;height:100%;display:block}
-        .mn .footer-contact a:hover{color:#0b2b46}
-        .mn .footbottom{padding-top:19px;min-height:45px}
-        @media(max-width:950px){.mn .footer-cols{grid-template-columns:1.4fr 1fr;gap:35px 40px}.mn .footer-contact{grid-column:2}.mn .footer-brand-area{grid-row:1 / span 2}}
-        @media(max-width:650px){.mn .footer{padding-top:50px}.mn .footer-cols{grid-template-columns:1fr 1fr;gap:34px 20px;padding-bottom:36px}.mn .footer-brand-area{grid-column:1 / -1;grid-row:auto}.mn .footer-contact{grid-column:1 / -1}.mn .footer-brandline{gap:12px}.mn .footer-summary{margin-top:17px}.mn .footer-col strong{font-size:16px}.mn .footer-contact a,.mn .footer-location{font-size:14px}}
       `}</style>
 
       <header className="navbox">
@@ -281,44 +268,34 @@ export default function Home() {
       </div></section>
 
       <section className="group-structure" aria-labelledby="group-title"><div className="wrap">
-        <div className="eyebrow">{d.groupOverline}</div>
-        <h2 id="group-title" className="heading structure-title">{d.groupTitle}</h2>
-        <p className="business-intro">{d.groupIntro}</p>
-        <div className="structure-features">
-          <article className="structure-feature structure-ogct">
-            <div className="structure-media" role="img" aria-label="Business cooperation" />
-            <div className="structure-shade" />
-            <div className="structure-content">
-              <span className="structure-tag">01 / {d.group[0].type}</span>
-              <h3>{d.group[0].name}</h3>
-              <p>{d.group[0].desc}</p>
-              <div className="structure-subservice"><span>↳ {d.group[1].name}</span><small>{d.group[1].desc}</small></div>
-            </div>
-          </article>
-          <article className="structure-feature structure-visa">
-            <div className="structure-media" role="img" aria-label="Passport and travel documents" />
-            <div className="structure-shade" />
-            <div className="structure-content">
-              <span className="structure-tag">02 / {d.group[2].type}</span>
-              <h3>{d.group[2].name}</h3>
-              <p>{d.group[2].desc}</p>
-            </div>
-          </article>
-          <article className="structure-feature structure-tour">
-            <div className="structure-media" role="img" aria-label="Mongolian landscape and travel" />
-            <div className="structure-shade" />
-            <div className="structure-content">
-              <span className="structure-tag">03 / {d.group[3].type}</span>
-              <h3>{d.group[3].name}</h3>
-              <p>{d.group[3].desc}</p>
-            </div>
-          </article>
-        </div>
+        <div className="eyebrow">{d.groupOverline}</div><h2 id="group-title" className="heading">{d.groupTitle}</h2><p className="business-intro">{d.groupIntro}</p>
+        <div className="group-grid">{d.group.map((g,i)=><article className="group-card" key={i}><small>{g.type}</small><h3>{g.name}</h3><p>{g.desc}</p></article>)}</div>
       </div></section>
 
-      <section className="content history" id="history"><div className="wrap">
-        <div className="eyebrow">{d.historyOverline}</div><h2 className="heading" style={{maxWidth:850}}>{d.historyTitle}</h2>
-        <div className="timeline">{d.history.map((h,i)=><div className="timeline-row" key={i}><strong>{h.year}</strong><p>{h.text}</p></div>)}</div>
+      <section className="content history" id="history"><div className="wrap history-wrap">
+        <div className="history-shell">
+          <div className="eyebrow">{d.historyOverline}</div>
+          <div className="history-head">
+            <h2 className="heading">{d.historyTitle}</h2>
+            <p>{historyLead}</p>
+          </div>
+          <div className="history-highlightRow">
+            {historyHighlights.map((item) => (
+              <div className="history-highlight" key={item.label}>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="history-grid">
+            {d.history.map((h, i) => (
+              <article className="history-card" key={i}>
+                <div className="history-year">{h.year}</div>
+                <p>{h.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
       </div></section>
 
       <section className="content leader"><div className="wrap leader-grid">
@@ -326,28 +303,15 @@ export default function Home() {
         <div className="leader-card"><div style={{fontSize:53,marginBottom:25}}>“</div><strong>{d.leader}</strong><span>{d.leaderRole}</span></div>
       </div></section>
 
-      <footer className="footer" id="contact"><div className="wrap">
-        <div className="footer-cols">
-          <div className="footer-brand-area">
-            <div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
-            <p className="footer-summary">{lang === "mn" ? "Монгол Намшин ХХК нь аялал жуулчлал, бизнесийн хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр үйл ажиллагаа явуулдаг." : lang === "en" ? "Mongol Namshin LLC works across tourism, business cooperation, import–export consulting and real estate development." : "몽골남신 유한회사는 관광, 비즈니스 협력, 수출입 컨설팅, 부동산 개발 분야에서 활동하고 있습니다."}</p>
-            <p className="footer-affiliates">{lang === "mn" ? "Харьяа компани ба үйлчилгээ" : lang === "en" ? "Subsidiary & services" : "자회사 및 서비스"}</p>
-            <div className="footer-affiliate-list"><span>OGCT LLC · Balida Casual Pub</span><span>EZ-VISA & TOUR · Good Morning Tour</span></div>
-          </div>
-          <div className="footer-col footer-pages"><strong>{lang === "mn" ? "Хуудас" : lang === "en" ? "Pages" : "바로가기"}</strong>
-            <a href="#tours">{d.nav[0]}</a>
-            <a href="#about">{d.nav[1]}</a>
-            <a href="#services">{d.nav[2]}</a>
-            <a href="#history">{d.nav[3]}</a>
-            <a href="#contact">{lang === "mn" ? "Захиалгат аялал / Холбоо барих" : lang === "en" ? "Custom travel / Contact" : "맞춤여행 / 문의"}</a>
-          </div>
-          <div className="footer-col footer-contact"><strong>{d.nav[4]}</strong>
-            <a href={`mailto:${companyEmail}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span>{companyEmail}</span></a>
-            <a href={`tel:${companyPhone}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.45 2.81a2 2 0 0 1-.57 1.74L8.1 11.13a16 16 0 0 0 4.77 4.77l1.86-1.86a2 2 0 0 1 1.74-.57l2.81.45A2 2 0 0 1 22 16.92Z"/></svg></span><span>+976 9462-0000</span></a>
-            <div className="footer-location"><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span>{lang === "mn" ? "Улаанбаатар, Монгол" : lang === "en" ? "Ulaanbaatar, Mongolia" : "몽골 울란바토르"}</span></div>
-          </div>
-        </div>
-        <div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><div className="social-links" aria-label="Social media profiles"><span className="social-icon" title="Instagram — link pending" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></span><span className="social-icon" title="Facebook — link pending" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.9 3.77-3.9 1.1 0 2.25.2 2.25.2v2.47H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg></span></div></div>
+      <section className="content contact" id="contact"><div className="wrap contact-grid">
+        <div className="contact-copy"><div className="eyebrow">{d.contactOverline}</div><h2 className="heading">{d.contactTitle}</h2><p className="about-copy">{d.contactText}</p></div>
+        <div className="contact-side"><img className="contact-photo" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85" alt="Mongolian mountain landscape"/><div className="contact-info"><a href={`mailto:${companyEmail}`}><small>{d.email}</small>{companyEmail} ↗</a><a href={`tel:${companyPhone}`}><small>{d.phone}</small>+976 9462-0000 ↗</a><p className="contact-disclaimer">{d.companyDetails}</p></div></div>
+      </div></section>
+
+      <footer className="footer"><div className="wrap">
+        <div className="footer-cols"><div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
+          {d.footer.map((title,i)=><div className="footer-col" key={title}><strong>{title}</strong>{i===0?<><a href="#tours">{d.trip[0].title}</a><a href="#tours">{d.trip[1].title}</a><a href="#tours">{d.trip[2].title}</a></>:i===1?<><a href="#about">{d.nav[1]}</a><a href="#history">{d.nav[3]}</a></>:i===2?<><a href="#services">{d.nav[2]}</a><a href={`mailto:${companyEmail}`}>{d.email}</a><a href={`tel:${companyPhone}`}>{d.phone}</a></>:null}</div>)}
+        </div><div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><span>{d.rights}</span><div className="social-links"><a href="#contact" aria-label="Contact MONGOL NAMSHIN">{d.nav[4]} ↗</a><a href="#top">↑ TOP</a></div></div><p style={{fontSize:11,color:"#888",marginTop:16}}>{d.note}</p>
       </div></footer>
 
       {modal !== null && <div className="modal-backdrop" role="presentation" onClick={()=>setModal(null)}><div className="modal-body" role="dialog" aria-modal="true" aria-label={d.trip[modal].title} onClick={e=>e.stopPropagation()}><button className="modal-close" type="button" onClick={()=>setModal(null)} aria-label={d.close}>×</button><div className="eyebrow">{d.trip[modal].kind}</div><h3>{d.trip[modal].title}</h3><p>{d.trip[modal].detail}</p><p>{d.trip[modal].date}</p><p>{d.trip[modal].route}</p><div className="price">{tourPrices[modal]}</div><p style={{color:"#777"}}>{d.air}</p><p style={{fontSize:13}}>{d.featureDesc}</p><a href={tourLinks[modal]} target="_blank" rel="noreferrer">{d.source} ↗</a></div></div>}
