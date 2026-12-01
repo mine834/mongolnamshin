@@ -187,6 +187,29 @@ export default function Home() {
         .mn .gallery{display:flex;height:590px;gap:9px;overflow:hidden}.mn .panel{position:relative;flex:0 0 14%;min-width:0;background:#233;border:0;transition:flex-basis .65s cubic-bezier(.23,1,.32,1);overflow:hidden}.mn .panel.current{flex:1 1 auto}.mn .panel img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.88)}.mn .panel:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0014 0%,transparent 38%,#001c 100%);pointer-events:none}.mn .panel-preview{position:absolute;inset:0;z-index:2;border:0;background:transparent;color:white;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 2px}.mn .panel-preview span:last-child{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;white-space:nowrap;max-height:380px;overflow:hidden}.mn .panel-preview b{font-size:16px}.mn .panel-content{position:absolute;left:0;bottom:0;z-index:2;color:white;padding:35px 40px;max-width:740px}.mn .panel-content h3{font-size:clamp(30px,4vw,54px);letter-spacing:-.05em;margin:13px 0}.mn .panel-content p{margin:7px 0;font-size:15px}.mn .panel-content .price{font-size:31px;font-weight:850;margin:17px 0}.mn .panel-content button{display:inline-flex;align-items:center;border:0;border-radius:999px;background:white;color:var(--ink);padding:13px 20px;font-size:14px;font-weight:750}.mn .fineprint{font-size:13px;color:#777;margin-top:15px}
         .mn .about{background:#f7f7f6}.mn .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.mn .about-visual{min-height:570px;background-image:url("https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1400&q=85");background-position:center;background-size:cover;position:relative}.mn .about-label{position:absolute;left:-25px;bottom:25px;background:var(--clay);color:#fff;padding:27px 35px;min-width:230px}.mn .about-label strong{display:block;font-size:66px;line-height:.9;letter-spacing:-.06em}.mn .about-label span{font-size:11px;letter-spacing:.15em}.mn .about-copy{font-size:18px;color:#4e5558}.mn .quote{font-size:23px;letter-spacing:-.03em;font-weight:800;margin:30px 0}
         .mn .business-intro{max-width:680px;font-size:17px;color:var(--muted)}.mn .business-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:45px 35px;margin-top:55px}.mn .business-card{padding-top:24px;border-top:1px solid #b8bfc0}.mn .business-card small{color:var(--clay);letter-spacing:.15em;font-weight:800}.mn .business-card h3{font-size:24px;letter-spacing:-.045em;margin:18px 0 10px}.mn .business-card p{color:#676d70;font-size:15px}
+        .mn .services-showcase{background:#0a0b0f;color:#fff;overflow:hidden}
+        .mn .services-head{margin-bottom:52px}.mn .services-head .eyebrow{color:#d5a38e}.mn .services-head .heading{max-width:950px}.mn .services-head .business-intro{color:#b4b7bd}
+        .mn .services-marquee{width:100%;overflow:hidden;mask-image:linear-gradient(to right,transparent 0%,black 5%,black 95%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,black 5%,black 95%,transparent 100%)}
+        .mn .services-track{display:flex;align-items:stretch;gap:18px;width:max-content;animation:mnServicesScroll 32s linear infinite;will-change:transform;padding:6px 0 18px}
+        .mn .services-marquee:hover .services-track,.mn .services-marquee:focus-within .services-track{animation-play-state:paused}
+        .mn .services-set{display:flex;gap:18px;flex:none}
+        .mn .service-slide{width:clamp(280px,26vw,375px);min-height:475px;flex:none;border:1px solid #25272e;border-radius:19px;background:linear-gradient(160deg,#17181d,#101115);padding:18px 18px 27px;display:flex;flex-direction:column}
+        .mn .service-visual{height:245px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 65% 20%,#25445b 0%,transparent 49%),linear-gradient(145deg,#171d2a,#101319);overflow:hidden}
+        .mn .visual-1{background:radial-gradient(circle at 25% 15%,#273b55 0%,transparent 54%),linear-gradient(150deg,#171b23,#11151d)}
+        .mn .visual-2{background:radial-gradient(circle at 73% 20%,#325046 0%,transparent 52%),linear-gradient(145deg,#151f20,#101619)}
+        .mn .visual-3{background:radial-gradient(circle at 22% 24%,#554039 0%,transparent 58%),linear-gradient(145deg,#222024,#13151a)}
+        .mn .service-widget{width:79%;height:82%;background:rgba(17,19,25,.88);border:1px solid #36404b;border-radius:14px;box-shadow:0 16px 40px #0009;padding:15px 18px;display:flex;flex-direction:column;align-items:center}
+        .mn .service-widget-top{width:100%;display:flex;align-items:center;gap:5px;color:#8d9aa5;font-size:8px;letter-spacing:.11em}.mn .widget-dot{width:5px;height:5px;background:#63717f;border-radius:50%}.mn .widget-label{margin-left:auto}
+        .mn .service-symbol{font-family:Arial,sans-serif;font-size:84px;font-weight:400;line-height:1;color:#c9d8de;margin:auto;text-shadow:0 0 28px #75b6e644}
+        .mn .visual-1 .service-symbol{color:#bccce7}.mn .visual-2 .service-symbol{color:#9dd8be}.mn .visual-3 .service-symbol{color:#e4c6a8}
+        .mn .service-meter{width:88%;display:flex;gap:5px;margin-bottom:14px}.mn .service-meter span{height:4px;border-radius:8px;background:#355c71;flex:1}.mn .service-meter span:first-child{background:#86b6cd;flex:2}
+        .mn .service-widget-caption{font-size:9px;letter-spacing:.18em;color:#aab8c1}
+        .mn .service-card-caption{display:flex;justify-content:space-between;margin:24px 0 11px;font-size:11px;letter-spacing:.18em;color:#9097a1}
+        .mn .service-slide h3{font-size:23px;letter-spacing:-.035em;line-height:1.16;margin:0 0 12px;max-width:320px}
+        .mn .service-slide p{font-size:14px;line-height:1.65;color:#969aa5;margin:0}
+        @keyframes mnServicesScroll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 9px))}}
+        @media(max-width:650px){.mn .services-head{margin-bottom:32px}.mn .service-slide{width:280px;min-height:425px}.mn .service-visual{height:205px}.mn .service-symbol{font-size:70px}.mn .services-track{animation-duration:25s}}
+        @media(prefers-reduced-motion:reduce){.mn .services-track{animation:none}.mn .services-marquee{overflow-x:auto;mask-image:none;-webkit-mask-image:none}}
         .mn .group-structure{background:#f7f7f6;padding:76px 0 90px}.mn .group-structure .heading{max-width:800px}.mn .group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:38px}.mn .group-card{border-top:2px solid var(--ink);background:#fff;padding:23px 20px;min-height:220px}.mn .group-card small{color:#9b604a;font-size:11px;font-weight:800;letter-spacing:.09em}.mn .group-card h3{font-size:22px;line-height:1.14;letter-spacing:-.04em;margin:17px 0 9px}.mn .group-card p{font-size:14px;color:var(--muted);line-height:1.6}
         .mn .history{padding:120px 0;background:#f4f4f2}.mn .history-wrap{max-width:1380px}.mn .history-shell{border-radius:38px;padding:42px 42px 48px;color:#f7f7f4;background:radial-gradient(circle at 18% 100%, rgba(37,128,212,.58), transparent 28%),radial-gradient(circle at 84% 100%, rgba(111,122,246,.46), transparent 32%),linear-gradient(180deg,#050608 0%,#0b0f14 58%,#1c242e 100%);box-shadow:0 24px 80px rgba(14,16,28,.24);overflow:hidden}.mn .history .eyebrow{color:rgba(255,255,255,.72);margin-bottom:24px}.mn .history-head{text-align:center;max-width:860px;margin:0 auto 54px}.mn .history-head .heading{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(46px,6vw,78px);line-height:.98;letter-spacing:-.04em;font-weight:500}.mn .history-head p{max-width:740px;margin:22px auto 0;font-size:22px;line-height:1.55;color:rgba(255,255,255,.72)}.mn .history-highlightRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:30px}.mn .history-highlight{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:18px;padding:18px 18px 20px;backdrop-filter:blur(6px)}.mn .history-highlight span{display:block;font-size:12px;letter-spacing:.16em;color:rgba(255,255,255,.58);margin-bottom:12px}.mn .history-highlight strong{display:block;font-size:20px;line-height:1.35;color:#fff}.mn .history-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.mn .history-card{min-height:235px;border-radius:22px;padding:24px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.mn .history-year{display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);font-size:13px;letter-spacing:.12em;font-weight:700;margin-bottom:18px}.mn .history-card p{margin:0;font-size:16px;line-height:1.72;color:rgba(255,255,255,.74)}
         .mn .leader{background:#f7f7f6}.mn .leader-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}.mn .leader-card{padding:56px;background:#fff;border-left:8px solid var(--clay)}.mn .leader-card strong{display:block;font-size:27px}.mn .leader-card span{display:block;color:#777;margin-top:12px;font-size:14px}
@@ -262,10 +285,36 @@ export default function Home() {
         <div><div className="eyebrow">{d.aboutOverline}</div><h2 className="heading">{d.aboutTitle}</h2><p className="about-copy">{d.aboutCopy}</p><div className="quote">“{d.quote}”</div><div className="eyebrow" style={{color:"#bc7155"}}>{d.bridge}</div></div>
       </div></section>
 
-      <section className="content" id="services"><div className="wrap">
-        <div className="eyebrow">{d.servicesOverline}</div><h2 className="heading">{d.servicesTitle}</h2><p className="business-intro">{d.servicesIntro}</p>
-        <div className="business-grid">{d.services.map((s,i)=><article key={i} className="business-card"><small>0{i+1} / 0{d.services.length}</small><h3>{s.title}</h3><p>{s.desc}</p></article>)}</div>
-      </div></section>
+      <section className="content services-showcase" id="services">
+        <div className="wrap services-head">
+          <div className="eyebrow">{d.servicesOverline}</div>
+          <h2 className="heading">{d.servicesTitle}</h2>
+          <p className="business-intro">{d.servicesIntro}</p>
+        </div>
+        <div className="services-marquee" aria-label={d.servicesTitle}>
+          <div className="services-track">
+            {[0, 1].map((copy) => (
+              <div className="services-set" key={copy} aria-hidden={copy === 1 ? true : undefined}>
+                {d.services.map((service, i) => (
+                  <article className="service-slide" key={`${copy}-${i}`}>
+                    <div className={`service-visual visual-${i}`} aria-hidden="true">
+                      <div className="service-widget">
+                        <div className="service-widget-top"><span className="widget-dot"/><span className="widget-dot"/><span className="widget-dot"/><span className="widget-label">MONGOL NAMSHIN</span></div>
+                        <div className="service-symbol">{["✈", "◇", "↗", "▥"][i]}</div>
+                        <div className="service-meter"><span/><span/><span/></div>
+                        <div className="service-widget-caption">{["TRAVEL & TOURISM", "KOREA PARTNERSHIP", "GLOBAL TRADE", "PROPERTY DEVELOPMENT"][i]}</div>
+                      </div>
+                    </div>
+                    <div className="service-card-caption"><span>0{i+1} / 04</span><span>↗</span></div>
+                    <h3>{service.title}</h3>
+                    <p>{service.desc}</p>
+                  </article>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="content history" id="history"><div className="wrap history-wrap">
         <div className="history-shell">
