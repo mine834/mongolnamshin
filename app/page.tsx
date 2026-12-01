@@ -1,67 +1,3 @@
-"use client";
-
-import { useState } from "react";
-
-type Tour = {
-  id: string;
-  title: string;
-  kicker: string;
-  dates: string;
-  duration: string;
-  route: string;
-  price: string;
-  schools: string[];
-  photo: string;
-  source: string;
-  detail: string;
-  included: string[];
-  excludes: string[];
-};
-
-const tours: Tour[] = [
-  {
-    id: "sky",
-    title: "SKY 3 их сургуулийн аялал",
-    kicker: "СӨҮЛ · ИХ СУРГУУЛИУД",
-    dates: "2027.01.04—08",
-    duration: "4 шөнө · 5 өдөр",
-    route: "Инчон → Сөүл → Инчон",
-    price: "₩1,500,000",
-    schools: ["Сөүл Үндэсний их сургууль", "Корё их сургууль", "Ёнсэ их сургууль"],
-    photo: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1400&q=85",
-    source: "https://k-gate.mn/tours/sky-3",
-    detail: "Сөүлийн гурван том их сургуулийн орчин, мэргэжлийн сонголт болон технологи, соёлын үзвэрүүдтэй танилцах чиглэл.",
-    included: ["Зочид буудал — 4 шөнө", "Хөтөлбөрийн хоол", "Солонгос дахь автобус, хөтөч", "Музей, үзвэр, сургуулийн айлчлал", "Визийн материал, хураамж, аяллын даатгал"],
-    excludes: ["Улаанбаатар — Инчон хоёр талын нислэг", "Хувийн худалдан авалт"],
-  },
-  {
-    id: "gangneung",
-    title: "Канвон бүсийн аялал",
-    kicker: "КАННЫЫН · КАМПУС · СОЁЛ",
-    dates: "2027.01.04—08",
-    duration: "4 шөнө · 5 өдөр",
-    route: "Инчон → Канныын → Сөүл → Инчон",
-    price: "₩1,500,000",
-    schools: ["Канвон үндэсний их сургууль", "Католик Квандун их сургууль"],
-    photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=85",
-    source: "https://k-gate.mn/tours/gangneung",
-    detail: "Канвон мужийн их сургуулиудад зочилж, далайн эрэг болон Сөүлийн үзвэрүүдээр аялах чиглэл.",
-    included: ["Зочид буудал — 4 шөнө", "Хөтөлбөрийн хоол", "Солонгос дахь тээвэр", "Их сургуулийн танилцах хөтөлбөр"],
-    excludes: ["Нислэгийн тийз (тусдаа)", "Хувийн хэрэглээ"],
-  },
-  {
-    id: "media",
-    title: "Media Arts өвлийн сургалт",
-    kicker: "СЭЖОН · МЕДИА УРЛАГ",
-    dates: "2027.01.11—19",
-    duration: "9 өдөр",
-    route: "Инчон → Сэжон → Инчон",
-    price: "₩2,000,000",
-    schools: ["Солонгосын Медиа урлагийн их сургууль (한국영상대학교)"],
-    photo: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1400&q=85",
-    source: "https://k-gate.mn/tours/media-arts",
-    detail: "Медиа урлагийн чиглэлээр их сургуультай танилцах, өвлийн сургалтад хамрагдах хөтөлбөр.",
-    included: ["Хөтөлбөрийн үйлчилгээний дэлгэрэнгүйг эх сурвалжаас шалгана"],
     excludes: ["Нислэгийн тийз (тусдаа)"],
   },
 ];
@@ -104,6 +40,41 @@ export default function Home() {
         @media(max-width:900px){.mn-root .container{width:min(100% - 38px,1200px)}.mn-root .navlinks{display:none;position:absolute;top:72px;left:18px;right:18px;background:#fff;padding:26px;flex-direction:column;align-items:start;border:1px solid #ddd;gap:22px}.mn-root .navlinks.open{display:flex}.mn-root .menu-btn{display:block}.mn-root .nav .pill{display:none}.mn-root .hero{min-height:780px}.mn-root .hero-grid{grid-template-columns:1fr}.mn-root .hero-name{font-size:clamp(65px,14vw,110px)}.mn-root .hero-side{padding:45px 0 0;justify-self:start;max-width:600px}.mn-root .hero-side h1{font-size:58px}.mn-root .hero-photo{position:absolute;left:0;right:0;top:345px;height:440px;z-index:1;background-image:linear-gradient(180deg,rgba(240,244,245,.03),rgba(5,20,32,.08)),url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2200&q=90");background-position:center 45%;background-size:cover;filter:saturate(.72)}.mn-root .hero-photo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#edf0eb 0%,transparent 22%,transparent 90%,rgba(0,13,16,.12) 100%)}.mn-root .hero-photo-credit{position:absolute;bottom:18px;right:3%;z-index:2;font-size:11px;letter-spacing:.2em;font-weight:700;color:#fff;text-shadow:0 1px 5px #0009}
         @media(max-width:590px){.mn-root .hero{min-height:780px;padding-top:100px}.mn-root .hero-name{font-size:clamp(55px,15vw,83px);margin-top:16px}.mn-root .hero-side{padding-top:42px}.mn-root .hero-side h1{font-size:54px}.mn-root .hero-side p{font-size:15px;margin:14px 0 20px}.mn-root .hero-photo{top:425px;height:355px;background-position:50% center}.mn-root .hero-caption{padding-top:280px;font-size:10px}.mn-root .intro,.mn-root .offering,.mn-root .steps{padding:75px 0}.mn-root .trip-list{grid-template-columns:1fr;gap:35px;margin-top:36px}.mn-root .trip-img{height:270px}.mn-root .offer-grid{grid-template-columns:1fr}.mn-root .featured{padding:35px 28px}.mn-root .group-section,.mn-root .statement,.mn-root .faq,.mn-root .contact{padding:75px 0}.mn-root .stats{gap:8px}.mn-root .stat span{font-size:12px}.mn-root .modal{padding:30px 20px}.mn-root .foot-word{margin-bottom:55px}}
         @media(prefers-reduced-motion:reduce){.mn-root .hero-photo{animation:none}.mn-root .pill{transition:none}}
+        /* Refined layout: image, caption and following section align cleanly. */
+        .mn-root .hero{min-height:900px;padding-top:136px;background:#dbe6e8;overflow:hidden}
+        .mn-root .hero-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:48px}
+        .mn-root .hero-grid>div{min-width:0}
+        .mn-root .hero-name{font-size:clamp(68px,7.65vw,130px);line-height:.84;letter-spacing:-.085em;margin-top:30px}
+        .mn-root .hero-side{padding:85px 0 0;max-width:430px}
+        .mn-root .hero-side h1{font-size:clamp(52px,5vw,78px)}
+        .mn-root .hero-photo{top:355px;bottom:0;height:auto;filter:saturate(.78);background-position:center 50%}
+        .mn-root .hero-photo:after{background:linear-gradient(180deg,rgba(219,230,232,.78) 0%,transparent 24%,transparent 63%,rgba(0,13,16,.45) 100%)}
+        .mn-root .hero-caption{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(1200px,calc(100% - 64px));padding:0;align-items:center;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+        .mn-root .hero-photo-credit{bottom:78px}
+        .mn-root .intro{padding:86px 0 118px}
+        @media(max-width:900px){
+          .mn-root .hero{min-height:1020px;padding-top:110px}
+          .mn-root .hero-grid{grid-template-columns:1fr;gap:0}
+          .mn-root .hero-name{font-size:clamp(70px,12vw,112px);margin-top:22px}
+          .mn-root .hero-side{padding:33px 0 0;justify-self:start}
+          .mn-root .hero-side h1{font-size:clamp(46px,7vw,66px)}
+          .mn-root .hero-photo{top:515px;bottom:0;height:auto;background-position:50% 50%}
+          .mn-root .hero-caption{width:calc(100% - 38px);bottom:26px}
+          .mn-root .hero-photo-credit{bottom:76px}
+          .mn-root .intro{padding:75px 0 100px}
+        }
+        @media(max-width:590px){
+          .mn-root .hero{min-height:880px;padding-top:106px}
+          .mn-root .hero-name{font-size:clamp(54px,13.9vw,82px);line-height:.88;letter-spacing:-.09em}
+          .mn-root .hero-side{padding-top:28px}
+          .mn-root .hero-side h1{font-size:clamp(45px,11vw,59px)}
+          .mn-root .hero-side p{max-width:310px;font-size:15px;margin:16px 0 20px}
+          .mn-root .hero-photo{top:490px;bottom:0;height:auto;background-position:55% 50%}
+          .mn-root .hero-photo:after{background:linear-gradient(180deg,rgba(219,230,232,.75),transparent 24%,transparent 55%,rgba(0,13,16,.55))}
+          .mn-root .hero-caption{font-size:9px;letter-spacing:.025em;bottom:22px;gap:15px}
+          .mn-root .hero-photo-credit{font-size:9px;bottom:65px}
+          .mn-root .intro{padding:67px 0 85px}
+        }
       `}</style>
 
       <header>
