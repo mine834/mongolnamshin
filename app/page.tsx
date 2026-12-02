@@ -239,6 +239,23 @@ export default function Home() {
         @media(max-width:550px){.mn .brand{font-size:15px}.mn .lang button{font-size:11px;padding:7px}.mn .hero-brand{font-size:clamp(56px,14.5vw,83px)}.mn .hero-right h1{font-size:53px}.mn .hero{min-height:740px}.mn .hero-image{top:365px}.mn .hero-bottom{font-size:9px}.mn section.content{padding:74px 0}.mn .heading{font-size:clamp(38px,11vw,57px)}.mn .gallery{height:495px;gap:5px}.mn .panel{flex-basis:11%}.mn .panel-preview{padding:16px 0}.mn .panel-preview span:last-child{font-size:10px;max-height:300px}.mn .panel-content{padding:18px 12px}.mn .panel-content h3{font-size:26px}.mn .panel-content p{font-size:12px}.mn .panel-content .price{font-size:24px}.mn .panel-content button{font-size:12px;padding:10px 12px}.mn .about-label{left:0;bottom:0;padding:20px}.mn .about-label strong{font-size:50px}.mn .business-grid{grid-template-columns:1fr}.mn .history-shell{padding:28px 18px 24px;border-radius:28px}.mn .history .eyebrow{margin-bottom:20px}.mn .history-head{text-align:left;margin-bottom:28px}.mn .history-head .heading{font-size:clamp(38px,11vw,56px)}.mn .history-head p{margin:16px 0 0;font-size:17px}.mn .history-highlightRow,.mn .history-grid{grid-template-columns:1fr}.mn .history-card{min-height:auto}.mn .leader-card{padding:28px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;padding-bottom:45px}.mn .footer-col a{font-size:13px}.mn .footer-brandline{grid-column:1/-1}.mn .footer-mark{width:48px;height:48px;font-size:19px}.mn .contact-info{grid-template-columns:1fr}.mn .contact-disclaimer{grid-column:1}.mn .contact-photo{height:175px}.mn .contact-copy .heading{font-size:clamp(46px,12vw,64px)}}
         @media(max-width:900px){.mn .group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mn .group-grid{grid-template-columns:1fr}.mn .group-card{min-height:0}}
         @media(prefers-reduced-motion:reduce){.mn .panel,.mn .pill{transition:none}}
+        .mn .social-links{display:flex;align-items:center;gap:18px;color:#050e11}.mn .social-links .social-icon{width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center}.mn .social-links svg{width:23px;height:23px;display:block}.mn .footbottom{min-height:57px}
+        /* Final three-column company footer */
+        .mn .footer{background:#fff;padding:78px 0 26px;border-top:1px solid #e9e9e9}
+        .mn .footer-cols{display:grid;grid-template-columns:minmax(340px,1.6fr) minmax(185px,.8fr) minmax(260px,1fr);gap:clamp(30px,5vw,92px);align-items:start;padding-bottom:58px}
+        .mn .footer-brand-area{min-width:0}
+        .mn .footer-brandline{display:flex;align-items:center;gap:18px}
+        .mn .footer-summary{font-size:15px;line-height:1.85;color:#596165;max-width:450px;margin:24px 0 18px}
+        .mn .footer-affiliates{font-weight:750;font-size:13px;letter-spacing:.02em;margin-bottom:9px}
+        .mn .footer-affiliate-list{display:flex;flex-direction:column;gap:7px;color:#636b6d;font-size:14px;line-height:1.55}
+        .mn .footer-col{gap:16px}.mn .footer-col strong{font-size:18px;margin-bottom:8px}
+        .mn .footer-contact a,.mn .footer-location{display:flex;align-items:flex-start;gap:12px;color:#49535a;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+        .mn .footer-contact-icon{width:21px;height:21px;flex:0 0 21px;color:#0b2b46;margin-top:1px}
+        .mn .footer-contact-icon svg{width:100%;height:100%;display:block}
+        .mn .footer-contact a:hover{color:#0b2b46}
+        .mn .footbottom{padding-top:19px;min-height:45px}
+        @media(max-width:950px){.mn .footer-cols{grid-template-columns:1.4fr 1fr;gap:35px 40px}.mn .footer-contact{grid-column:2}.mn .footer-brand-area{grid-row:1 / span 2}}
+        @media(max-width:650px){.mn .footer{padding-top:50px}.mn .footer-cols{grid-template-columns:1fr 1fr;gap:34px 20px;padding-bottom:36px}.mn .footer-brand-area{grid-column:1 / -1;grid-row:auto}.mn .footer-contact{grid-column:1 / -1}.mn .footer-brandline{gap:12px}.mn .footer-summary{margin-top:17px}.mn .footer-col strong{font-size:16px}.mn .footer-contact a,.mn .footer-location{font-size:14px}}
       `}</style>
 
       <header className="navbox">
@@ -342,15 +359,28 @@ export default function Home() {
         <div className="leader-card"><div style={{fontSize:53,marginBottom:25}}>“</div><strong>{d.leader}</strong><span>{d.leaderRole}</span></div>
       </div></section>
 
-      <section className="content contact" id="contact"><div className="wrap contact-grid">
-        <div className="contact-copy"><div className="eyebrow">{d.contactOverline}</div><h2 className="heading">{d.contactTitle}</h2><p className="about-copy">{d.contactText}</p></div>
-        <div className="contact-side"><img className="contact-photo" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85" alt="Mongolian mountain landscape"/><div className="contact-info"><a href={`mailto:${companyEmail}`}><small>{d.email}</small>{companyEmail} ↗</a><a href={`tel:${companyPhone}`}><small>{d.phone}</small>+976 9462-0000 ↗</a><p className="contact-disclaimer">{d.companyDetails}</p></div></div>
-      </div></section>
-
-      <footer className="footer"><div className="wrap">
-        <div className="footer-cols"><div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
-          {d.footer.map((title,i)=><div className="footer-col" key={title}><strong>{title}</strong>{i===0?<><a href="#tours">{d.trip[0].title}</a><a href="#tours">{d.trip[1].title}</a><a href="#tours">{d.trip[2].title}</a></>:i===1?<><a href="#history">{d.nav[1]}</a><a href="#history">{d.nav[3]}</a></>:i===2?<><a href="#services">{d.nav[2]}</a><a href={`mailto:${companyEmail}`}>{d.email}</a><a href={`tel:${companyPhone}`}>{d.phone}</a></>:null}</div>)}
-        </div><div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><span>{d.rights}</span><div className="social-links"><a href="#contact" aria-label="Contact MONGOL NAMSHIN">{d.nav[4]} ↗</a><a href="#top">↑ TOP</a></div></div><p style={{fontSize:11,color:"#888",marginTop:16}}>{d.note}</p>
+      <footer className="footer" id="contact"><div className="wrap">
+        <div className="footer-cols">
+          <div className="footer-brand-area">
+            <div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
+            <p className="footer-summary">{lang === "mn" ? "Монгол Намшин ХХК нь аялал жуулчлал, бизнесийн хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр үйл ажиллагаа явуулдаг." : lang === "en" ? "Mongol Namshin LLC works across tourism, business cooperation, import–export consulting and real estate development." : "몽골남신 유한회사는 관광, 비즈니스 협력, 수출입 컨설팅, 부동산 개발 분야에서 활동하고 있습니다."}</p>
+            <p className="footer-affiliates">{lang === "mn" ? "Харьяа компани ба үйлчилгээ" : lang === "en" ? "Subsidiary & services" : "자회사 및 서비스"}</p>
+            <div className="footer-affiliate-list"><span>OGCT LLC · Balida Casual Pub</span><span>EZ-VISA & TOUR · Good Morning Tour</span></div>
+          </div>
+          <div className="footer-col footer-pages"><strong>{lang === "mn" ? "Хуудас" : lang === "en" ? "Pages" : "바로가기"}</strong>
+            <a href="#tours">{d.nav[0]}</a>
+            <a href="#history">{d.nav[1]}</a>
+            <a href="#services">{d.nav[2]}</a>
+            <a href="#history">{d.nav[3]}</a>
+            <a href="#contact">{lang === "mn" ? "Захиалгат аялал / Холбоо барих" : lang === "en" ? "Custom travel / Contact" : "맞춤여행 / 문의"}</a>
+          </div>
+          <div className="footer-col footer-contact"><strong>{d.nav[4]}</strong>
+            <a href={`mailto:${companyEmail}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span>{companyEmail}</span></a>
+            <a href={`tel:${companyPhone}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.45 2.81a2 2 0 0 1-.57 1.74L8.1 11.13a16 16 0 0 0 4.77 4.77l1.86-1.86a2 2 0 0 1 1.74-.57l2.81.45A2 2 0 0 1 22 16.92Z"/></svg></span><span>+976 9462-0000</span></a>
+            <div className="footer-location"><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span>{lang === "mn" ? "Улаанбаатар, Монгол" : lang === "en" ? "Ulaanbaatar, Mongolia" : "몽골 울란바토르"}</span></div>
+          </div>
+        </div>
+        <div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><div className="social-links" aria-label="Social media profiles"><span className="social-icon" title="Instagram — link pending" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></span><span className="social-icon" title="Facebook — link pending" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.9 3.77-3.9 1.1 0 2.25.2 2.25.2v2.47H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg></span></div></div>
       </div></footer>
 
       {modal !== null && <div className="modal-backdrop" role="presentation" onClick={()=>setModal(null)}><div className="modal-body" role="dialog" aria-modal="true" aria-label={d.trip[modal].title} onClick={e=>e.stopPropagation()}><button className="modal-close" type="button" onClick={()=>setModal(null)} aria-label={d.close}>×</button><div className="eyebrow">{d.trip[modal].kind}</div><h3>{d.trip[modal].title}</h3><p>{d.trip[modal].detail}</p><p>{d.trip[modal].date}</p><p>{d.trip[modal].route}</p><div className="price">{tourPrices[modal]}</div><p style={{color:"#777"}}>{d.air}</p><p style={{fontSize:13}}>{d.featureDesc}</p><a href={tourLinks[modal]} target="_blank" rel="noreferrer">{d.source} ↗</a></div></div>}
