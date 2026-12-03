@@ -3,7 +3,7 @@ import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypt
 
 
 const FILES = [
-  'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
+  'data/tours.json', 'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
   'app/services/page.tsx', 'app/history/page.tsx', 'app/contact/page.tsx',
   'components/site.tsx', 'components/site.css',
   'app/globals.css', 'app/layout.tsx', 'app/history/history.css',
@@ -94,6 +94,25 @@ export async function POST(req:NextRequest){
     const path=body.file;
     if(typeof path!=='string'||!FILES.includes(path as typeof FILES[number]))return failure('Файл зөвшөөрөгдөөгүй.',403);
     if(typeof body.content!=='string'||Buffer.byteLength(body.content,'utf8')>MAX_TEXT)return failure('Файлын хэмжээ хэтэрсэн.');
+    if(path==='data/tours.json') {
+      try {
+        const parsed: unknown = JSON.parse(body.content);
+        if (!Array.isArray(parsed) || parsed.length > 200 || parsed.some(t =>
+          !t || typeof t !== 'object' ||
+          typeof t.id !== 'number' || !Number.isSafeInteger(t.id) ||
+          typeof t.mn !== 'string' || !t.mn.trim() ||
+          typeof t.en !== 'string' || typeof t.ko !== 'string' ||
+          !['education','travel'].includes(t.cat) ||
+          typeof t.date !== 'string' || typeof t.duration !== 'string' ||
+          typeof t.route !== 'string' || typeof t.source !== 'string' ||
+          (t.image !== undefined && typeof t.image !== 'string') ||
+          (t.price !== undefined && typeof t.price !== 'string') ||
+          !Array.isArray(t.desc) || t.desc.length !== 3 || t.desc.some((x:unknown) => typeof x !== 'string') ||
+          (t.itinerary !== undefined && (!Array.isArray(t.itinerary) || t.itinerary.some((x:unknown) => typeof x !== 'string')))
+        )) return failure('Аяллын JSON бүтэц буруу байна.');
+        if (new Set(parsed.map(t => t.id)).size !== parsed.length) return failure('Аяллын ID давхардсан байна.');
+      } catch { return failure('Аяллын JSON буруу байна.'); }
+    }
     if(typeof body.sha!=='string'||!/^[a-f0-9]{40}$/.test(body.sha))return failure('Файлын SHA буруу байна.');
     try{
       const current=await readGithub(path);
