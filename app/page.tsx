@@ -126,12 +126,95 @@ const tourPhotos = [
 const tourPrices = ["₩1,500,000", "₩1,500,000", "₩2,000,000"];
 const tourLinks = ["https://k-gate.mn/tours", "https://k-gate.mn/tours", "https://k-gate.mn/tours"];
 
+// Uploaded sample itineraries: dates, programmes and facilities reflect the supplied reference images.
+// They are NOT confirmed departures or prices for MONGOL NAMSHIN.
+type Programme = {
+  title: string; subtitle: string; dates: string; duration: string; group: string;
+  stay: string; image: string; accent: string;
+  days: {date: string; morning: string; afternoon: string; evening: string; meals?: string; lodging?: string}[];
+};
+const programmes: Record<Lang, Programme[]> = {
+  mn: [
+    {
+      title: "БНСУ-ын боловсрол, мэргэжлийн танилцах хөтөлбөр",
+      subtitle: "Life Design · Korea JobWorld · Сөүлийн Үндэсний Их Сургууль",
+      dates: "2026.01.28–02.01", duration: "5 өдөр · 4 шөнө", group: "1–3 дугаар ээлжийн жишиг хуваарь",
+      stay: "Байрлах газрын мэдээлэл эх сурвалжид дэлгэрэнгүй тусгагдаагүй",
+      image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85", accent: "#c48c58",
+      days: [
+        {date:"01.28 · Лхагва",morning:"—",afternoon:"12:05 Инчоны нисэх буудалд ирэх (OM301); 13:00–14:00 автобусаар зорчих; 14:00–15:20 өдрийн хоол; 15:20–16:20 HiKR Ground — Солонгосын контент; 17:00–18:00 Үндэсний Ассамблейн ордонтой танилцах",evening:"18:00–19:00 оройн хоол; 19:30–20:30 Ёйнару дахь Хан мөрний цэцэрлэгт хүрээлэн; 20:30–21:30 автобус; 21:30 байрлах газарт буух; 23:00 унтах"},
+        {date:"01.29 · Пүрэв",morning:"Байрлах газартаа чөлөөт цаг; 09:00–10:00 танилцах үйл ажиллагаа, хөтөлбөрийн танилцуулга; 10:00–12:00 Life Design лекц",afternoon:"Өдрийн хоол; 13:30–17:30 Life Design лекц",evening:"17:30–18:30 оройн хоол; 19:00–20:00 нийтийн тээврээр зорчих, өдөр тутмын бараа худалдаж авах; 20:30 байрандаа буух"},
+        {date:"01.30 · Баасан",morning:"08:40–09:30 автобусаар зорчих; 09:30–12:00 Korea JobWorld мэргэжилтэй биечлэн танилцах",afternoon:"12:00–13:00 өдрийн хоол; 13:00–15:30 Korea JobWorld-д үргэлжлүүлэх; 15:40–16:40 автобус; 16:40–17:40 оройн хоол",evening:"18:00–20:50 COEX аквариум, Starfield номын сан, чөлөөт худалдаа; 20:50–22:00 автобус; 22:00 байрлах газарт буух"},
+        {date:"01.31 · Бямба",morning:"Байрлах газартаа чөлөөт цаг; 09:00–10:00 автобус; 10:00–12:00 Сөүлийн Үндэсний Их Сургуулийн кампустай танилцах",afternoon:"12:00–13:00 өдрийн хоол; 13:00–14:00 автобус; 14:00–15:30 Шихва Нара Дал ажиглалтын цамхаг; 15:30–17:00 Бангамеори далайн эрэг; 17:00–18:00 автобус",evening:"18:00–19:00 оройн хоол; 19:30–21:00 Томоохон супермаркет; 21:00–21:30 автобус; 21:30 байрлах газарт буух"},
+        {date:"02.01 · Ням",morning:"09:00–09:30 хаалтын ёслол; 09:30–10:30 автобус",afternoon:"12:00–13:00 Инчоны нисэх буудлаас хөөрөх (OM302, 13:20)",evening:"—"},
+      ],
+    },
+    {
+      title: "Dream Seekers · Их сургуулийн кампустай танилцах аялал",
+      subtitle: "Их сургууль · K-pop · Life Design Camp · COEX",
+      dates: "12/28–1/4 · жишиг", duration: "7 шөнө · 8 өдөр", group: "27 сурагч · 3 багш · 2 ээлж (12/28–1/4, 1/7–1/14)",
+      stay: "Их сургуулийн дотуур байр · 2 хүний өрөө",
+      image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1400&q=85", accent: "#bb1745",
+      days: [
+        {date:"12/28 · Даваа",morning:"Улаанбаатараас хөдлөх",afternoon:"Ырванни далайн эргээр зугаалах → байрандаа орох",evening:"Танилцуулга · аюулгүй ажиллагааны заавар, баг хуваарилах",meals:"Өдрийн хоол —; оройн хоол: Хятад хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"12/29 · Мягмар",morning:"Life Design Camp ① — өөрийгөө таних",afternoon:"Life Design Camp ② — мэргэжлүүдтэй танилцах, зорилго тодорхойлох",evening:"Оройн хоол · багийн илтгэл бэлтгэх",meals:"Өглөө Солонгос хоол; өдөр Солонгос хоол; орой Солонгос хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"12/30 · Лхагва",morning:"Их сургуулийн кампус, музейтэй танилцах",afternoon:"Тэжвондогийн хичээл (2 цаг) → элсэлт, гадаадад суралцах талаарх танилцуулга",evening:"Оройн хоол · ажлын дэвтэр тэмдэглэл хөтлөх",meals:"Солонгос хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"12/31 · Пүрэв",morning:"K-pop бүжгийн хичээл (2 цаг)",afternoon:"Оюутнуудтай хамт кампусын амьдралтай танилцах · номын сан, дотуур байр",evening:"Оройн хоол · багийн үйл ажиллагаа",meals:"Өглөө Солонгос; өдөр Солонгос; орой Япон хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"01/01 · Баасан",morning:"Метрогоор зорчих → Хонгдэчон, Кванхвамун талбай",afternoon:"Бүгчон ханок тосгон → Инсадон гудамж",evening:"Мёндонд оройн хоол → метрогоор байрандаа буцах",meals:"Өглөө Солонгос; өдөр Хятад; орой Солонгос хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"01/02 · Бямба",morning:"COEX Starfield номын сан → Бонынса сүм",afternoon:"Korea JobWorld · 2 дадлага, мэргэжил төлөвлөлтийн танхим",evening:"Оройн хоол · ажлын дэвтэр тэмдэглэл хөтлөх",meals:"Өглөө Солонгос; өдөр Солонгос; орой Хятад хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"01/03 · Ням",morning:"Солонгосын Үндэсний төв музей",afternoon:"Намсанаар зугаалах → илтгэл бэлтгэх",evening:"Хаалтын ёслол, үдэлтийн зоог",meals:"Өглөө Солонгос; өдөр гудамжны хоол; орой Солонгос хоол",lodging:"Их сургуулийн дотуур байр · 2 хүн"},
+        {date:"01/04 · Даваа",morning:"Байрнаас гарах → Инчоны нисэх буудал",afternoon:"Буцах нислэг",evening:"—",meals:"Өглөө Солонгос хоол",lodging:"—"},
+      ],
+    },
+    {
+      title: "Dream Seekers · Сөүл, Кёнгид мэргэжилтэй танилцах аялал",
+      subtitle: "Life Design Camp · KBS · JobWorld · HiKR Ground",
+      dates: "12/28–1/4 · жишиг", duration: "7 шөнө · 8 өдөр", group: "27 сурагч · 3 багш · 2 ээлж (12/28–1/4, 1/7–1/14)",
+      stay: "Сургалтын төв · 4 хүний өрөө",
+      image: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1400&q=85", accent: "#bb1745",
+      days: [
+        {date:"12/28 · Даваа",morning:"Улаанбаатараас хөдлөх",afternoon:"Ырванни далайн эргээр зугаалах → байрандаа орох",evening:"Танилцуулга · аюулгүй ажиллагааны заавар, баг хуваарилах",meals:"Өдөр —; орой Хятад хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"12/29 · Мягмар",morning:"Life Design Camp ① — өөрийгөө таних",afternoon:"Life Design Camp ② — мэргэжлүүдтэй танилцах, зорилго тодорхойлох",evening:"Оройн хоол · ажлын дэвтэр тэмдэглэл хөтлөх",meals:"Өглөө Солонгос; өдөр Солонгос; орой Солонгос хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"12/30 · Лхагва",morning:"Нийслэлийн бүсийн их сургуулийн кампустай танилцах, элсэлтийн мэдээлэл авах",afternoon:"KBS телевизтэй танилцах → Ёйнару дахь Хан мөрний цэцэрлэгт хүрээлэн",evening:"Оройн хоол · ажлын дэвтэр тэмдэглэл хөтлөх",meals:"Өглөө Солонгос; өдөр Солонгос; орой Япон хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"12/31 · Пүрэв",morning:"COEX Starfield номын сан → Бонынса сүм",afternoon:"Korea JobWorld · 2 дадлага, мэргэжил төлөвлөлтийн танхим",evening:"Оройн хоол · ажлын дэвтэр тэмдэглэл хөтлөх",meals:"Өглөө Солонгос; өдөр Хятад; орой Солонгос хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"01/01 · Баасан",morning:"Сувоны Хвасон цайзаар зугаалах → Хвасон Хэнгүн ордон",afternoon:"Хэнгүн-доны гудамж, Хвасон Хэнгүн ордны талбай",evening:"Оройн хоол · амрах",meals:"Өглөө Солонгос; өдөр Солонгос; орой Солонгос хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"01/02 · Бямба",morning:"HiKR Ground · Солонгосын соёлын контенттой танилцах",afternoon:"Хонгдэчон → Кванхвамун талбай → Бүгчон ханок тосгон",evening:"Ангиас буудлаас метрогоор Мёндонд очиж оройн хоол идэх",meals:"Өглөө Солонгос; өдөр Солонгос; орой Хятад хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"01/03 · Ням",morning:"Солонгосын Үндэсний төв музей",afternoon:"Намсанаар зугаалах → илтгэл бэлтгэх",evening:"Хаалтын ёслол, үдэлтийн зоог",meals:"Өглөө Солонгос; өдөр гудамжны хоол; орой Солонгос хоол",lodging:"Сургалтын төв · 4 хүн"},
+        {date:"01/04 · Даваа",morning:"Байрнаас гарах → Инчоны нисэх буудал",afternoon:"Буцах нислэг",evening:"—",meals:"Өглөө Солонгос хоол",lodging:"—"},
+      ],
+    },
+  ],
+  en: [], ko: [],
+};
+// Keep the source itinerary details in Mongolian; translate the surrounding UI for all three languages.
+programmes.en = programmes.mn.map((p,i)=>({...p,
+ title:["Korea Education & Career Exploration Programme","Dream Seekers · University Campus Exploration","Dream Seekers · Seoul & Gyeonggi Career Exploration"][i],
+ subtitle:["Life Design · Korea JobWorld · Seoul National University","University · K-pop · Life Design Camp · COEX","Life Design Camp · KBS · JobWorld · HiKR Ground"][i],
+ duration:i===0?"5 days · 4 nights":"8 days · 7 nights",
+ group:i===0?"Example timetable for groups 1–3":"27 students · 3 teachers · two cohorts",
+ stay:i===0?"Accommodation details not specified":"Sample accommodation details shown in each day",
+}));
+programmes.ko = programmes.mn.map((p,i)=>({...p,
+ title:["한국 교육·진로 탐방 프로그램","Dream Seekers · 대학 캠퍼스 탐방","Dream Seekers · 서울·경기 진로 탐방"][i],
+ subtitle:["Life Design · 한국잡월드 · 서울대학교","대학교 · K-pop · Life Design Camp · COEX","Life Design Camp · KBS · JobWorld · HiKR Ground"][i],
+ duration:i===0?"4박 5일":"7박 8일",
+ group:i===0?"1~3차 예시 일정":"학생 27명 · 교사 3명 · 2개 기수",
+ stay:i===0?"숙소 상세 정보 미기재":"일자별 숙소 정보 참조",
+}));
+const programmeWords = {
+ mn: {kicker:"ЖИШИГ БОЛОВСРОЛЫН ХӨТӨЛБӨР",heading:"Аяллын дэлгэрэнгүй хөтөлбөрүүд.",desc:"Ирүүлсэн материалын жишиг хуваарийг өдөр бүрээр үзээрэй. Огноо, нислэг, зочид буудал, үнэ болон бүртгэлийг шинэ санал гэж үзэхгүй.",cta:"Өдөр бүрийн хөтөлбөр",close:"Хаах",morning:"ӨГЛӨӨ",afternoon:"ӨДӨР",evening:"ОРОЙ",meals:"ХООЛ",lodging:"БАЙР",example:"ЖИШИГ ХӨТӨЛБӨР",note:"Эдгээр нь хэрэглэгчийн ирүүлсэн жишиг материал. Одоогийн захиалга, баталгаажсан үнэ, нислэгийн санал биш.",origin:"Ирүүлсэн хөтөлбөрийн зурагт үндэслэв"},
+ en: {kicker:"SAMPLE EDUCATIONAL ITINERARIES",heading:"Explore the daily programmes.",desc:"Review the sample schedules provided. Dates, flights, accommodation and prices are not confirmed current offers.",cta:"View day-by-day itinerary",close:"Close",morning:"MORNING",afternoon:"AFTERNOON",evening:"EVENING",meals:"MEALS",lodging:"LODGING",example:"SAMPLE PROGRAMME",note:"These schedules are examples supplied by the user, not live booking offers or confirmed prices. Detailed source activity descriptions remain in Mongolian.",origin:"Based on supplied programme images"},
+ ko: {kicker:"교육 탐방 예시 일정",heading:"날짜별 프로그램 안내.",desc:"제공된 참고 일정입니다. 현재 예약 상품이나 확정된 요금·항공편을 뜻하지 않습니다.",cta:"일자별 일정 보기",close:"닫기",morning:"오전",afternoon:"오후",evening:"저녁",meals:"식사",lodging:"숙소",example:"예시 일정",note:"제공된 예시 자료이며 현재 예약 가능한 상품 또는 확정 요금이 아닙니다. 활동 세부 내용은 원본에 따라 몽골어로 표기됩니다.",origin:"제공된 일정 이미지 기준"},
+};
+
+
 export default function Home() {
   const [lang, setLang] = useState<Lang>("mn");
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
+  const [programmeModal, setProgrammeModal] = useState<number | null>(null);
   const d = data[lang];
   const navIds = ["tours", "history", "services", "history", "contact"];
   const historyLead = lang === "mn"
@@ -239,6 +322,18 @@ export default function Home() {
         @media(max-width:550px){.mn .brand{font-size:15px}.mn .lang button{font-size:11px;padding:7px}.mn .hero-brand{font-size:clamp(56px,14.5vw,83px)}.mn .hero-right h1{font-size:53px}.mn .hero{min-height:740px}.mn .hero-image{top:365px}.mn .hero-bottom{font-size:9px}.mn section.content{padding:74px 0}.mn .heading{font-size:clamp(38px,11vw,57px)}.mn .gallery{height:495px;gap:5px}.mn .panel{flex-basis:11%}.mn .panel-preview{padding:16px 0}.mn .panel-preview span:last-child{font-size:10px;max-height:300px}.mn .panel-content{padding:18px 12px}.mn .panel-content h3{font-size:26px}.mn .panel-content p{font-size:12px}.mn .panel-content .price{font-size:24px}.mn .panel-content button{font-size:12px;padding:10px 12px}.mn .about-label{left:0;bottom:0;padding:20px}.mn .about-label strong{font-size:50px}.mn .business-grid{grid-template-columns:1fr}.mn .history-shell{padding:28px 18px 24px;border-radius:28px}.mn .history .eyebrow{margin-bottom:20px}.mn .history-head{text-align:left;margin-bottom:28px}.mn .history-head .heading{font-size:clamp(38px,11vw,56px)}.mn .history-head p{margin:16px 0 0;font-size:17px}.mn .history-highlightRow,.mn .history-grid{grid-template-columns:1fr}.mn .history-card{min-height:auto}.mn .leader-card{padding:28px}.mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;padding-bottom:45px}.mn .footer-col a{font-size:13px}.mn .footer-brandline{grid-column:1/-1}.mn .footer-mark{width:48px;height:48px;font-size:19px}.mn .contact-info{grid-template-columns:1fr}.mn .contact-disclaimer{grid-column:1}.mn .contact-photo{height:175px}.mn .contact-copy .heading{font-size:clamp(46px,12vw,64px)}}
         @media(max-width:900px){.mn .group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mn .group-grid{grid-template-columns:1fr}.mn .group-card{min-height:0}}
         @media(prefers-reduced-motion:reduce){.mn .panel,.mn .pill{transition:none}}
+        /* Hero refinement: elegant single-line company wordmark, balanced editorial headline */
+        .mn .hero-inner{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,5vw,85px);align-items:start}
+        .mn .hero-brand{font-size:clamp(35px,4.4vw,70px);line-height:1.05;letter-spacing:-.062em;font-weight:850;white-space:nowrap;margin-top:30px}
+        .mn .hero-dot{color:var(--clay)}
+        .mn .hero-right{padding-top:22px}
+        .mn .hero-right h1{font-size:clamp(54px,5.1vw,76px);letter-spacing:-.062em;line-height:.98}
+        .mn .hero-right p{max-width:390px;font-size:17px;line-height:1.65;margin:28px 0}
+        .mn .hero-image{top:245px}
+        @media(max-width:1000px){.mn .hero-brand{font-size:clamp(32px,4.1vw,54px)}}
+        @media(max-width:850px){.mn .hero-inner{display:block}.mn .hero-brand{font-size:clamp(34px,7vw,60px);white-space:normal;margin-top:20px}.mn .hero-right{padding-top:32px}.mn .hero-right h1{font-size:clamp(52px,10vw,72px)}.mn .hero-image{top:390px}}
+        @media(max-width:550px){.mn .hero{min-height:760px}.mn .hero-brand{font-size:clamp(32px,8.6vw,48px)}.mn .hero-right{padding-top:24px}.mn .hero-right h1{font-size:clamp(51px,12vw,64px)}.mn .hero-right p{font-size:15px;max-width:310px}.mn .hero-image{top:392px}}
+
         .mn .social-links{display:flex;align-items:center;gap:18px;color:#050e11}.mn .social-links .social-icon{width:23px;height:23px;display:inline-flex;align-items:center;justify-content:center}.mn .social-links svg{width:23px;height:23px;display:block}.mn .footbottom{min-height:57px}
         /* Final three-column company footer */
         .mn .footer{background:#fff;padding:78px 0 26px;border-top:1px solid #e9e9e9}
@@ -256,6 +351,10 @@ export default function Home() {
         .mn .footbottom{padding-top:19px;min-height:45px}
         @media(max-width:950px){.mn .footer-cols{grid-template-columns:1.4fr 1fr;gap:35px 40px}.mn .footer-contact{grid-column:2}.mn .footer-brand-area{grid-row:1 / span 2}}
         @media(max-width:650px){.mn .footer{padding-top:50px}.mn .footer-cols{grid-template-columns:1fr 1fr;gap:34px 20px;padding-bottom:36px}.mn .footer-brand-area{grid-column:1 / -1;grid-row:auto}.mn .footer-contact{grid-column:1 / -1}.mn .footer-brandline{gap:12px}.mn .footer-summary{margin-top:17px}.mn .footer-col strong{font-size:16px}.mn .footer-contact a,.mn .footer-location{font-size:14px}}
+
+        .mn .programme-section{background:#f7f7f7;padding:100px 0}.mn .programme-head{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:end;margin-bottom:38px}.mn .programme-head p{color:#6c7276;font-size:16px;max-width:470px}.mn .programme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mn .programme-card{background:white;border:1px solid #e1e1e1;overflow:hidden}.mn .programme-image{height:225px;position:relative;overflow:hidden}.mn .programme-image img{width:100%;height:100%;object-fit:cover;display:block}.mn .programme-image span{position:absolute;left:18px;top:17px;padding:9px 12px;background:#ffffffed;color:#0a1013;font-size:10px;font-weight:800;letter-spacing:.12em}.mn .programme-details{padding:24px;display:flex;flex-direction:column;min-height:305px}.mn .programme-details small{font-size:11px;color:#a0554d;letter-spacing:.12em;font-weight:750}.mn .programme-details h3{font-size:clamp(23px,2vw,30px);line-height:1.13;letter-spacing:-.04em;margin:14px 0}.mn .programme-details p{font-size:14px;color:#666;margin:0 0 10px}.mn .programme-meta{font-size:13px;color:#30373b;margin:14px 0 20px}.mn .programme-details button{margin-top:auto;width:100%;border:1px solid #0d181e;background:#0d181e;color:#fff;text-align:left;padding:14px 17px;display:flex;justify-content:space-between;gap:10px;font-weight:750}.mn .programme-details button:hover{background:#283a43}.mn .programme-note{font-size:12px;color:#687277;margin:21px 0 0}.mn .programme-modal-backdrop{position:fixed;inset:0;z-index:150;background:#000b;display:grid;place-items:center;padding:20px}.mn .programme-modal{position:relative;background:#fff;width:min(100%,1100px);max-height:90vh;overflow:auto;border-radius:12px;padding:34px 36px}.mn .programme-close{position:sticky;top:0;float:right;border:0;background:#0b1317;color:white;font-size:25px;width:40px;height:40px;border-radius:50%;z-index:2}.mn .programme-modal h2{font-size:clamp(30px,4vw,49px);letter-spacing:-.05em;line-height:1.04;margin:14px 0 20px}.mn .programme-modal-summary{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:15px}.mn .programme-modal-summary span{background:#f2f3f3;padding:8px 11px;font-size:12px}.mn .programme-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}.mn .programme-table th{background:#18232b;color:white;text-align:left;padding:12px;border:1px solid #d9dee0}.mn .programme-table td{padding:13px 11px;vertical-align:top;line-height:1.6;border:1px solid #d9dee0;overflow-wrap:anywhere}.mn .programme-table tr:nth-child(even) td{background:#f7f7f7}.mn .programme-table th:first-child{width:17%}.mn .programme-table td:first-child{font-weight:750}.mn .programme-table th:not(:first-child){width:27.66%}.mn .programme-cell-label{display:none}.mn .programme-extra{color:#626b70;display:block;font-size:12px;margin-top:9px}.mn .programme-modal-note{font-size:13px;color:#667075;border-top:1px solid #dedede;padding-top:16px;margin-top:18px}
+        @media(max-width:900px){.mn .programme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mn .programme-head{grid-template-columns:1fr}.mn .programme-modal{padding:23px 19px}}
+        @media(max-width:650px){.mn .programme-section{padding:70px 0}.mn .programme-grid{grid-template-columns:1fr}.mn .programme-image{height:220px}.mn .programme-details{min-height:0}.mn .programme-modal-backdrop{padding:8px}.mn .programme-modal{max-height:96vh;padding:15px;border-radius:7px}.mn .programme-table,.mn .programme-table tbody,.mn .programme-table tr,.mn .programme-table td{display:block;width:100%}.mn .programme-table thead{display:none}.mn .programme-table tr{border:1px solid #d9dee0;margin:14px 0}.mn .programme-table td{border:0;border-bottom:1px solid #ededed}.mn .programme-table td:first-child{background:#17212a!important;color:#fff;font-size:17px}.mn .programme-cell-label{display:block;font-size:10px;letter-spacing:.1em;color:#a0554d;font-weight:800;margin-bottom:5px}.mn .programme-table th:first-child{width:auto}}
       `}</style>
 
       <header className="navbox">
@@ -275,7 +374,7 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-inner">
-          <div><div className="eyebrow">{d.heroTop}</div><div className="hero-brand"><span>MONGOL</span><span>NAMSHIN.</span></div></div>
+          <div><div className="eyebrow">{d.heroTop}</div><div className="hero-brand">MONGOL NAMSHIN<span className="hero-dot">.</span></div></div>
           <div className="hero-right"><h1 id="hero-title">{d.hero[0]}<br/>{d.hero[1]}</h1><p>{d.heroText}</p><a href="#tours" className="pill">{d.action} ↗</a></div>
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
@@ -296,6 +395,22 @@ export default function Home() {
           <p className="fineprint">{d.air} · {d.featureDesc} <a style={{textDecoration:"underline"}} href="https://k-gate.mn/tours" target="_blank" rel="noreferrer">{d.source} ↗</a></p>
         </div>
       </section>
+
+      <section className="programme-section" id="sample-programmes" aria-labelledby="programme-heading"><div className="wrap">
+        <div className="programme-head">
+          <div><div className="eyebrow">{programmeWords[lang].kicker}</div><h2 className="heading" id="programme-heading">{programmeWords[lang].heading}</h2></div>
+          <p>{programmeWords[lang].desc}</p>
+        </div>
+        <div className="programme-grid">
+          {programmes[lang].map((p,i)=><article className="programme-card" key={i}>
+            <div className="programme-image"><img src={p.image} alt="" loading="lazy"/><span>{programmeWords[lang].example} · 0{i+1}</span></div>
+            <div className="programme-details"><small>Dream Seekers / EDUCATIONAL TRAVEL</small><h3>{p.title}</h3><p>{p.subtitle}</p><div className="programme-meta">{p.dates}　·　{p.duration}<p style={{marginTop:8}}>{p.group}</p></div>
+              <button type="button" onClick={()=>setProgrammeModal(i)}>{programmeWords[lang].cta}<span aria-hidden="true">↗</span></button>
+            </div>
+          </article>)}
+        </div>
+        <p className="programme-note">{programmeWords[lang].note}</p>
+      </div></section>
 
       <section className="content services-showcase" id="services">
         <div className="wrap services-head">
@@ -383,6 +498,24 @@ export default function Home() {
         <div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><div className="social-links" aria-label="Social media profiles"><span className="social-icon" title="Instagram — link pending" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></span><span className="social-icon" title="Facebook — link pending" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.9 3.77-3.9 1.1 0 2.25.2 2.25.2v2.47H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg></span></div></div>
       </div></footer>
 
+      {programmeModal !== null && (()=>{
+        const p=programmes[lang][programmeModal];
+        const words=programmeWords[lang];
+        return <div className="programme-modal-backdrop" role="presentation" onClick={()=>setProgrammeModal(null)}>
+          <div className="programme-modal" role="dialog" aria-modal="true" aria-label={p.title} onClick={e=>e.stopPropagation()}>
+            <button className="programme-close" type="button" onClick={()=>setProgrammeModal(null)} aria-label={words.close}>×</button>
+            <div className="eyebrow" style={{color:p.accent}}>{words.example} / Dream Seekers</div>
+            <h2>{p.title}</h2><div className="programme-modal-summary"><span>{p.dates}</span><span>{p.duration}</span><span>{p.group}</span><span>{p.stay}</span></div>
+            <table className="programme-table"><thead><tr><th>{lang==="mn"?"Өдөр":lang==="en"?"Day":"날짜"}</th><th>{words.morning}</th><th>{words.afternoon}</th><th>{words.evening}</th></tr></thead>
+              <tbody>{p.days.map((day,index)=><tr key={index}><td>{day.date}</td>
+                <td><span className="programme-cell-label">{words.morning}</span>{day.morning}</td>
+                <td><span className="programme-cell-label">{words.afternoon}</span>{day.afternoon}</td>
+                <td><span className="programme-cell-label">{words.evening}</span>{day.evening}{day.meals&&<span className="programme-extra"><strong>{words.meals}:</strong> {day.meals}</span>}{day.lodging&&<span className="programme-extra"><strong>{words.lodging}:</strong> {day.lodging}</span>}</td>
+              </tr>)}</tbody></table>
+            <p className="programme-modal-note">{words.origin}. {words.note}</p>
+          </div>
+        </div>;
+      })()}
       {modal !== null && <div className="modal-backdrop" role="presentation" onClick={()=>setModal(null)}><div className="modal-body" role="dialog" aria-modal="true" aria-label={d.trip[modal].title} onClick={e=>e.stopPropagation()}><button className="modal-close" type="button" onClick={()=>setModal(null)} aria-label={d.close}>×</button><div className="eyebrow">{d.trip[modal].kind}</div><h3>{d.trip[modal].title}</h3><p>{d.trip[modal].detail}</p><p>{d.trip[modal].date}</p><p>{d.trip[modal].route}</p><div className="price">{tourPrices[modal]}</div><p style={{color:"#777"}}>{d.air}</p><p style={{fontSize:13}}>{d.featureDesc}</p><a href={tourLinks[modal]} target="_blank" rel="noreferrer">{d.source} ↗</a></div></div>}
     </main>
   );
