@@ -1,0 +1,21 @@
+"use client";
+import {Shell,SubHero,useLang,pick,type Lang} from "../../components/site";
+const items:{year:string,mn:string,en:string,ko:string,photo:string}[]=[
+ {year:"2005",mn:"Монгол Намшин компанийн үйл ажиллагааны эхлэл. Боловсрол, сургалтын чиглэлийн хамтын ажиллагаа.",en:"The start of Mongol Namshin operations, including educational cooperation.",ko:"몽골남신 설립 및 교육 협력 활동 시작.",photo:"photo-1497366754035-f200968a6e72"},
+ {year:"2007–2012",mn:"Мэргэжлийн сургалт, их сургуулиудтай хамтран ажиллах хүрээг өргөжүүлэв.",en:"Expanded training programmes and university partnerships.",ko:"전문 교육 및 대학 협력 확대.",photo:"photo-1427504494785-3a9ca7044f45"},
+ {year:"2013",mn:"Солонгос хэлний сургалтын төвийн үйл ажиллагаа эхэлсэн.",en:"Korean-language education activities developed.",ko:"한국어 교육센터 설립 및 운영.",photo:"photo-1434030216411-0b793f4b4173"},
+ {year:"2014",mn:"OGCT болон бизнес, хүний нөөцийн үйлчилгээний чиглэл өргөжив.",en:"OGCT and workforce/business services expanded.",ko:"OGCT 및 인력 사업 확대.",photo:"photo-1486406146926-c627a92ad1ab"},
+ {year:"2015–2018",mn:"Олон улсын төсөл, нисэх буудалтай холбоотой хамтын ажиллагаа.",en:"International project and airport-related cooperation.",ko:"국제 프로젝트 및 공항 관련 협력.",photo:"photo-1436491865332-7a61a109cc05"},
+ {year:"2016",mn:"ASEM арга хэмжээний үеийн зочны үйлчилгээ, дэмжлэгийн ажилд оролцов.",en:"Participated in hospitality and support associated with ASEM.",ko:"ASEM 관련 방문 및 행사 지원.",photo:"photo-1517841905240-472988babdf9"},
+ {year:"2016–2024",mn:"БНСУ-тай холбоотой байгууллагын хамтын ажиллагаа, орчуулгын үйлчилгээ.",en:"Korea-related institutional cooperation and translation services.",ko:"한국 관련 기관 협력 및 번역 서비스.",photo:"photo-1454165804606-c3d57bc86b40"},
+ {year:"2019",mn:"Албан айлчлал, арга хэмжээний зохион байгуулалтын дэмжлэг.",en:"Support for official visits and events.",ko:"공식 방문 및 행사 지원.",photo:"photo-1517245386807-bb43f82c33c4"},
+ {year:"2022–2024",mn:"Хүнс, худалдаа, Монгол–Солонгосын бизнесийн арга хэмжээнд хамтран ажиллав.",en:"Business, food and trade events involving Mongolia and Korea.",ko:"식품·무역 및 한·몽 비즈니스 행사 협력.",photo:"photo-1460925895917-afdab827c52f"},
+ {year:"2025",mn:"Экспорт, бизнесийн зөвлөгөө, B2B арга хэмжээний хамтын ажиллагаа.",en:"Export promotion and B2B business cooperation.",ko:"수출 홍보 및 B2B 비즈니스 협력.",photo:"photo-1542744173-8e7e53415bb0"},
+ {year:"2026",mn:"Эрүүл мэнд, бизнес, байгууллагын олон улсын хамтын ажиллагааны арга хэмжээ.",en:"International healthcare, business and institutional events.",ko:"의료·비즈니스 국제 행사 및 기관 교류.",photo:"photo-1488646953014-85cb44e25828"},
+];
+export default function History(){const[lang,setLang]=useLang();return <Shell lang={lang} setLang={setLang} active={3}>
+ <SubHero label="HISTORY · SINCE 2005" title={pick(lang,"Түүхэн замнал","Our history","회사 연혁")} description={pick(lang,"Өчигдөр эхэлсэн зам. Маргаашийн боломж.","A journey that began yesterday, opportunities for tomorrow.","어제 시작한 여정, 내일의 가능성.")} photo="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2200&q=85"/>
+ <section className="nm-section nm-night"><div className="nm-container"><div className="nm-eyebrow">MONGOL NAMSHIN · TIMELINE</div><h2 className="nm-section-title">2005 — 2026</h2><p style={{maxWidth:820,color:"#c7d2dc",lineHeight:1.8,marginBottom:45}}>{pick(lang,"Компанийн танилцуулгад бичигдсэн гол үе шатуудаас тоймлов. Хамтран ажилласан байгууллагуудын албан ёсны эрх, статусыг энэхүү тойм өөрөө батлахгүй.","Selected milestones drawn from the company profile; they do not independently certify official institutional statuses.","회사 소개자료를 바탕으로 정리한 주요 연혁입니다. 공식 기관 자격을 증명하는 내용은 아닙니다.")}</p>
+ <div className="nm-timeline">{items.map((it,i)=><article className="nm-timeline-item" key={`${it.year}-${i}`}><img src={`https://images.unsplash.com/${it.photo}?auto=format&fit=crop&w=650&q=80`} alt="Historical milestone illustration"/><div className="nm-timeline-body"><div className="nm-timeline-year">{it.year}</div><p>{it[lang]}</p></div></article>)}</div>
+ </div></section><section className="nm-section nm-cream"><div className="nm-container nm-cta"><h2>{pick(lang,"Хамтын ажиллагааг үргэлжлүүлье.","Building lasting partnerships.","지속적인 협력을 이어갑니다.")}</h2><a href="/contact">{pick(lang,"Бидэнтэй холбогдох","Contact us","문의하기")} ↗</a></div></section>
+ </Shell>}

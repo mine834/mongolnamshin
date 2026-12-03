@@ -1,0 +1,31 @@
+"use client";
+import { useEffect, useState, type ReactNode } from "react";
+import "./site.css";
+export type Lang = "mn" | "en" | "ko";
+export const NAV: Record<Lang,string[]> = {
+ mn:["Аяллууд","Бидний тухай","Үйлчилгээ","Түүх","Холбоо барих"],
+ en:["Tours","About us","Services","History","Contact"],
+ ko:["여행 상품","회사 소개","사업 분야","연혁","문의"],
+};
+const paths=["/tours","/about","/services","/history","/contact"];
+export function useLang():[Lang,(x:Lang)=>void] {
+ const [lang,setLang]=useState<Lang>("mn");
+ useEffect(()=>{try{const l=localStorage.getItem("mn-lang");if(l==="mn"||l==="en"||l==="ko")setLang(l);}catch{}},[]);
+ const change=(l:Lang)=>{setLang(l);try{localStorage.setItem("mn-lang",l)}catch{}};
+ return [lang,change];
+}
+export const pick=<T,>(lang:Lang, mn:T,en:T,ko:T):T=>({mn,en,ko}[lang]);
+export const EMAIL="namshinmgl@gmail.com";
+export const PHONE="+976 9462-0000";
+export function Shell({lang,setLang,active,children}:{lang:Lang,setLang:(x:Lang)=>void,active:number,children:ReactNode}) {
+ const [mobile,setMobile]=useState(false);
+ return <div className="nm-site" lang={lang}>
+  <header className="nm-nav"><div className="nm-container nm-nav-inner"><a href="/" className="nm-logo">MONGOL NAMSHIN <small>SINCE 2005</small></a>
+    <nav className={mobile?"nm-menu open":"nm-menu"}>{NAV[lang].map((n,i)=><a key={paths[i]} href={paths[i]} className={active===i?"active":""} onClick={()=>setMobile(false)}>{n}</a>)}</nav>
+    <div className="nm-nav-right"><div className="nm-lang" aria-label="Language">{(["mn","en","ko"] as Lang[]).map(l=><button key={l} type="button" aria-pressed={l===lang} className={l===lang?"selected":""} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div><button type="button" className="nm-mobile-button" onClick={()=>setMobile(!mobile)} aria-label="Toggle navigation">{mobile?"×":"☰"}</button></div>
+  </div></header>
+  {children}
+  <footer className="nm-footer"><div className="nm-container"><div className="nm-footer-main"><div><a href="/" className="nm-footer-logo">MONGOL NAMSHIN</a><p>{pick(lang,"2005 оноос · Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагаа.","Since 2005 · Mongolia–Korea tourism, business and services.","2005년부터 · 몽골과 한국을 잇는 관광·비즈니스·서비스.")}</p><span>OGCT LLC · Good Morning Tour · EZ-VISA & TOUR</span></div><div className="nm-footer-pages"><strong>{pick(lang,"Хуудас","Pages","페이지")}</strong>{NAV[lang].map((n,i)=><a key={i} href={paths[i]}>{n}</a>)}</div><div className="nm-footer-contact"><strong>{NAV[lang][4]}</strong><a href={`mailto:${EMAIL}`}>✉ &nbsp;{EMAIL}</a><a href="tel:+97694620000">☎ &nbsp;{PHONE}</a><span>⌖ &nbsp;{pick(lang,"Улаанбаатар, Монгол","Ulaanbaatar, Mongolia","몽골 울란바토르")}</span></div></div><div className="nm-footer-bottom"><span>© 2026 MONGOL NAMSHIN</span><span>Travel · Culture · Business · Connection</span><span>MN / EN / KO</span></div></div></footer>
+ </div>
+}
+export function SubHero({label,title,description,photo}:{label:string,title:string,description:string,photo?:string}) {return <section className="nm-subhero" style={photo?{backgroundImage:`linear-gradient(90deg,rgba(3,22,40,.92),rgba(7,31,51,.65) 45%,rgba(8,31,53,.06)),url('${photo}')`}:undefined}><div className="nm-container nm-subhero-inner"><div className="nm-overline">{label}</div><h1>{title}</h1><p>{description}</p></div></section>}
