@@ -23,9 +23,12 @@ type Tour = {
   ko: string;
   desc: [string, string, string];
   source: string;
+  image?: string;
+  price?: string;
+  itinerary?: string[];
 };
 
-const tours: Tour[] = [
+const fallbackTours: Tour[] = [
   { id: 1, cat: "education", date: "2026.01.28–02.01", duration: "5 өдөр · 4 шөнө", route: "Инчон · Сөүл", mn: "БНСУ-ын боловсрол, мэргэжлийн танилцах хөтөлбөр", en: "Korea career exploration programme", ko: "한국 교육·진로 탐방 프로그램", desc: ["Life Design, Korea JobWorld, их сургуулийн орчинтой танилцах жишиг хөтөлбөр.", "Sample Life Design, Korea JobWorld and campus visits.", "라이프디자인, 잡월드, 대학 탐방 예시 일정"], source: "Ирүүлсэн 5 өдрийн жишиг хуваарь" },
   { id: 2, cat: "education", date: "12.28–01.04 (жишиг)", duration: "8 өдөр · 7 шөнө", route: "Сөүл · Кампус", mn: "Dream Seekers · Их сургуулийн кампустай танилцах", en: "Dream Seekers · University campus tour", ko: "Dream Seekers · 대학 캠퍼스 탐방", desc: ["Life Design Camp, K-pop, их сургууль, COEX, соёлын аялал.", "Life Design Camp, campus visits, K-pop and culture.", "라이프 디자인 캠프, 대학, K-pop, 문화 체험"], source: "Ирүүлсэн Dream Seekers жишиг хөтөлбөр" },
   { id: 3, cat: "education", date: "12.28–01.04 (жишиг)", duration: "8 өдөр · 7 шөнө", route: "Сөүл · Кёнги", mn: "Dream Seekers · Сөүл, Кёнгид мэргэжилтэй танилцах", en: "Dream Seekers · Career discovery in Seoul", ko: "Dream Seekers · 서울·경기 진로 탐방", desc: ["Life Design Camp, KBS, Korea JobWorld, HiKR Ground.", "Sample programme featuring KBS, Korea JobWorld and HiKR Ground.", "KBS, 한국잡월드, 하이커 그라운드 견학"], source: "Ирүүлсэн Dream Seekers жишиг хөтөлбөр" },
@@ -39,6 +42,15 @@ function description(t: Tour, lang: Lang) { return t.desc[lang === "mn" ? 0 : la
 
 export default function ToursPage() {
   const [lang, setLang] = useLang();
+  const [tours, setTours] = useState<Tour[]>(fallbackTours);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/tours', { cache: 'no-store' })
+      .then(async res => { if (!res.ok) throw new Error('CMS unavailable'); return res.json(); })
+      .then(data => { if (!cancelled && data.ok && Array.isArray(data.tours)) setTours(data.tours); })
+      .catch(() => { /* Keep the previously published tour data on network errors. */ });
+    return () => { cancelled = true; };
+  }, []);
   const [cat, setCat] = useState("all");
   const [term, setTerm] = useState("");
   const [activeId, setActiveId] = useState(1);
@@ -47,7 +59,7 @@ export default function ToursPage() {
   const filtered = useMemo(() => tours.filter(t =>
     (cat === "all" || t.cat === cat) &&
     [t.mn, t.en, t.ko, t.route].join(" ").toLowerCase().includes(term.toLowerCase())
-  ), [cat, term]);
+  ), [cat, term, tours]);
 
   const activeIndex = Math.max(0, filtered.findIndex(t => t.id === activeId));
   const active = filtered[activeIndex];
@@ -72,7 +84,6 @@ export default function ToursPage() {
       <div className="nm-container">
         <div className="nm-section-header nm-expedition-heading">
           <div><div className="nm-eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div><h2 className="nm-section-title">{pick(lang, "Хөтөлбөрүүд", "Travel programmes", "여행 프로그램")}</h2></div>
-          <p>{pick(lang, "Ирүүлсэн жишиг хөтөлбөрүүдийг зураг дээр дарж сонгоно уу. Огноо, үнэ нь баталгаат шинэ санал биш.", "Browse illustrative programmes. Dates and pricing are not confirmed current offers.", "예시 프로그램입니다. 현재 출발일 및 요금은 확정되지 않았습니다.")}</p>
         </div>
 
         <div className="nm-tags nm-expedition-filters" role="group" aria-label={pick(lang,"Аяллын ангилал","Tour categories","여행 종류")}>
@@ -100,7 +111,7 @@ export default function ToursPage() {
             {filtered.map((t,index) => {
               const expanded = active?.id === t.id;
               return <button key={t.id} type="button" className={`nm-expedition-panel ${expanded?"is-active":""}`} onClick={()=>select(t.id)} aria-pressed={expanded} aria-label={name(t,lang)}>
-                <img src={photos[t.id-1]} alt="" loading={index>2?"lazy":"eager"} onError={e=>{const image=e.currentTarget;if(!image.dataset.fallback){image.dataset.fallback="true";image.src=photos[0];}}}/>
+                <img src={t.image || photos[(t.id-1) % photos.length]} alt="" loading={index>2?"lazy":"eager"} onError={e=>{const image=e.currentTarget;if(!image.dataset.fallback){image.dataset.fallback="true";image.src=photos[0];}}}/>
                 <span className="nm-expedition-shade" aria-hidden="true"/>
                 <span className="nm-expedition-number">{String(t.id).padStart(2,"0")}</span>
                 <span className="nm-expedition-mini">{name(t,lang)}</span>
@@ -117,7 +128,7 @@ export default function ToursPage() {
               <div className="nm-eyebrow">{active.cat==="education"?"EDUCATIONAL TRAVEL":"TRAVEL"} · {String(active.id).padStart(2,"0")}</div>
               <h3>{name(active,lang)}</h3>
               <p>{description(active,lang)}</p>
-              <div className="nm-expedition-meta"><span>{active.date}</span><span>{active.duration}</span><span>{active.route}</span></div>
+              <div className="nm-expedition-meta"><span>{active.date}</span><span>{active.duration}</span><span>{active.route}</span>{active.price && <span>{active.price}</span>}</div>
             </div>
             <button className="nm-btn nm-expedition-detailbutton" type="button" onClick={()=>setDetailsOpen(!detailsOpen)} aria-expanded={detailsOpen}>
               {pick(lang,"Хөтөлбөр үзэх","View details","자세히 보기")} {detailsOpen?"−":"↗"}
@@ -127,6 +138,7 @@ export default function ToursPage() {
             <h4>{pick(lang,"Хөтөлбөрийн мэдээлэл","Programme information","프로그램 안내")}</h4>
             <p>{description(active,lang)}</p>
             <p><b>{pick(lang,"Маршрут","Route","경로")}:</b> {active.route}</p>
+            {active.itinerary?.length ? <ul>{active.itinerary.filter(Boolean).map((day,i)=><li key={i}>{day}</li>)}</ul> : null}
             <p>{pick(lang,"Эх сурвалжийн жишиг хөтөлбөр. Үнэ, шинэ гарах өдөр болон бүртгэлийн нөхцөлийг тусад нь баталгаажуулна.","This is an illustrative itinerary. Confirm current dates, price and registration separately.","예시 일정입니다. 날짜, 요금, 접수 조건은 별도 확인이 필요합니다.")}</p>
             <a href="/contact" className="nm-expedition-contact">{pick(lang,"Холбоо барих","Contact us","문의하기")} ↗</a>
           </div>}
