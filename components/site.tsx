@@ -21,7 +21,19 @@ export function Shell({lang,setLang,active,children}:{lang:Lang,setLang:(x:Lang)
  const [mobile,setMobile]=useState(false);
  return <div className="nm-site" lang={lang}>
   <header className="nm-nav"><div className="nm-container nm-nav-inner"><a href="/" className="nm-logo">MONGOL NAMSHIN <small>SINCE 2005</small></a>
-    <nav className={mobile?"nm-menu open":"nm-menu"}>{NAV[lang].map((n,i)=><a key={paths[i]} href={paths[i]} className={active===i?"active":""} onClick={()=>setMobile(false)}>{n}</a>)}</nav>
+    <nav className={mobile?"nm-menu open":"nm-menu"} aria-label="Main navigation">
+      <a href="/" onClick={()=>setMobile(false)}>{pick(lang,"Нүүр","Home","홈")}</a>
+      <a href="/tours" className={active===0?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][0]}</a>
+      <details className="nm-about-dropdown">
+        <summary className={active===1||active===3?"active":""}>{NAV[lang][1]} <span aria-hidden="true">⌄</span></summary>
+        <div className="nm-about-submenu">
+          <a href="/about" className={active===1?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][1]}</a>
+          <a href="/history" className={active===3?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][3]}</a>
+        </div>
+      </details>
+      <a href="/services" className={active===2?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][2]}</a>
+      <a href="/contact" className={active===4?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][4]}</a>
+    </nav>
     <div className="nm-nav-right"><div className="nm-lang" aria-label="Language">{(["mn","en","ko"] as Lang[]).map(l=><button key={l} type="button" aria-pressed={l===lang} className={l===lang?"selected":""} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div><button type="button" className="nm-mobile-button" onClick={()=>setMobile(!mobile)} aria-label="Toggle navigation">{mobile?"×":"☰"}</button></div>
   </div></header>
   {children}

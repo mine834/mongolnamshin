@@ -327,13 +327,34 @@ export default function Home() {
         .mn .company-history-row strong{font-size:22px;line-height:1.3;color:white}
         .mn .company-history-row p{margin:0;color:rgba(255,255,255,.74);font-size:16px;line-height:1.65}
         @media(max-width:720px){.mn .company-history-row{grid-template-columns:35px minmax(0,1fr);gap:10px 12px}.mn .company-history-row strong{font-size:19px}.mn .company-history-row p{grid-column:2;font-size:14px}}
+
+/* About Us → History dropdown (homepage) */
+.mn .mn-about-dropdown{position:relative;font:inherit}
+.mn .mn-about-dropdown summary{display:flex;gap:7px;align-items:center;cursor:pointer;list-style:none;white-space:nowrap}
+.mn .mn-about-dropdown summary::-webkit-details-marker{display:none}
+.mn .mn-about-dropdown summary span{font-size:16px}
+.mn .mn-about-submenu{position:absolute;top:calc(100% + 14px);left:0;z-index:70;min-width:178px;padding:9px;background:#fff;border:1px solid #dae0e2;border-radius:12px;box-shadow:0 12px 35px #061c2730;display:flex;flex-direction:column;gap:3px}
+.mn .mn-about-submenu a{display:block;padding:10px 12px;border-radius:7px;white-space:nowrap;color:#091c24}
+.mn .mn-about-submenu a:hover{background:#f0f3f4;text-decoration:none}
+@media(max-width:850px){.mn .mn-about-submenu{position:static;box-shadow:none;border:none;padding:8px 0 5px 15px;background:transparent}}
+
       `}</style>
 
       <header className="navbox">
         <div className="wrap navrow">
-          <a href="#top" className="brand" onClick={() => setMenuOpen(false)}>MONGOL NAMSHIN<em>.</em></a>
+          <a href="/" className="brand" onClick={() => setMenuOpen(false)}>MONGOL NAMSHIN<em>.</em></a>
           <nav className={`navlinks${menuOpen ? " open" : ""}`} aria-label="Main navigation">
-            {d.nav.map((name, i) => <a key={navIds[i]} href={navIds[i]} onClick={() => setMenuOpen(false)}>{name}</a>)}
+            <a href="/" onClick={() => setMenuOpen(false)}>{lang === "mn" ? "Нүүр" : lang === "en" ? "Home" : "홈"}</a>
+            <a href="/tours" onClick={() => setMenuOpen(false)}>{d.nav[0]}</a>
+            <details className="mn-about-dropdown">
+              <summary>{d.nav[1]} <span aria-hidden="true">⌄</span></summary>
+              <div className="mn-about-submenu">
+                <a href="/about" onClick={() => setMenuOpen(false)}>{d.nav[1]}</a>
+                <a href="/history" onClick={() => setMenuOpen(false)}>{d.nav[3]}</a>
+              </div>
+            </details>
+            <a href="/services" onClick={() => setMenuOpen(false)}>{d.nav[2]}</a>
+            <a href="/contact" onClick={() => setMenuOpen(false)}>{d.nav[4]}</a>
           </nav>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             <div className="lang" role="group" aria-label="Language">
