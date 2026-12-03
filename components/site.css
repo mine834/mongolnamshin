@@ -325,3 +325,50 @@
 @media(max-width:790px){.nm-site:has(.nm-tours-banner) .nm-menu.open{background:#fff;border-top:1px solid #e5e9ec}.nm-site:has(.nm-tours-banner) .nm-menu a{color:#10283e}.nm-tours-banner{height:590px;min-height:480px}.nm-tours-banner-copy{width:calc(100% - 100px)}.nm-tours-banner h1{font-size:clamp(38px,8vw,60px)}.nm-tours-banner-arrow{width:36px;font-size:47px}.nm-tours-banner-prev{left:4px}.nm-tours-banner-next{right:4px}}
 @media(max-width:550px){.nm-tours-banner{height:510px}.nm-tours-banner-copy{width:calc(100% - 78px)}.nm-tours-banner h1{font-size:clamp(34px,9.5vw,49px)}.nm-tours-banner p{font-size:13px}.nm-tours-banner-overline{font-size:9px}.nm-tours-banner-link{font-size:12px;padding:11px 17px}.nm-tours-banner-image{background-position:center}}
 /* END MN_TOURS_FULLWIDTH_HERO_V1 */
+
+/* MONGOL NAMSHIN UNIFIED BRAND — BEGIN */
+/* Unified dark marine / warm ivory / restrained gold identity. */
+.nm-site {
+  --mn-deep:#071b2a; --mn-navy:#0b263a; --mn-slate:#16364a;
+  --mn-ivory:#f6f4ef; --mn-surface:#ffffff; --mn-gold:#c49a57;
+  --mn-text:#102a3b; --mn-muted:#697884;
+  --navy:var(--mn-navy); --night:var(--mn-deep);
+  --cream:var(--mn-ivory); --gold:var(--mn-gold);
+  background:var(--mn-ivory); color:var(--mn-text);
+}
+.nm-site .nm-nav { background:var(--mn-deep); color:#fff; border-color:#ffffff24; }
+.nm-site .nm-logo small,.nm-site .nm-overline { color:#e6bc80; }
+.nm-site .nm-menu a.active,.nm-site .nm-menu a:hover { border-bottom-color:var(--mn-gold); }
+.nm-site .nm-lang button.selected { color:#f2c887; }
+.nm-site .nm-mobile-button { color:#fff; border-color:#ffffff77; }
+.nm-site .nm-cream { background:var(--mn-ivory); }
+.nm-site .nm-night { background:var(--mn-deep);color:#fff; }
+.nm-site .nm-section-title { color:inherit; }
+.nm-site .nm-eyebrow { color:#a3763a; }
+.nm-site .nm-muted { color:var(--mn-muted); }
+.nm-site .nm-card,.nm-site .nm-service-row,.nm-site .nm-form {
+  background:var(--mn-surface);border:1px solid #dee2e3;box-shadow:0 14px 35px rgba(9,30,47,.06);
+}
+.nm-site .nm-btn { background:var(--mn-navy);color:#fff!important;border-radius:7px; }
+.nm-site .nm-btn:hover { background:#204d66; }
+.nm-site .nm-btn-outline { background:transparent;color:var(--mn-navy)!important;border:1px solid #9fb1b9; }
+.nm-site .nm-pill.selected { background:var(--mn-navy);border-color:var(--mn-navy);color:#fff; }
+.nm-site .nm-cta { background:linear-gradient(112deg,var(--mn-deep),#1b435b);color:white;box-shadow:0 22px 46px #09223524; }
+.nm-site .nm-cta a { background:#ecd6ac;color:#102a3b!important; }
+.nm-site .nm-subhero { color:#fff; }
+/* Footers must stay high contrast on light and dark sections. */
+.nm-site .nm-footer { background:var(--mn-deep)!important;color:#f8f8f4!important;border-top:1px solid #ffffff26;padding:70px 0 24px; }
+.nm-site .nm-footer-logo,.nm-site .nm-footer strong,.nm-site .nm-footer-pages a,.nm-site .nm-footer-contact a { color:#fff!important; }
+.nm-site .nm-footer-main p,.nm-site .nm-footer-main span,.nm-site .nm-footer-bottom { color:#becbd4!important; }
+.nm-site .nm-footer-main a:hover { color:#efd0a0!important; }
+.nm-site .nm-footer-bottom { border-top:1px solid #ffffff2e; }
+.nm-site .nm-footer-main { gap:clamp(24px,5vw,75px); }
+/* Restore readable contrast on dark tours blocks without overriding gallery layout. */
+.nm-site .nm-night .nm-muted,.nm-site .nm-night .nm-section-header p { color:#becdd7; }
+.nm-site .nm-night .nm-eyebrow { color:#d6ae73; }
+.nm-site .nm-expedition-filters .nm-pill.selected { background:#f1e5d0;color:#102a3b;border-color:#f1e5d0; }
+@media(max-width:790px) {
+ .nm-site .nm-menu.open { background:var(--mn-deep); }
+ .nm-site .nm-footer { padding-top:52px; }
+}
+/* MONGOL NAMSHIN UNIFIED BRAND — END */
