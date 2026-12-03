@@ -338,7 +338,19 @@ export default function Home() {
 .mn .mn-about-submenu a:hover{background:#f0f3f4;text-decoration:none}
 @media(max-width:850px){.mn .mn-about-submenu{position:static;box-shadow:none;border:none;padding:8px 0 5px 15px;background:transparent}}
 
-      `}</style>
+      `}
+        /* HISTORY_HOME_QUICK: compact teaser; detailed timeline lives at /history */
+        .mn .homeHistoryQuick{padding:clamp(28px,4.2vw,58px);}
+        .mn .homeHistoryQuick .history-head{margin-bottom:32px;}
+        .mn .homeHistoryQuick .history-head .heading{font-size:clamp(38px,5vw,76px);}
+        .mn .homeHistoryQuick .history-highlightRow{margin-bottom:28px;}
+        .mn .homeHistoryQuickAction{text-align:center;}
+        .mn .homeHistoryQuickAction a{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#09131b;font-size:15px;font-weight:700;text-decoration:none;border-radius:999px;padding:15px 24px;transition:transform .2s ease,background .2s ease;}
+        .mn .homeHistoryQuickAction a:hover{transform:translateY(-2px);background:#e5f0fc;}
+        .mn .homeHistoryQuickAction a:focus-visible{outline:3px solid #8fbfff;outline-offset:4px;}
+        @media(max-width:720px){.mn .homeHistoryQuick .history-highlightRow{grid-template-columns:1fr 1fr;gap:9px;}.mn .homeHistoryQuick .history-highlight{padding:16px 12px;}.mn .homeHistoryQuick .history-highlight strong{font-size:16px;}}
+        @media(max-width:420px){.mn .homeHistoryQuick .history-highlightRow{grid-template-columns:1fr;}}
+      </style>
 
       <header className="navbox">
         <div className="wrap navrow">
@@ -460,20 +472,22 @@ export default function Home() {
       </section>
 
       <section className="content history" id="history"><div className="wrap history-wrap">
-        <div className="history-shell">
+        <div className="history-shell homeHistoryQuick">
           <div className="eyebrow">{d.historyOverline}</div>
           <div className="history-head">
             <h2 className="heading">{d.historyTitle}</h2>
             <p>{historyLead}</p>
           </div>
-          <div className="company-history-list">
-            {detailedHistory.map((h, i) => (
-              <article className="company-history-row" key={`${h.year}-${i}`}>
-                <span className="company-history-index">{String(i + 1).padStart(2, "0")}</span>
-                <strong>{h.year}</strong>
-                <p>{h[lang]}</p>
-              </article>
+          <div className="history-highlightRow">
+            {historyHighlights.map((item) => (
+              <div className="history-highlight" key={item.label}>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+              </div>
             ))}
+          </div>
+          <div className="homeHistoryQuickAction">
+            <a href="/history">{lang === "mn" ? "Түүхийг дэлгэрэнгүй үзэх" : lang === "en" ? "Explore our history" : "회사 연혁 자세히 보기"} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div></section>
