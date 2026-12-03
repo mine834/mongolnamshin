@@ -153,7 +153,7 @@ export default function Home() {
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
   const d = data[lang];
-  const navIds = ["tours", "about", "services", "history", "contact"];
+  const navIds = ["/tours", "/about", "/services", "/history", "/contact"];
   const historyLead = lang === "mn"
     ? "2005 оноос эхэлсэн энэ замнал нь аялал жуулчлал, Монгол–БНСУ-ын бизнесийн хамтын ажиллагаа, OGCT охин компани болон үйлчилгээний брэндүүдийн өсөлтөөр үргэлжилж байна."
     : lang === "en"
@@ -182,7 +182,8 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-  }, [lang]);
+    try { const saved = localStorage.getItem("mn-lang"); if (saved === "mn" || saved === "en" || saved === "ko") setLang(saved); } catch {}
+  }, []);
 
   useEffect(() => {
     if (paused || modal !== null) return;
@@ -332,11 +333,11 @@ export default function Home() {
         <div className="wrap navrow">
           <a href="#top" className="brand" onClick={() => setMenuOpen(false)}>MONGOL NAMSHIN<em>.</em></a>
           <nav className={`navlinks${menuOpen ? " open" : ""}`} aria-label="Main navigation">
-            {d.nav.map((name, i) => <a key={navIds[i]} href={navIds[i] === "about" ? "/about" : `#${navIds[i]}`} onClick={() => setMenuOpen(false)}>{name}</a>)}
+            {d.nav.map((name, i) => <a key={navIds[i]} href={navIds[i]} onClick={() => setMenuOpen(false)}>{name}</a>)}
           </nav>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             <div className="lang" role="group" aria-label="Language">
-              {LANGS.map((l) => <button key={l} type="button" className={lang===l?"selected":""} onClick={() => setLang(l)} aria-pressed={lang===l}>{l === "mn" ? "MN" : l === "en" ? "EN" : "한국어"}</button>)}
+              {LANGS.map((l) => <button key={l} type="button" className={lang===l?"selected":""} onClick={() => {setLang(l); try{localStorage.setItem("mn-lang",l)}catch{}}} aria-pressed={lang===l}>{l === "mn" ? "MN" : l === "en" ? "EN" : "한국어"}</button>)}
             </div>
             <button className="mobileMenu" type="button" aria-expanded={menuOpen} aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen?"×":"☰"}</button>
           </div>
@@ -346,7 +347,7 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-inner">
           <div><div className="eyebrow">{d.heroTop}</div><div className="hero-brand">MONGOL NAMSHIN<span className="hero-dot">.</span></div></div>
-          <div className="hero-right"><h1 id="hero-title">{d.hero[0]}<br/>{d.hero[1]}</h1><p>{d.heroText}</p><div className="hero-actions"><a href="#tours" className="pill">{d.action} ↗</a><a href="/about" className="pill ghost">{lang === "mn" ? "Бидний тухай" : lang === "en" ? "About us" : "회사 소개"} ↗</a></div></div>
+          <div className="hero-right"><h1 id="hero-title">{d.hero[0]}<br/>{d.hero[1]}</h1><p>{d.heroText}</p></div>
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
         
@@ -354,7 +355,7 @@ export default function Home() {
 
       <section className="content" id="tours">
         <div className="wrap">
-          <div className="section-top"><div className="eyebrow">{d.featured}</div><div><h2 className="heading">{d.featureTitle}</h2><p>{d.featureDesc}</p></div></div>
+          <div className="section-top"><div className="eyebrow">{d.featured}</div><div><h2 className="heading">{d.featureTitle}</h2></div></div>
           <div className="tourbar"><div className="eyebrow"><strong>0{active+1}</strong> / 03</div><div className="tourbuttons"><button type="button" aria-label={d.previous} onClick={()=>{setPaused(true);setActive((active+2)%3)}}>←</button><button type="button" aria-label={d.next} onClick={()=>{setPaused(true);setActive((active+1)%3)}}>→</button></div></div>
           <div className="gallery" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={(e)=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
             {d.trip.map((t,i)=><div key={i} className={`panel${active===i?" current":""}`}>
@@ -363,7 +364,6 @@ export default function Home() {
                 : <button className="panel-preview" type="button" onClick={()=>{setPaused(true);setActive(i)}} aria-label={`${d.view}: ${t.title}`}><b>0{i+1}</b><span>{t.title}</span></button>}
             </div>)}
           </div>
-          <p className="fineprint">{d.air} · {d.featureDesc} <a style={{textDecoration:"underline"}} href="https://k-gate.mn/tours" target="_blank" rel="noreferrer">{d.source} ↗</a></p>
         </div>
       </section>
 
@@ -466,11 +466,11 @@ export default function Home() {
             <div className="footer-affiliate-list"><span>OGCT LLC · Balida Casual Pub</span><span>EZ-VISA & TOUR · Good Morning Tour</span></div>
           </div>
           <div className="footer-col footer-pages"><strong>{lang === "mn" ? "Хуудас" : lang === "en" ? "Pages" : "바로가기"}</strong>
-            <a href="#tours">{d.nav[0]}</a>
+            <a href="/tours">{d.nav[0]}</a>
             <a href="/about">{d.nav[1]}</a>
-            <a href="#services">{d.nav[2]}</a>
-            <a href="#history">{d.nav[3]}</a>
-            <a href="#contact">{lang === "mn" ? "Захиалгат аялал / Холбоо барих" : lang === "en" ? "Custom travel / Contact" : "맞춤여행 / 문의"}</a>
+            <a href="/services">{d.nav[2]}</a>
+            <a href="/history">{d.nav[3]}</a>
+            <a href="/contact">{lang === "mn" ? "Захиалгат аялал / Холбоо барих" : lang === "en" ? "Custom travel / Contact" : "맞춤여행 / 문의"}</a>
           </div>
           <div className="footer-col footer-contact"><strong>{d.nav[4]}</strong>
             <a href={`mailto:${companyEmail}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span>{companyEmail}</span></a>
