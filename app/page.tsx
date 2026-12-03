@@ -461,26 +461,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="content history" id="history"><div className="wrap history-wrap">
-        <div className="history-shell homeHistoryQuick">
-          <div className="eyebrow">{d.historyOverline}</div>
-          <div className="history-head">
-            <h2 className="heading">{d.historyTitle}</h2>
-            <p>{historyLead}</p>
+      <section className="content mn-journey" id="history" aria-labelledby="mn-journey-title">
+  <div className="wrap mn-journey-wrap">
+    <div className="mn-journey-header">
+      <span className="eyebrow">{d.historyOverline}</span>
+      <h2 className="heading" id="mn-journey-title">{d.historyTitle}</h2>
+      <p>{historyLead}</p>
+    </div>
+    <div className="mn-journey-timeline">
+      {detailedHistory.filter((_, i) => [0, 3, 5, 10, 14, 15].includes(i)).map((item, i) => (
+        <article className="mn-journey-item" key={`${item.year}-${i}`}>
+          <div className="mn-journey-entry">
+            <strong className="mn-journey-year">{item.year}</strong>
+            <p>{item[lang]}</p>
           </div>
-          <div className="history-highlightRow">
-            {historyHighlights.map((item) => (
-              <div className="history-highlight" key={item.label}>
-                <span>{item.label}</span>
-                <strong>{item.value}</strong>
-              </div>
-            ))}
-          </div>
-          <div className="homeHistoryQuickAction">
-            <a href="/history">{lang === "mn" ? "Түүхийг дэлгэрэнгүй үзэх" : lang === "en" ? "Explore our history" : "회사 연혁 자세히 보기"} <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </div></section>
+          <span className="mn-journey-dot" aria-hidden="true" />
+        </article>
+      ))}
+    </div>
+    <div className="mn-journey-bottom">
+      <span>MONGOL NAMSHIN · SINCE 2005</span>
+      <a href="/history">{lang === "mn" ? "Түүхийг дэлгэрэнгүй үзэх ↗" : lang === "en" ? "Explore full history ↗" : "전체 연혁 보기 ↗"}</a>
+    </div>
+  </div>
+</section>
 
       <footer className="footer" id="contact"><div className="wrap">
         <div className="footer-cols">
