@@ -487,8 +487,7 @@ export default function Home() {
           <div className="footer-brand-area">
             <div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
             <p className="footer-summary">{lang === "mn" ? "Монгол Намшин ХХК нь аялал жуулчлал, бизнесийн хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр үйл ажиллагаа явуулдаг." : lang === "en" ? "Mongol Namshin LLC works across tourism, business cooperation, import–export consulting and real estate development." : "몽골남신 유한회사는 관광, 비즈니스 협력, 수출입 컨설팅, 부동산 개발 분야에서 활동하고 있습니다."}</p>
-            <p className="footer-affiliates">{lang === "mn" ? "Харьяа компани ба үйлчилгээ" : lang === "en" ? "Subsidiary & services" : "자회사 및 서비스"}</p>
-            <div className="footer-affiliate-list"><span>OGCT LLC · Balida Casual Pub</span><span>EZ-VISA & TOUR · Good Morning Tour</span></div>
+            
           </div>
           <div className="footer-col footer-pages"><strong>{lang === "mn" ? "Хуудас" : lang === "en" ? "Pages" : "바로가기"}</strong>
             <a href="/tours">{d.nav[0]}</a>
