@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 
 const FILES = [
   'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
