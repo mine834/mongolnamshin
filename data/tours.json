@@ -1,0 +1,116 @@
+[
+  {
+    "id": 1,
+    "cat": "education",
+    "date": "2026.01.28–02.01",
+    "duration": "5 өдөр · 4 шөнө",
+    "route": "Инчон · Сөүл",
+    "mn": "БНСУ-ын боловсрол, мэргэжлийн танилцах хөтөлбөр",
+    "en": "Korea career exploration programme",
+    "ko": "한국 교육·진로 탐방 프로그램",
+    "desc": [
+      "Life Design, Korea JobWorld, их сургуулийн орчинтой танилцах жишиг хөтөлбөр.",
+      "Sample Life Design, Korea JobWorld and campus visits.",
+      "라이프디자인, 잡월드, 대학 탐방 예시 일정"
+    ],
+    "source": "Ирүүлсэн 5 өдрийн жишиг хуваарь",
+    "image": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  },
+  {
+    "id": 2,
+    "cat": "education",
+    "date": "12.28–01.04 (жишиг)",
+    "duration": "8 өдөр · 7 шөнө",
+    "route": "Сөүл · Кампус",
+    "mn": "Dream Seekers · Их сургуулийн кампустай танилцах",
+    "en": "Dream Seekers · University campus tour",
+    "ko": "Dream Seekers · 대학 캠퍼스 탐방",
+    "desc": [
+      "Life Design Camp, K-pop, их сургууль, COEX, соёлын аялал.",
+      "Life Design Camp, campus visits, K-pop and culture.",
+      "라이프 디자인 캠프, 대학, K-pop, 문화 체험"
+    ],
+    "source": "Ирүүлсэн Dream Seekers жишиг хөтөлбөр",
+    "image": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  },
+  {
+    "id": 3,
+    "cat": "education",
+    "date": "12.28–01.04 (жишиг)",
+    "duration": "8 өдөр · 7 шөнө",
+    "route": "Сөүл · Кёнги",
+    "mn": "Dream Seekers · Сөүл, Кёнгид мэргэжилтэй танилцах",
+    "en": "Dream Seekers · Career discovery in Seoul",
+    "ko": "Dream Seekers · 서울·경기 진로 탐방",
+    "desc": [
+      "Life Design Camp, KBS, Korea JobWorld, HiKR Ground.",
+      "Sample programme featuring KBS, Korea JobWorld and HiKR Ground.",
+      "KBS, 한국잡월드, 하이커 그라운드 견학"
+    ],
+    "source": "Ирүүлсэн Dream Seekers жишиг хөтөлбөр",
+    "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  },
+  {
+    "id": 4,
+    "cat": "education",
+    "date": "2027.01.04–08 (эх сурвалж)",
+    "duration": "5 өдөр",
+    "route": "Инчон → Сөүл → Инчон",
+    "mn": "SKY 3 их сургуулийн аялал",
+    "en": "SKY 3 University Tour",
+    "ko": "SKY 3 대학교 탐방",
+    "desc": [
+      "Их сургуулиудын орчин, боловсрол, соёлын аялал.",
+      "University visits, education and cultural activities.",
+      "대학 탐방 및 문화 체험"
+    ],
+    "source": "K-Gate-ийн жишиг санал",
+    "image": "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  },
+  {
+    "id": 5,
+    "cat": "travel",
+    "date": "2027.01.04–08 (эх сурвалж)",
+    "duration": "5 өдөр",
+    "route": "Инчон → Каннын → Сөүл",
+    "mn": "Канвон бүсийн аялал",
+    "en": "Gangwon region tour",
+    "ko": "강원 지역 여행",
+    "desc": [
+      "Кампус, эргийн бүс, соёлын аялал.",
+      "Campus, coastal destinations and culture.",
+      "캠퍼스, 해안 및 문화 관광"
+    ],
+    "source": "K-Gate-ийн жишиг санал",
+    "image": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  },
+  {
+    "id": 6,
+    "cat": "education",
+    "date": "2027.01.11–19 (эх сурвалж)",
+    "duration": "9 өдөр",
+    "route": "Инчон → Сэжон → Инчон",
+    "mn": "Media Arts өвлийн сургалт",
+    "en": "Media Arts winter programme",
+    "ko": "미디어아트 겨울 프로그램",
+    "desc": [
+      "Медиа урлаг, бүтээлч сургалтын аялал.",
+      "Creative media arts educational programme.",
+      "미디어아트 창작 교육 프로그램"
+    ],
+    "source": "K-Gate-ийн жишиг санал",
+    "image": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=85",
+    "price": "",
+    "itinerary": []
+  }
+]
