@@ -1,0 +1,34 @@
+/* History page only: emblem-style company structure + chronological rows */
+.nm-site .mnh-corporate{background:#0d121b;color:#fff;padding:105px 0 82px;overflow:hidden;position:relative}
+.nm-site .mnh-corporate:before{content:"";position:absolute;inset:auto 0 0;height:50%;background:radial-gradient(ellipse at 45% 110%,rgba(73,117,156,.3),transparent 68%);pointer-events:none}
+.nm-site .mnh-intro{text-align:center;position:relative;margin:0 auto 66px;max-width:860px}
+.nm-site .mnh-kicker{font:700 11px/1.6 Arial,sans-serif;letter-spacing:.27em;color:#d9b47b;margin:0 0 18px}
+.nm-site .mnh-intro h2{font:400 clamp(42px,5.1vw,76px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:0 0 24px}
+.nm-site .mnh-intro>p:last-child{font-size:18px;line-height:1.8;color:#b8c0c9;margin:0 auto;max-width:650px}
+.nm-site .mnh-unit-grid{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.nm-site .mnh-unit{text-align:center;padding:34px 13px 28px;border:1px solid rgba(255,255,255,.19);background:rgba(255,255,255,.045);border-radius:19px;min-width:0;transition:transform .25s,border-color .25s}
+.nm-site .mnh-unit:hover{transform:translateY(-6px);border-color:#d5b482}
+.nm-site .mnh-unit-emblem{display:flex;justify-content:center;align-items:center;gap:8px;font:700 clamp(16px,2vw,27px)/1 Georgia,serif;color:#f6ead8;min-height:58px;white-space:nowrap}
+.nm-site .mnh-leaf{font:normal 38px/1 Georgia,serif;color:#d0b992;display:block;transform:rotate(-70deg)}
+.nm-site .mnh-leaf.flip{transform:rotate(110deg) scaleX(-1)}
+.nm-site .mnh-unit-category{font-size:10px;line-height:1.5;color:#d5b482;letter-spacing:.12em;font-weight:700;margin:22px 0 10px}
+.nm-site .mnh-unit h3{font-size:15px;letter-spacing:.025em;margin:0 0 12px;color:white;line-height:1.5}
+.nm-site .mnh-unit-description{font-size:12px;line-height:1.7;margin:0;color:#bfc9d1}
+.nm-site .mnh-structure-note{max-width:950px;margin:26px auto 0;text-align:center;color:#94a2b1;font-size:12px;line-height:1.7;position:relative}
+.nm-site .mnh-history{background:radial-gradient(ellipse at 8% 100%,rgba(25,92,143,.56),transparent 50%),radial-gradient(ellipse at 95% 100%,rgba(95,95,164,.5),transparent 45%),linear-gradient(180deg,#0b0c11,#0e1420 62%,#171e30);color:white;padding:100px 0 94px}
+.nm-site .mnh-history-inner{max-width:1220px}
+.nm-site .mnh-history-top{text-align:center;max-width:950px;margin:0 auto 64px}
+.nm-site .mnh-history-top h2{font:400 clamp(43px,5.7vw,78px)/1.07 Georgia,serif;letter-spacing:-.035em;white-space:pre-line;margin:0 auto 22px}
+.nm-site .mnh-history-top>p:last-child{color:#bfc6d0;line-height:1.8;font-size:18px;max-width:680px;margin:0 auto}
+.nm-site .mnh-milestones{border-top:1px solid #ffffff40}
+.nm-site .mnh-milestone{display:grid;grid-template-columns:66px minmax(140px,.58fr) minmax(0,2fr);gap:22px;align-items:start;padding:23px 0;border-bottom:1px solid #ffffff2b}
+.nm-site .mnh-milestone-index{font-size:12px;letter-spacing:.17em;color:#788a9a;padding-top:5px}
+.nm-site .mnh-milestone-year{font:700 clamp(19px,2vw,26px)/1.4 Arial,sans-serif;color:#f4e9d8;white-space:nowrap}
+.nm-site .mnh-milestone-copy h3{margin:0 0 6px;font-size:17px;line-height:1.5;color:#fafbff}
+.nm-site .mnh-milestone-copy p{margin:0;font-size:14px;color:#bdc6d0;line-height:1.8}
+.nm-site .mnh-history-outro{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:35px;color:#aebcca;font-size:12px;letter-spacing:.1em}
+.nm-site .mnh-history-outro a{font-size:14px;letter-spacing:0;color:#f0d4a8;text-decoration:none;border-bottom:1px solid #f0d4a8;padding-bottom:6px}
+@media(max-width:1100px){.nm-site .mnh-unit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nm-site .mnh-unit{min-height:220px}}
+@media(max-width:750px){.nm-site .mnh-corporate,.nm-site .mnh-history{padding:72px 0}.nm-site .mnh-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nm-site .mnh-intro{margin-bottom:40px}.nm-site .mnh-milestone{grid-template-columns:40px 1fr;gap:8px 16px}.nm-site .mnh-milestone-year{grid-column:2}.nm-site .mnh-milestone-copy{grid-column:2}.nm-site .mnh-milestone-copy h3{font-size:16px}}
+@media(max-width:480px){.nm-site .mnh-unit-grid{grid-template-columns:1fr}.nm-site .mnh-unit{min-height:0}.nm-site .mnh-history-outro{flex-direction:column;align-items:start}.nm-site .mnh-milestone{grid-template-columns:28px 1fr}.nm-site .mnh-intro>p:last-child,.nm-site .mnh-history-top>p:last-child{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.nm-site .mnh-unit{transition:none}.nm-site .mnh-unit:hover{transform:none}}
