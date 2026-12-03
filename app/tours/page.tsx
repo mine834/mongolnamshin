@@ -40,6 +40,45 @@ const fallbackTours: Tour[] = [
 function name(t: Tour, lang: Lang) { return lang === "mn" ? t.mn : lang === "en" ? t.en : t.ko; }
 function description(t: Tour, lang: Lang) { return t.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]; }
 
+// MN_TOURS_FULLWIDTH_HERO_V1 — Tours hero only; CMS tour data remains untouched.
+function ToursFullwidthHero({ lang }: { lang: Lang }) {
+  const slides = [
+    {
+      image: "https://images.unsplash.com/photo-1535189043414-47a3c49a0bed?auto=format&fit=crop&w=2400&q=85",
+      title: pick(lang, "Аялал бүр шинэ нээлт", "Every journey, a new discovery", "모든 여행은 새로운 발견"),
+      subtitle: pick(lang, "Монгол–Солонгосын аялал, боловсрол, соёлын хөтөлбөрүүд", "Travel, education and culture between Mongolia and Korea", "몽골과 한국을 잇는 여행·교육·문화 프로그램"),
+    },
+    {
+      image: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2400&q=85",
+      title: pick(lang, "Солонгосыг шинээр нээ", "Discover Korea", "새로운 한국을 만나다"),
+      subtitle: pick(lang, "Боловсрол, танилцах аялал, соёлын туршлага", "Educational journeys and cultural experiences", "교육 탐방과 문화 체험"),
+    },
+    {
+      image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=85",
+      title: pick(lang, "Танд тохирсон аялал", "A journey made for you", "당신에게 맞는 여행"),
+      subtitle: pick(lang, "Хөтөлбөрүүдтэй танилцаж, бидэнтэй холбогдоорой", "Explore the programmes and get in touch", "프로그램을 둘러보고 문의해 주세요"),
+    },
+  ];
+  const [index, setIndex] = useState(0);
+  const current = slides[index];
+  const change = (delta: number) => setIndex(i => (i + delta + slides.length) % slides.length);
+  return <section className="nm-tours-banner" aria-label={pick(lang, "Аяллын танилцуулга", "Tours banner", "여행 소개")}>
+    <div className="nm-tours-banner-image" style={{backgroundImage: `url("${current.image}")`}} role="img" aria-label={current.title}/>
+    <div className="nm-tours-banner-overlay" aria-hidden="true"/>
+    <div className="nm-tours-banner-copy" aria-live="polite">
+      <span className="nm-tours-banner-overline">GOOD MORNING TOUR · MONGOL NAMSHIN</span>
+      <h1>{current.title}</h1>
+      <p>{current.subtitle}</p>
+      <a href="#programmes" className="nm-tours-banner-link">{pick(lang,"Аяллуудыг үзэх","Explore tours","여행 둘러보기")} <span aria-hidden="true">↗</span></a>
+    </div>
+    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-prev" aria-label={pick(lang,"Өмнөх зураг","Previous slide","이전 이미지")} onClick={()=>change(-1)}>‹</button>
+    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-next" aria-label={pick(lang,"Дараагийн зураг","Next slide","다음 이미지")} onClick={()=>change(1)}>›</button>
+    <div className="nm-tours-banner-dots" aria-label={pick(lang,"Зургийн сонголт","Choose slide","슬라이드 선택")}>
+      {slides.map((s,i)=><button key={i} type="button" aria-label={`${i+1} / ${slides.length}`} aria-current={i===index?"true":undefined} onClick={()=>setIndex(i)}/>)}
+    </div>
+  </section>;
+}
+
 export default function ToursPage() {
   const [lang, setLang] = useLang();
   const [tours, setTours] = useState<Tour[]>(fallbackTours);
@@ -78,7 +117,7 @@ export default function ToursPage() {
   }
 
   return <Shell lang={lang} setLang={setLang} active={0}>
-    <SubHero label="TRAVEL PROGRAMMES" title={pick(lang, "Аяллууд", "Tours", "여행 상품")} description={pick(lang, "Боловсрол, аялал жуулчлал, соёлын жишиг хөтөлбөрүүд.", "Sample education, travel and cultural itineraries.", "교육·관광·문화 체험 예시 일정입니다.")} photo="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2200&q=85" />
+    <ToursFullwidthHero lang={lang} />
 
     <section className="nm-section nm-night nm-expedition-section" id="programmes">
       <div className="nm-container">
