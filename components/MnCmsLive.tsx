@@ -35,38 +35,6 @@ function safeRichNodes(markup:string):DocumentFragment{
 
 type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
 const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
-const ICON_PREFIX='__MN_GLOBAL_ICON_V1__:';
-const ICON_MARKERS:Record<string,string>={'contact-email':'✉','contact-phone':'☎','contact-location':'⌖'};
-function setImageIcon(el:HTMLElement,src:string,description:string){
-  let image=el.querySelector<HTMLImageElement>(':scope > img[data-mn-cms-icon]');
-  if(!image){
-    image=document.createElement('img');image.dataset.mnCmsIcon='1';image.alt=description;
-    image.className='mn-cms-icon-image';el.insertBefore(image,el.firstChild);
-  }
-  if(image.getAttribute('src')!==src)image.setAttribute('src',src);
-}
-function applyGlobalIcon(id:string,src:string,area:Element){
-  if(id.startsWith('why-')){
-    const index=Number(id.slice(4))-1;
-    const icons=area.querySelectorAll<HTMLElement>('.mn .why-floating-cards .why-symbol');
-    const el=icons[index];if(!el)return;
-    if(!el.dataset.mnCmsOriginalIcon)el.dataset.mnCmsOriginalIcon=el.textContent||'•';
-    Array.from(el.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.textContent='';});
-    setImageIcon(el,src,'Онцлох хэсгийн icon');return;
-  }
-  const symbol=ICON_MARKERS[id];if(!symbol)return;
-  const candidates=id==='contact-email'?area.querySelectorAll<HTMLElement>('a[href^="mailto:"]'):
-    id==='contact-phone'?area.querySelectorAll<HTMLElement>('a[href^="tel:"]'):
-    area.querySelectorAll<HTMLElement>('.nm-footer-contact span, .nm-contact-info span, .nm-contact-details span, .nm-contact-card span');
-  candidates.forEach(el=>{
-    // Replace only original icon marker; preserve the contact text and link.
-    const node=Array.from(el.childNodes).find(n=>n.nodeType===Node.TEXT_NODE&&(n.textContent||'').trimStart().startsWith(symbol));
-    if(!node)return;
-    node.textContent=(node.textContent||'').replace(symbol,'');
-    setImageIcon(el,src,`${id} icon`);
-  });
-}
-
 const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
 function readStyle(raw:string):StyleData|null{
   try{
@@ -157,14 +125,6 @@ export default function MnCmsLive(){
             if(img.getAttribute('src')!==logo.value)img.setAttribute('src',logo.value);
           });
         }
-        if(!document.getElementById('mn-cms-icon-style')){
-          const rule=document.createElement('style');rule.id='mn-cms-icon-style';
-          rule.textContent='img.mn-cms-icon-image{display:inline-block!important;width:1.3em!important;height:1.3em!important;max-width:36px!important;max-height:36px!important;object-fit:contain!important;vertical-align:middle!important;margin-right:7px!important}.why-symbol img.mn-cms-icon-image{margin:0!important;width:75%!important;height:75%!important}';
-          document.head.appendChild(rule);
-        }
-        changes.filter(r=>r.kind==='image'&&r.source.startsWith(ICON_PREFIX)&&r.value!==HIDDEN).forEach(r=>{
-          applyGlobalIcon(r.source.slice(ICON_PREFIX.length),r.value,area);
-        });
         const texts=changes.filter(r=>r.kind==='text');
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
         let node:Node|null;
@@ -228,7 +188,7 @@ export default function MnCmsLive(){
             const globalResp=await fetch(`/api/cms?${new URLSearchParams({route:'/',lang:'mn'})}`,{cache:'no-store'});
             const globalData=await globalResp.json();
             if(globalData.ok&&Array.isArray(globalData.records)){
-              const globalIcons=(globalData.records as Override[]).filter(r=>r.kind==='image'&&(r.source===LOGO_SOURCE||r.source.startsWith(ICON_PREFIX)));
+              const globalIcons=(globalData.records as Override[]).filter(r=>r.kind==='image'&&(r.source===LOGO_SOURCE));
               changes.push(...globalIcons);
             }
           }catch{/* Leave existing logo untouched. */}

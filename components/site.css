@@ -398,3 +398,26 @@
   overflow-wrap: anywhere;
 }
 .nm-site .mnh-unit-emblem { justify-content: center; gap: 0; }
+
+
+/* MN SHARED CONTACT SVG ICONS */
+.nm-site .nm-footer-contact a,
+.nm-site .nm-footer-contact > span {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.nm-site .nm-footer-contact .nm-shared-icon {
+  display:block;
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+  margin-top:2px;
+  color:#d1a566;
+}
+/* Keep the contact heading visible even if an older CMS hide entry targeted it. */
+.nm-site .nm-footer-contact > strong {display:block!important;visibility:visible!important;opacity:1!important}
+
+/* MN CONTACT DETAIL SVG ICONS */
+.nm-site .nm-contact-detail{position:relative;padding-left:33px}
+.nm-site .nm-contact-detail .nm-detail-icon{position:absolute;left:0;top:2px;width:20px;height:20px;color:#c99d5c}
