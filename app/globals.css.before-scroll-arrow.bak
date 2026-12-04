@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* HISTORY_HOME_QUICK: compact teaser; detailed timeline lives at /history */
+        .mn .homeHistoryQuick{padding:clamp(28px,4.2vw,58px);}
+        .mn .homeHistoryQuick .history-head{margin-bottom:32px;}
+        .mn .homeHistoryQuick .history-head .heading{font-size:clamp(38px,5vw,76px);}
+        .mn .homeHistoryQuick .history-highlightRow{margin-bottom:28px;}
+        .mn .homeHistoryQuickAction{text-align:center;}
+        .mn .homeHistoryQuickAction a{display:inline-flex;gap:10px;align-items:center;background:#fff;color:#09131b;font-size:15px;font-weight:700;text-decoration:none;border-radius:999px;padding:15px 24px;transition:transform .2s ease,background .2s ease;}
+        .mn .homeHistoryQuickAction a:hover{transform:translateY(-2px);background:#e5f0fc;}
+        .mn .homeHistoryQuickAction a:focus-visible{outline:3px solid #8fbfff;outline-offset:4px;}
+        @media(max-width:720px){.mn .homeHistoryQuick .history-highlightRow{grid-template-columns:1fr 1fr;gap:9px;}.mn .homeHistoryQuick .history-highlight{padding:16px 12px;}.mn .homeHistoryQuick .history-highlight strong{font-size:16px;}}
+        @media(max-width:420px){.mn .homeHistoryQuick .history-highlightRow{grid-template-columns:1fr;}}
+
+/* BEGIN MN HOMEPAGE JOURNEY TIMELINE */
+.mn .mn-journey { background:#faf9f6; color:#152536; padding:100px 0; }
+.mn .mn-journey-wrap { max-width:1100px; }
+.mn .mn-journey-header { max-width:760px; text-align:center; margin:0 auto 65px; }
+.mn .mn-journey-header .eyebrow { color:#9d7642; }
+.mn .mn-journey-header .heading { font-family:Georgia,serif; font-weight:500; font-size:clamp(38px,5vw,64px); margin:18px 0; line-height:1.1; }
+.mn .mn-journey-header p { color:#65717a; font-size:16px; line-height:1.65; }
+.mn .mn-journey-timeline { position:relative; }
+.mn .mn-journey-timeline::before { content:""; position:absolute; left:50%; top:0; bottom:0; background:#c5beb2; width:1px; }
+.mn .mn-journey-item { position:relative; width:50%; padding:0 55px 48px 0; }
+.mn .mn-journey-item:nth-child(even) { margin-left:50%; padding:0 0 48px 55px; }
+.mn .mn-journey-entry { max-width:400px; text-align:right; margin-left:auto; }
+.mn .mn-journey-item:nth-child(even) .mn-journey-entry { margin-left:0; text-align:left; }
+.mn .mn-journey-year { font:500 clamp(25px,3vw,36px)/1.2 Georgia,serif; color:#152b40; }
+.mn .mn-journey-entry p { margin:10px 0 0; color:#646c75; line-height:1.7; font-size:15px; }
+.mn .mn-journey-dot { width:13px; height:13px; border-radius:50%; background:#b78a4d; border:3px solid #faf9f6; box-shadow:0 0 0 1px #b78a4d; position:absolute; right:-7px; top:12px; }
+.mn .mn-journey-item:nth-child(even) .mn-journey-dot { left:-6px; right:auto; }
+.mn .mn-journey-bottom { display:flex; justify-content:space-between; gap:16px; border-top:1px solid #dedad2; padding-top:24px; }
+.mn .mn-journey-bottom span { color:#65717a; font-size:11px; letter-spacing:.1em; }
+.mn .mn-journey-bottom a { color:#132b3c; font-size:13px; border-bottom:1px solid #b78a4d; }
+@media(max-width:700px) {
+ .mn .mn-journey { padding:70px 0; }
+ .mn .mn-journey-header { text-align:left; margin-bottom:40px; }
+ .mn .mn-journey-timeline::before { left:9px; }
+ .mn .mn-journey-item, .mn .mn-journey-item:nth-child(even) { margin-left:0; width:100%; padding:0 0 36px 40px; }
+ .mn .mn-journey-entry, .mn .mn-journey-item:nth-child(even) .mn-journey-entry { margin:0; text-align:left; }
+ .mn .mn-journey-dot, .mn .mn-journey-item:nth-child(even) .mn-journey-dot { left:3px; right:auto; }
+ .mn .mn-journey-bottom { flex-direction:column; }
+}
+/* END MN HOMEPAGE JOURNEY TIMELINE */
+
+/* MONGOL NAMSHIN UNIFIED BRAND — BEGIN */
+/* The homepage uses a separate .mn namespace and an inline stylesheet. */
+.mn { --ink:#071b2a!important;--navy:#071b2a!important;--clay:#b88948!important;--muted:#647480!important;background:#f6f4ef!important;color:#102a3b!important; }
+.mn .footer { background:#071b2a!important;color:#fff!important;border-color:#ffffff2c!important; }
+.mn .footer .footbrand,.mn .footer .footer-col strong,.mn .footer .footer-brandline,.mn .footer a { color:#f5f6f5!important; }
+.mn .footer .footer-summary,.mn .footer .footer-affiliate-list,.mn .footer .footer-col a,.mn .footer .footer-location,.mn .footer .footbottom,.mn .footer .footbrand small { color:#c3cdd4!important; }
+.mn .footer .footer-mark { border-color:#c49a57!important;color:#e4be80!important; }
+.mn .footer .footer-contact-icon,.mn .footer .social-links { color:#e3c08a!important; }
+.mn .footer .footbottom { border-color:#ffffff2d!important; }
+.mn .footer a:hover { color:#efd4aa!important; }
+.mn .about,.mn .leader,.mn .group-structure { background:#eeeae2!important; }
+.mn .group-card,.mn .leader-card { background:#fff!important;border-color:#c49a57!important; }
+.mn .about-label { background:#a7793d!important; }
+.mn .pill:not(.ghost) { background:#071b2a!important;border-color:#071b2a!important;color:#fff!important; }
+.mn .eyebrow,.mn .footer-affiliates { color:#ad7c3f; }
+@media(max-width:850px) { .mn .navlinks.open { background:#f6f4ef!important; } }
+/* MONGOL NAMSHIN UNIFIED BRAND — END */
