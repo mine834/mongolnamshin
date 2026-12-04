@@ -62,7 +62,12 @@ async function writeGithub(path:string,contentBase64:string,sha:string|undefined
   const url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
   const res=await fetch(url,{method:'PUT',headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({message,content:contentBase64,branch:c.branch,...(sha?{sha}:{})}),cache:'no-store'});
   if(res.status===409 || res.status===422)throw new Error('GitHub-ийн файл өөрчлөгдсөн байж магадгүй. Дахин ачаалаад шалгана уу.');
-  if(!res.ok)throw new Error(`GitHub хадгалахад алдаа: HTTP ${res.status}`);
+  if(!res.ok){
+    let reason='';
+    try {const details=await res.json() as {message?:string}; reason=typeof details.message==='string'?details.message.slice(0,240):'';} catch {}
+    const hint=res.status===403?' Token-д Contents: Read and write эрх, зөв repository сонголт, хүчинтэй хугацаа, branch protection-ийг шалгана уу.':'';
+    throw new Error(`GitHub хадгалахад алдаа: HTTP ${res.status}${reason?' — '+reason:''}.${hint}`);
+  }
   const data=await res.json();return {sha:data.content?.sha as string,commit:data.commit?.sha as string};
 }
 export async function GET(req:NextRequest){
