@@ -633,3 +633,44 @@
   .nm-site .nm-expedition-section .nm-programme-card .nm-expedition-detailbutton { align-self: flex-start; }
   .nm-site .nm-expedition-section .nm-programme-itinerary { flex-basis: auto; }
 }
+
+/* BEGIN MN HEADER HORIZONTAL V1 */
+/* Keep CMS-uploaded logo and edited brand text in one row on every secondary page. */
+.nm-site .nm-nav .nm-logo {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  font-family: Arial, "Noto Sans", sans-serif !important;
+  font-size: clamp(14px, 1.25vw, 18px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.15 !important;
+}
+.nm-site .nm-nav .nm-logo small { display: none !important; }
+.nm-site .nm-nav .nm-logo img.mn-cms-logo-image,
+.nm-site .nm-nav .nm-logo img.mn-brand-runtime-image {
+  display: block !important;
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  margin: 0 10px 0 0 !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
+}
+.nm-site .nm-nav .nm-nav-inner { align-items: center !important; }
+@media (max-width: 790px) {
+  .nm-site .nm-nav .nm-logo { font-size: 14px !important; }
+  .nm-site .nm-nav .nm-logo img.mn-cms-logo-image,
+  .nm-site .nm-nav .nm-logo img.mn-brand-runtime-image {
+    width: 32px !important; height: 32px !important; flex-basis: 32px !important;
+    margin-right: 8px !important;
+  }
+}
+/* END MN HEADER HORIZONTAL V1 */
