@@ -74,3 +74,14 @@
 .mnlive-edit .mnlive-reset-position{border:0;padding:0;background:none;text-align:left;color:#516875;font-size:12px}
 .mnlive-direction-values{font-size:11px;color:#798992;font-variant-numeric:tabular-nums}
 @media(max-width:430px){.mnlive-direction-top{align-items:flex-start}.mnlive-edit .mnlive-direction-pad button{min-width:76px;padding:8px 7px;font-size:12px}.mnlive-direction-center{width:26px;height:26px;flex-basis:26px}}
+
+
+/* MN LIVE ITINERARY EDITOR V1 */
+.mnlive-edit .mn-itinerary-editor{margin:18px 0;padding:16px;border:1px solid #cfdee5;border-radius:12px;background:#f6fafb;display:flex;flex-direction:column;gap:10px;color:#0a283b}
+.mnlive-edit .mn-itinerary-editor h3{font:700 18px/1.3 system-ui,sans-serif;margin:0}
+.mnlive-edit .mn-itinerary-editor p,.mnlive-edit .mn-itinerary-editor small{font:400 12px/1.55 system-ui,sans-serif;color:#577082;margin:0}
+.mnlive-edit .mn-itinerary-editor label{font:700 12px/1.4 system-ui,sans-serif;margin:0}
+.mnlive-edit .mn-itinerary-editor select,.mnlive-edit .mn-itinerary-editor textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #c2d1db;border-radius:8px;background:#fff;color:#123047;font:400 13px/1.5 system-ui,sans-serif}
+.mnlive-edit .mn-itinerary-editor textarea{resize:vertical;min-height:150px;white-space:pre-wrap}
+.mnlive-edit .mn-itinerary-editor button{padding:12px 14px;border:0;border-radius:8px;background:#092e43;color:#fff;font-weight:600;cursor:pointer}
+.mnlive-edit .mn-itinerary-editor button:disabled{opacity:.55;cursor:not-allowed}

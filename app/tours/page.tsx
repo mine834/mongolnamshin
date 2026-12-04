@@ -82,13 +82,28 @@ function ToursFullwidthHero({ lang }: { lang: Lang }) {
 export default function ToursPage() {
   const [lang, setLang] = useLang();
   const [tours, setTours] = useState<Tour[]>(fallbackTours);
+  // MN LIVE ITINERARY EDITOR V1: the admin itinerary overrides tour CMS data.
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/tours', { cache: 'no-store' })
-      .then(async res => { if (!res.ok) throw new Error('CMS unavailable'); return res.json(); })
-      .then(data => { if (!cancelled && data.ok && Array.isArray(data.tours)) setTours(data.tours); })
-      .catch(() => { /* Keep the previously published tour data on network errors. */ });
-    return () => { cancelled = true; };
+    let cancelled=false;
+    void Promise.allSettled([
+      fetch('/api/tours',{cache:'no-store'}).then(r=>r.json()),
+      fetch('/api/cms?route=%2Ftours&lang=mn',{cache:'no-store'}).then(r=>r.json())
+    ]).then(([tourResult,cmsResult])=>{
+      if(cancelled)return;
+      const published=tourResult.status==='fulfilled' && tourResult.value?.ok && Array.isArray(tourResult.value.tours)
+        ? tourResult.value.tours as Tour[] : fallbackTours;
+      const rows=cmsResult.status==='fulfilled' && cmsResult.value?.ok && Array.isArray(cmsResult.value.records)
+        ? cmsResult.value.records as Array<{kind:string;source:string;value:string}> : [];
+      const overrides=new Map<number,string[]>();
+      for(const row of rows){
+        if(row.kind!=='text'||!row.source.startsWith('__MN_TOUR_ITINERARY_V1__:'))continue;
+        const id=Number(row.source.slice('__MN_TOUR_ITINERARY_V1__:'.length));
+        if(!Number.isSafeInteger(id))continue;
+        try{const parsed:unknown=JSON.parse(row.value);if(Array.isArray(parsed)&&parsed.every(v=>typeof v==='string'))overrides.set(id,parsed as string[]);}catch{}
+      }
+      setTours(published.map(t=>overrides.has(t.id)?{...t,itinerary:overrides.get(t.id)}:t));
+    });
+    return()=>{cancelled=true;};
   }, []);
   const [activeId, setActiveId] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);

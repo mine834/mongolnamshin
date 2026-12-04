@@ -1,5 +1,6 @@
 // MN_CTA_SECTION_CONTROL_V2
 'use client';
+import MnItineraryEditor from '../../../components/MnItineraryEditor';
 import MnBrandEditor from '../../../components/MnBrandEditor';
 import { useState, useRef, useEffect } from 'react';
 import './live.css';
@@ -304,6 +305,8 @@ export default function LiveAdmin(){
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         <div className="mnlive-edit"><h2>Засварлах</h2>
+          {/* MN LIVE ITINERARY EDITOR V1 */}
+          {path==="/tours"&&<MnItineraryEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/>} 
           <MnBrandEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/>
           {(['/tours','/services'] as string[]).includes(path)&&<section className="mnlive-cta-manager" aria-label="CTA хайрцгийн удирдлага">
             <strong>Холбоо барих хайрцаг</strong>
