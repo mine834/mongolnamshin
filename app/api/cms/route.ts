@@ -7,6 +7,7 @@ const API = (process.env.MN_SUPABASE_URL || '').replace(/\/$/, '');
 const KEY = process.env.MN_SUPABASE_SERVICE_ROLE_KEY || '';
 const SECRET = process.env.MN_ADMIN_SESSION_SECRET || '';
 const PASSWORD = process.env.MN_ADMIN_PASSWORD || '';
+const HIDDEN = '__MN_CMS_HIDDEN_V1__';
 const ready = () => /^https:\/\/.+\.supabase\.co$/.test(API) && KEY.length > 30;
 const reply = (data: Record<string,unknown>,status=200) => NextResponse.json(data,{status,headers:NO_CACHE});
 const safeEq = (a:string,b:string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
@@ -25,7 +26,7 @@ function headers(extra:Record<string,string>={}) {return {apikey:KEY,Authorizati
 function validRoute(p:unknown):p is string {return typeof p==='string' && /^\/(?:|tours|about|services|history|contact)$/.test(p);}
 function validLang(l:unknown):l is string {return l==='mn'||l==='en'||l==='ko';}
 function normalized(kind:unknown,source:unknown,value:unknown){
-  return (kind==='text'||kind==='image') && typeof source==='string' && typeof value==='string' && source.length>0 && source.length<=5000 && value.length<=30000 && (kind!=='image'||/^(https:\/\/|\/uploads\/|https:\/\/[^ ]+\.supabase\.co\/storage\/v1\/object\/public\/)/.test(value));
+  return (kind==='text'||kind==='image') && typeof source==='string' && typeof value==='string' && source.length>0 && source.length<=5000 && value.length<=30000 && (kind!=='image'||value===HIDDEN||/^(https:\/\/|\/uploads\/|https:\/\/[^ ]+\.supabase\.co\/storage\/v1\/object\/public\/)/.test(value));
 }
 export async function GET(req:NextRequest) {
   if(!ready())return reply({ok:false,error:'Supabase CMS тохируулаагүй байна.'},503);
@@ -57,6 +58,20 @@ export async function POST(req:NextRequest) {
     const r=await fetch(`${API}/rest/v1/mn_content_overrides?on_conflict=route%2Clang%2Ckind%2Csource`,{method:'POST',headers:headers({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),body:JSON.stringify(record),cache:'no-store'});
     if(!r.ok)return reply({ok:false,error:`Supabase хадгалалт ${r.status}: ${(await r.text()).slice(0,250)}`},502);
     return reply({ok:true,message:'Мэдээллийн санд хадгаллаа. Сайт шинэчлэхэд харагдана.'});
+  }
+  if(b.action==='restore'){
+    if(!validRoute(b.route)||!validLang(b.lang)||
+       (b.kind!=='text'&&b.kind!=='image')||
+       typeof b.source!=='string'||!b.source||b.source.length>5000)
+      return reply({ok:false,error:'Сэргээх хүсэлт буруу байна.'},400);
+    const qs=new URLSearchParams({route:`eq.${b.route}`,lang:`eq.${b.lang}`,kind:`eq.${b.kind}`,source:`eq.${b.source}`,value:`eq.${HIDDEN}`});
+    const r=await fetch(`${API}/rest/v1/mn_content_overrides?${qs}`,{
+      method:'DELETE',headers:headers({Prefer:'return=representation'}),cache:'no-store'
+    });
+    if(!r.ok)return reply({ok:false,error:`Сэргээж чадсангүй (${r.status}): ${(await r.text()).slice(0,150)}`},502);
+    const rows=await r.json();
+    if(!Array.isArray(rows)||rows.length!==1)return reply({ok:false,error:'Нуусан мэдээлэл олдсонгүй, эсвэл давхардсан байна.'},409);
+    return reply({ok:true});
   }
   if(b.action==='upload'){
     if(typeof b.base64!=='string'||typeof b.name!=='string'||b.base64.length>7_000_000)return reply({ok:false,error:'Зураг буруу эсвэл 5MB-аас том байна.'},400);

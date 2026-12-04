@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 type Override = {kind:'text'|'image';source:string;value:string};
 const normalize = (s:string) => s.replace(/\s+/g,' ').trim();
+const HIDDEN = '__MN_CMS_HIDDEN_V1__';
 
 // Non-destructive enhancement: the original Next.js content remains the fallback.
 export default function MnCmsLive(){
@@ -25,6 +26,7 @@ export default function MnCmsLive(){
           const original=(node as Text).data;
           const matched=texts.find(r=>normalize(original)===normalize(r.source)||normalize(original)===normalize(r.value));
           if(!matched||normalize(original)===normalize(matched.value))continue;
+          if(matched.value===HIDDEN){el.style.display='none';continue;}
           (node as Text).data=matched.value;
           if(matched.value.includes('\n'))el.style.whiteSpace='pre-line';
         }
@@ -32,12 +34,14 @@ export default function MnCmsLive(){
         area.querySelectorAll('img').forEach(img=>{
           const src=img.getAttribute('src')||'';
           const match=imgs.find(r=>src===r.source||src===r.value);
-          if(match && src!==match.value)img.setAttribute('src',match.value);
+          if(match && match.value===HIDDEN)img.style.display='none';
+          else if(match && src!==match.value)img.setAttribute('src',match.value);
         });
         // The live visual editor can also replace CSS background-image URLs.
         area.querySelectorAll<HTMLElement>('[style*="background-image"]').forEach(el=>{
           const bg=el.style.backgroundImage;
           for(const record of imgs){
+            if(bg.includes(record.source)&&record.value===HIDDEN){el.style.display='none';break;}
             if(bg.includes(record.source)&&record.source!==record.value){
               el.style.backgroundImage=bg.replace(record.source,record.value);
             }

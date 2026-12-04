@@ -5,6 +5,7 @@ import './live.css';
 type Item={kind:'text'|'image';source:string;value:string;description:string};
 const pages=[['/','Нүүр'],['/tours','Аяллууд'],['/about','Бидний тухай'],['/services','Үйлчилгээ'],['/history','Түүх'],['/contact','Холбоо барих']] as const;
 const clean=(s:string)=>s.replace(/\s+/g,' ').trim();
+const HIDDEN='__MN_CMS_HIDDEN_V1__';
 function pickText(target:Element):string{
   if(target.closest('select,input,textarea,script,style'))return '';
   const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
@@ -24,6 +25,7 @@ export default function LiveAdmin(){
   const [selected,setSelected]=useState<Item|null>(null);
   const [editing,setEditing]=useState('');
   const [saving,setSaving]=useState(false);
+  const [showHidden,setShowHidden]=useState(false);
   const frame=useRef<HTMLIFrameElement>(null);
   const [refresh,setRefresh]=useState(0);
   const [loaded,setLoaded]=useState(false);
@@ -68,6 +70,27 @@ export default function LiveAdmin(){
     }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
     finally{setSaving(false);}
   }
+  async function hideSelected(){
+    if(!selected||saving||!authenticated)return;
+    if(!window.confirm('Сонгосон мэдээллийг сайт дээрээс нуух уу? Дараа нь “Нуусан зүйлс”-ээс сэргээж болно.'))return;
+    setSaving(true);
+    try{
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:selected.kind,source:selected.source,value:HIDDEN})});
+      const d=await r.json();if(!d.ok)throw new Error(d.error||'Нууж чадсангүй.');
+      setSelected(null);setEditing('');setMessage('✓ Сайт дээрээс нуусан. “Нуусан зүйлс”-ээс сэргээх боломжтой.');setRefresh(v=>v+1);
+    }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
+    finally{setSaving(false);}
+  }
+  async function restoreHidden(kind:string,source:string){
+    if(saving||!authenticated)return;
+    setSaving(true);
+    try{
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore',route:path,lang,kind,source})});
+      const d=await r.json();if(!d.ok)throw new Error(d.error||'Сэргээж чадсангүй.');
+      setMessage('✓ Буцааж сэргэлээ. Preview-г шинэчилж шалга.');setRefresh(v=>v+1);
+    }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
+    finally{setSaving(false);}
+  }
   async function upload(file:File){
     setSaving(true);
     try{
@@ -97,7 +120,10 @@ export default function LiveAdmin(){
           <label>Шинэ утга</label>{selected.kind==='text'?<textarea rows={12} value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Олон мөртэй бичвэр бичиж болно"/>:<><input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
           <button className="mnlive-primary" disabled={!authenticated||saving||!editing.trim()} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
           <button onClick={()=>{setSelected(null);setEditing('');}}>Болих</button>
+          <button className="mnlive-danger" disabled={!authenticated||saving} onClick={()=>void hideSelected()}>Устгах (нуух)</button>
           </>:<p>Зүүн талын бодит сайт дээр текст эсвэл зураг дээр дарж сонгоно. Сайтын одоогийн мэдээлэл хэвээр үлдэнэ.</p>}
+          <button className="mnlive-hidden-toggle" onClick={()=>setShowHidden(v=>!v)}>Нуусан зүйлс ({records.filter(r=>r.value===HIDDEN).length}) {showHidden?'▴':'▾'}</button>
+          {showHidden&&<div className="mnlive-hidden-list">{records.filter(r=>r.value===HIDDEN).length===0?<p>Нуусан зүйл алга.</p>:records.filter(r=>r.value===HIDDEN).map((r,i)=><div className="mnlive-hidden-row" key={`${r.kind}-${r.source}-${i}`}><span title={r.source}>{r.kind==='image'?'Зураг: ':'Бичвэр: '}{r.source}</span><button disabled={saving||!authenticated} onClick={()=>void restoreHidden(r.kind,r.source)}>Сэргээх</button></div>)}</div>}
           <small>Одоо байгаа эх кодыг устгахгүй. Зөвхөн сонгосон агуулгын өөрчлөлтийг Supabase-д хадгална. Загвар, үнэ, аялал нэмэх/устгах зэрэг бүтэцтэй өөрчлөлт тусдаа удирдлага шаарддаг.</small>
         </div></div>
       {!loaded&&<p>Сайтын preview-г ачаалж байна…</p>}
