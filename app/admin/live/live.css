@@ -85,3 +85,27 @@
 .mnlive-edit .mn-itinerary-editor textarea{resize:vertical;min-height:150px;white-space:pre-wrap}
 .mnlive-edit .mn-itinerary-editor button{padding:12px 14px;border:0;border-radius:8px;background:#092e43;color:#fff;font-weight:600;cursor:pointer}
 .mnlive-edit .mn-itinerary-editor button:disabled{opacity:.55;cursor:not-allowed}
+
+
+/* MN ADMIN LAYOUT ITINERARY REPAIR 20261204 */
+@media (min-width: 1150px){
+  .mnlive{grid-template-columns:190px minmax(0,1fr)}
+  .mnlive-sidebar{position:sticky;top:0;height:100vh;overflow-y:auto}
+  .mnlive-content{padding:18px 22px}
+  .mnlive-stage{grid-template-columns:minmax(0,1fr) minmax(350px,410px);gap:18px;align-items:start}
+  .mnlive-browser{height:calc(100vh - 155px);min-height:540px}
+  .mnlive-edit{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain;padding:18px;scrollbar-width:thin}
+}
+@media (min-width: 981px) and (max-width:1149px){
+  .mnlive-stage{grid-template-columns:minmax(0,1fr) minmax(295px,340px)}
+  .mnlive-edit{max-height:85vh;overflow-y:auto}
+}
+.mnlive-edit .mn-itinerary-editor{margin:0 0 6px;padding:0;border:1px solid #d0dfe5;border-radius:11px;background:#f7fafb;display:block;overflow:hidden}
+.mnlive-edit .mn-itinerary-editor .mn-itinerary-heading{width:100%;padding:14px!important;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#f4f8fa!important;border:0!important;border-radius:0!important;color:#112f3e!important}
+.mn-itinerary-heading span:first-child{display:flex;flex-direction:column;gap:3px}
+.mn-itinerary-heading strong{font-size:15px}
+.mn-itinerary-heading small{font-size:11px;color:#698090}
+.mn-itinerary-fields{padding:12px 14px 15px;display:grid;gap:10px}
+.mnlive-edit .mn-itinerary-editor .mn-itinerary-save{background:#092e43!important;color:#fff!important;border:0!important}
+.mnlive-edit .mn-itinerary-editor .mn-itinerary-save:disabled{background:#aabac3!important;color:#fff!important}
+.mnlive-edit .mnlive-logo-editor-button{display:none} /* duplicate: the standalone logo editor is already present */
