@@ -83,6 +83,7 @@ export default function MnCmsLive(){
     if(location.pathname.startsWith('/admin'))return;
     let stopped=false, changes:Override[]=[], working=false;
     let currentRouteLang='';
+    let mnRequestSeq=0;
     const root=()=>document.querySelector('.nm-site') || document.querySelector('.mn') || document.body;
     function apply(){
       if(working||!changes.length)return;
@@ -98,7 +99,7 @@ export default function MnCmsLive(){
           while((n=walker.nextNode())){
             if(n.parentElement?.closest('[data-mn-cms-rendered]')||normalize((n as Text).data)!==normalize(origin))continue;
             const el=n.parentElement as HTMLElement|null;
-            if(!el||el.closest('script,style,textarea,input,.nm-nav,.nm-menu,.nm-about-dropdown,.mn .navrow'))continue;
+            if(!el||el.closest('script,style,textarea,input,.nm-nav,.nm-menu,.nm-about-dropdown,header nav,header a,nav a,.mn .navrow'))continue;
             el.style.transform=`translate(${cfg.x}px, ${cfg.y}px)`;
             el.style.position='relative';
             if(cfg.fontSize>0)el.style.fontSize=`${cfg.fontSize}px`;
@@ -130,9 +131,9 @@ export default function MnCmsLive(){
         let node:Node|null;
         while((node=walker.nextNode())) {
           const el=node.parentElement;
-          if(!el||el.closest('script,style,textarea,input,[data-cms-ignore],.mn-cms-unmanaged,[data-mn-cms-rendered],.nm-nav,.nm-menu,.nm-about-dropdown,.mn .navrow'))continue;
+          if(!el||el.closest('script,style,textarea,input,[data-cms-ignore],.mn-cms-unmanaged,[data-mn-cms-rendered],.nm-nav,.nm-menu,.nm-about-dropdown,header nav,header a,nav a,.mn .navrow'))continue;
           const original=(node as Text).data;
-          const matched=texts.find(r=>normalize(original)===normalize(r.source)||normalize(original)===normalize(r.value));
+          const matched=texts.find(r=>normalize(original)===normalize(r.source));
           if(!matched||normalize(original)===normalize(matched.value))continue;
           if(matched.value===HIDDEN){el.style.display='none';continue;}
           if(matched.value.startsWith(RICH_PREFIX)){
@@ -179,11 +180,12 @@ export default function MnCmsLive(){
       if(routeLang===currentRouteLang)return;
       currentRouteLang=routeLang;
       changes=[];
+      const mnThisRequest=++mnRequestSeq;
       try{
         const params=new URLSearchParams({route:location.pathname,lang});
         const response=await fetch(`/api/cms?${params}`,{cache:'no-store'});
         const data=await response.json();
-        if(stopped)return;
+        if(stopped||mnThisRequest!==mnRequestSeq||location.pathname!==routeLang.split('|')[0])return;
         changes=data.ok&&Array.isArray(data.records)?data.records:[];
         if(location.pathname!=='/' || lang!=='mn'){
           try{
@@ -195,7 +197,7 @@ export default function MnCmsLive(){
             }
           }catch{/* Leave existing logo untouched. */}
         }
-        apply();
+        if(mnThisRequest===mnRequestSeq)apply();
       }catch{ /* Original site remains intact if database is unavailable. */ }
     }
     void load();
