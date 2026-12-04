@@ -32,7 +32,7 @@ export async function GET(req:NextRequest) {
   if(!ready())return reply({ok:false,error:'Supabase CMS тохируулаагүй байна.'},503);
   const route=req.nextUrl.searchParams.get('route'), lang=req.nextUrl.searchParams.get('lang');
   if(!validRoute(route)||!validLang(lang)) return reply({ok:false,error:'Route/хэл буруу байна.'},400);
-  const qs=new URLSearchParams({select:'kind,source,value',route:`eq.${route}`,lang:`eq.${lang}`,limit:'1000'});
+  const qs=new URLSearchParams({select:'kind,source,value,updated_at',route:`eq.${route}`,lang:`eq.${lang}`,limit:'1000'});
   try{
     const r=await fetch(`${API}/rest/v1/mn_content_overrides?${qs}`,{headers:headers(),cache:'no-store'});
     if(!r.ok) return reply({ok:false,error:`Supabase хүсэлт амжилтгүй (${r.status}). SQL schema-г шалга.`},502);

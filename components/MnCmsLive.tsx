@@ -1,215 +1,296 @@
+// MN-CMS-STABLE-SAVED-20261204: preserve newest Supabase records across site routes.
 'use client';
 import { useEffect } from 'react';
 
-type Override = {kind:'text'|'image'|'format';source:string;value:string};
-const STYLE_PREFIX='__MN_STYLE_V2__:';
-const RICH_PREFIX='__MN_RICH_HTML_V1__:';
-const RICH_ALLOWED=new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','UL','OL','LI','A']);
-// Never put database HTML into the page using innerHTML. Build nodes from a strict allowlist.
-function safeRichNodes(markup:string):DocumentFragment{
-  const parsed=new DOMParser().parseFromString(markup,'text/html');
+// CMS display layer. The original React content is the fallback; saved edits win.
+// Database records are NEVER deleted or rewritten by this component.
+type Kind = 'text' | 'image' | 'format';
+type RecordItem = { kind: Kind; source: string; value: string; updated_at?: string; route?: string };
+type Entry = RecordItem & { route: string; stamp: number };
+const ROUTES = ['/', '/tours', '/about', '/services', '/history', '/contact'];
+const HIDDEN = '__MN_CMS_HIDDEN_V1__';
+const RICH = '__MN_RICH_HTML_V1__:';
+const STYLE = '__MN_STYLE_V2__:';
+const LOGO = '__MN_GLOBAL_HEADER_LOGO_V1__';
+const norm = (s:string) => s.replace(/\s+/g,' ').trim();
+const allowedTags = new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','UL','OL','LI','A']);
+
+function safeMarkup(raw:string):DocumentFragment {
+  const parsed = new DOMParser().parseFromString(raw,'text/html');
+  const out=document.createDocumentFragment();
+  function append(from:Node,to:Node):void {
+    if(from.nodeType===Node.TEXT_NODE){to.appendChild(document.createTextNode(from.textContent||''));return;}
+    if(from.nodeType!==Node.ELEMENT_NODE)return;
+    const el=from as HTMLElement;
+    if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','IMG','FORM','INPUT','BUTTON'].includes(el.tagName))return;
+    if(!allowedTags.has(el.tagName)){
+      const span=document.createElement('span');
+      const weight=el.style.fontWeight;
+      if(weight==='bold'||/^[6-9]00$/.test(weight))span.style.fontWeight='bold';
+      if(el.style.fontStyle==='italic')span.style.fontStyle='italic';
+      if(el.style.textDecoration.includes('underline'))span.style.textDecoration='underline';
+      Array.from(el.childNodes).forEach(n=>append(n,span));to.appendChild(span);return;
+    }
+    const child=document.createElement(el.tagName.toLowerCase());
+    if(el.tagName==='A'){
+      const href=el.getAttribute('href')||'';
+      if(!/^https:\/\//i.test(href)){
+        Array.from(el.childNodes).forEach(n=>append(n,to));return;
+      }
+      (child as HTMLAnchorElement).href=href;
+      (child as HTMLAnchorElement).rel='noopener noreferrer';
+      (child as HTMLAnchorElement).target='_blank';
+    }
+    Array.from(el.childNodes).forEach(n=>append(n,child));to.appendChild(child);
+  }
+  Array.from(parsed.body.childNodes).forEach(n=>append(n,out));
+  return out;
+}
+function plainContent(value:string):DocumentFragment {
   const frag=document.createDocumentFragment();
-  const append=(n:Node,host:Node)=>{
-    if(n.nodeType===Node.TEXT_NODE){host.appendChild(document.createTextNode(n.textContent||''));return;}
-    if(n.nodeType!==Node.ELEMENT_NODE)return;
-    const element=n as HTMLElement;
-    if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','IMG','FORM','INPUT'].includes(element.tagName))return;
-    const tag=RICH_ALLOWED.has(element.tagName)?element.tagName.toLowerCase():'span';
-    const child=document.createElement(tag);
-    if(element.tagName==='SPAN'){
-      if(/bold|[6-9]00/i.test(element.style.fontWeight))child.style.fontWeight='bold';
-      if(element.style.fontStyle==='italic')child.style.fontStyle='italic';
-      if(element.style.textDecoration.includes('underline'))child.style.textDecoration='underline';
-    }
-    if(tag==='a'){
-      const href=element.getAttribute('href')||'';
-      if(/^https:\/\//i.test(href)){(child as HTMLAnchorElement).href=href;(child as HTMLAnchorElement).rel='noopener noreferrer';(child as HTMLAnchorElement).target='_blank';}
-      else {Array.from(element.childNodes).forEach(c=>append(c,host));return;}
-    }
-    Array.from(element.childNodes).forEach(c=>append(c,child));
-    host.appendChild(child);
-  };
-  Array.from(parsed.body.childNodes).forEach(n=>append(n,frag));
+  // Plain legacy text can contain <br>; interpret only that literal tag, never other HTML.
+  const chunks=value.split(/(<br\s*\/?\s*>|\n)/gi);
+  for(const part of chunks){
+    if(/^<br\s*\/?\s*>$/i.test(part)||part==='\n')frag.appendChild(document.createElement('br'));
+    else if(part)frag.appendChild(document.createTextNode(part));
+  }
   return frag;
 }
-
-type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
-const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
-const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
-function readStyle(raw:string):StyleData|null{
-  try{
-    const d=JSON.parse(raw) as Record<string,unknown>;
-    const val=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):0;
-    return {x:val(d.x,-500,500),y:val(d.y,-500,500),fontSize:val(d.fontSize,0,150),align:d.align==='right'||d.align==='center'?d.align:'left',color:typeof d.color==='string'&&/^#[a-fA-F0-9]{6}$/.test(d.color)?d.color:'',fontFamily:typeof d.fontFamily==='string'&&FONT_OPTIONS.includes(d.fontFamily)?d.fontFamily:'inherit',fontWeight:typeof d.fontWeight==='number'&&[400,500,600,700,800,900].includes(d.fontWeight)?d.fontWeight:0,lineHeight:typeof d.lineHeight==='number'&&d.lineHeight>=0.8&&d.lineHeight<=2.5?d.lineHeight:0};
-  }catch{return null;}
-}
-// No HTML is interpreted from CMS input. Only a small markup subset is converted into DOM nodes.
-function renderSafeMarkdown(value:string):DocumentFragment{
+function safeMarkdown(value:string):DocumentFragment {
+  // Old editor saved **bold**, __underline__, *italic*, bullet syntax.
   const out=document.createDocumentFragment();
-  const inline=(input:string,host:Node)=>{
-    const regex=/(\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\))/g;
-    let from=0,m:RegExpExecArray|null;
-    while((m=regex.exec(input))!==null){
-      if(m.index>from)host.appendChild(document.createTextNode(input.slice(from,m.index)));
-      if(m[2]){const b=document.createElement('strong');b.textContent=m[2];host.appendChild(b);}
-      else if(m[3]){const u=document.createElement('u');u.textContent=m[3];host.appendChild(u);}
-      else if(m[4]){const e=document.createElement('em');e.textContent=m[4];host.appendChild(e);}
-      else if(m[5]){const a=document.createElement('a');a.textContent=m[5];a.href=m[6];a.rel='noopener noreferrer';a.target='_blank';host.appendChild(a);}
-      from=regex.lastIndex;
+  const inline=(line:string,host:Node)=>{
+    const pat=/(\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\))/g;
+    let at=0,m:RegExpExecArray|null;
+    while((m=pat.exec(line))){
+      if(m.index>at)host.appendChild(document.createTextNode(line.slice(at,m.index)));
+      const tag=m[2]?'strong':m[3]?'u':m[4]?'em':'a';
+      const item=document.createElement(tag);
+      item.textContent=m[2]||m[3]||m[4]||m[5]||'';
+      if(tag==='a'){
+        (item as HTMLAnchorElement).href=m[6];
+        (item as HTMLAnchorElement).rel='noopener noreferrer';
+        (item as HTMLAnchorElement).target='_blank';
+      }
+      host.appendChild(item);at=pat.lastIndex;
     }
-    if(from<input.length)host.appendChild(document.createTextNode(input.slice(from)));
+    if(at<line.length)host.appendChild(document.createTextNode(line.slice(at)));
   };
   let list:HTMLOListElement|HTMLUListElement|null=null;
   for(const line of value.split('\n')){
     const bullet=line.match(/^\s*([-*] |\d+\. )(.*)$/);
     if(bullet){
       const ordered=/^\d/.test(bullet[1]);
-      if(!list||list.tagName!==(ordered?'OL':'UL')){list=document.createElement(ordered?'ol':'ul');list.style.paddingLeft='1.4em';list.style.margin='0.25em 0';out.appendChild(list);}
-      const li=document.createElement('li');inline(bullet[2],li);list.appendChild(li);
+      const type=ordered?'OL':'UL';
+      if(!list||list.tagName!==type){list=document.createElement(ordered?'ol':'ul');list.style.paddingLeft='1.4em';out.appendChild(list);}
+      const item=document.createElement('li');inline(bullet[2],item);list.appendChild(item);
     }else{
       list=null;
-      const lineEl=document.createElement('span');inline(line,lineEl);out.appendChild(lineEl);out.appendChild(document.createElement('br'));
+      const lineNode=document.createElement('span');inline(line,lineNode);out.appendChild(lineNode);out.appendChild(document.createElement('br'));
     }
   }
   return out;
 }
+function styleFor(source:string,formats:Map<string,Entry>):Record<string,string> {
+  const record=formats.get(norm(source));if(!record)return {};
+  try {
+    const d=JSON.parse(record.value) as Record<string,unknown>;
+    const result:Record<string,string>={};
+    const num=(key:string,min:number,max:number)=>typeof d[key]==='number'&&Number.isFinite(d[key])&&d[key]>=min&&d[key]<=max ? d[key] as number : 0;
+    // Style ONLY the generated text span, never a layout column or image parent.
+    const x=num('x',-500,500),y=num('y',-500,500);
+    if(x||y){result.position='relative';result.transform=`translate(${x}px, ${y}px)`;result.display='inline-block';}
+    const size=num('fontSize',1,150);if(size)result.fontSize=`${size}px`;
+    const lh=num('lineHeight',0.8,2.5);if(lh)result.lineHeight=String(lh);
+    if(d.align==='left'||d.align==='center'||d.align==='right')result.textAlign=d.align;
+    if(typeof d.color==='string'&&/^#[0-9a-f]{6}$/i.test(d.color))result.color=d.color;
+    if(typeof d.fontWeight==='number'&&[400,500,600,700,800,900].includes(d.fontWeight))result.fontWeight=String(d.fontWeight);
+    const fonts=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
+    if(typeof d.fontFamily==='string'&&fonts.includes(d.fontFamily)&&d.fontFamily!=='inherit')result.fontFamily=d.fontFamily;
+    return result;
+  }catch{return {};}
+}
+function useLatest(entries:Entry[]):Map<string,Entry>{
+  const map=new Map<string,Entry>();
+  for(const e of entries){const k=`${e.kind}:${e.source}`;const prior=map.get(k);if(!prior||e.stamp>=prior.stamp)map.set(k,e);}
+  return map;
+}
 
-const normalize = (s:string) => s.replace(/\s+/g,' ').trim();
-const HIDDEN = '__MN_CMS_HIDDEN_V1__';
-
-// Non-destructive enhancement: the original Next.js content remains the fallback.
 export default function MnCmsLive(){
   useEffect(()=>{
     if(location.pathname.startsWith('/admin'))return;
-    let stopped=false, changes:Override[]=[], working=false;
-    let currentRouteLang='';
-    let mnRequestSeq=0;
-    const root=()=>document.querySelector('.nm-site') || document.querySelector('.mn') || document.body;
-    function apply(){
-      if(working||!changes.length)return;
-      const area=root();if(!area)return;
-      working=true;
+    let dead=false,loadingSeq=0,currentKey='',currentRecords:Entry[]=[],sharedRecords:Entry[]=[],busy=false;
+    const sourceNodes=new WeakMap<Text,{original:string;applied:string}>();
+    const touchedTexts=new Set<Text>();
+    const touchedImages=new Map<HTMLImageElement,{original:string;applied:string;srcSet:string|null}>();
+    const touchedBackgrounds=new Map<HTMLElement,{original:string;applied:string}>();
+    const touchedWrappers=new Set<HTMLElement>();
+    const touchedStyles=new Map<HTMLElement,string>();
+    let lastLoadedAt=0;
+    const root=()=>document.querySelector('.nm-site')||document.querySelector('.mn')||document.body;
+    const path=()=>ROUTES.includes(location.pathname)?location.pathname:'/';
+    const lang=()=>{const l=localStorage.getItem('mn-lang');return l==='en'||l==='ko'?l:'mn';};
+    const isShared=(el:Element)=>Boolean(el.closest('header,nav,footer,.nm-nav,.nm-footer,.mn-footer,.navrow,[role="navigation"]'));
+
+    function restore():void{
+      busy=true;
+      for(const el of touchedWrappers){if(el.isConnected){const original=el.dataset.mnCmsOriginal;if(original!==undefined)el.replaceWith(document.createTextNode(original));}}
+      touchedWrappers.clear();
+      for(const node of touchedTexts){const rec=sourceNodes.get(node);if(node.isConnected&&rec&&node.data===rec.applied)node.data=rec.original;}
+      touchedTexts.clear();
+      for(const [img,rec] of touchedImages){if(img.isConnected&&img.getAttribute('src')===rec.applied){img.setAttribute('src',rec.original);if(rec.srcSet!==null)img.setAttribute('srcset',rec.srcSet);}}
+      touchedImages.clear();
+      for(const [el,rec] of touchedBackgrounds){if(el.isConnected&&el.style.backgroundImage===rec.applied)el.style.backgroundImage=rec.original;}
+      touchedBackgrounds.clear();
+      for(const [el,before] of touchedStyles){if(el.isConnected)el.setAttribute('style',before);}
+      touchedStyles.clear();
+      busy=false;
+    }
+    const specialLogo=()=>{
+      const logo=[...currentRecords,...sharedRecords].filter(r=>r.kind==='image'&&r.source===LOGO)
+        .sort((a,b)=>b.stamp-a.stamp)[0];
+      if(!logo||!/^https:\/\//.test(logo.value))return;
+      // Never duplicate the same image when MutationObserver fires.
+      document.querySelectorAll<HTMLElement>('.mn .navrow a.brand,.nm-site a.nm-logo').forEach(link=>{
+        link.classList.add('mn-cms-logo');
+        let img=link.querySelector<HTMLImageElement>('img.mn-cms-logo-image');
+        if(!img){img=document.createElement('img');img.className='mn-cms-logo-image';img.alt='MONGOL NAMSHIN logo';img.style.cssText='width:36px;height:36px;object-fit:contain;border-radius:50%;flex-shrink:0;';link.insertBefore(img,link.firstChild);}
+        if(img.getAttribute('src')!==logo.value)img.setAttribute('src',logo.value);
+      });
+      if(!document.getElementById('mn-cms-logo-style')){
+        const sheet=document.createElement('style');sheet.id='mn-cms-logo-style';
+        sheet.textContent='.mn .navrow a.brand.mn-cms-logo::before{display:none!important}';document.head.appendChild(sheet);
+      }
+    };
+    function apply():void {
+      if(dead||busy||!currentRecords.length&&!sharedRecords.length)return;
+      const area=root();busy=true;
       try {
-        const formats=changes.filter(r=>r.kind==='format'&&r.source.startsWith(STYLE_PREFIX));
-        for(const entry of formats){
-          const origin=entry.source.slice(STYLE_PREFIX.length);
-          const cfg=readStyle(entry.value);if(!cfg)continue;
-          const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
-          let n:Node|null;
-          while((n=walker.nextNode())){
-            if(n.parentElement?.closest('[data-mn-cms-rendered]')||normalize((n as Text).data)!==normalize(origin))continue;
-            const el=n.parentElement as HTMLElement|null;
-            if(!el||el.closest('script,style,textarea,input,.nm-nav,.nm-menu,.nm-about-dropdown,header nav,header a,nav a,.mn .navrow'))continue;
-            el.style.transform=`translate(${cfg.x}px, ${cfg.y}px)`;
-            el.style.position='relative';
-            if(cfg.fontSize>0)el.style.fontSize=`${cfg.fontSize}px`;
-            el.style.textAlign=cfg.align;
-            if(cfg.color)el.style.color=cfg.color;
-            if(cfg.fontFamily!=='inherit')el.style.fontFamily=cfg.fontFamily;
-            if(cfg.fontWeight>0)el.style.fontWeight=String(cfg.fontWeight);
-            if(cfg.lineHeight>0)el.style.lineHeight=String(cfg.lineHeight);
-            break;
+        const local=useLatest(currentRecords);
+        const shared=useLatest(sharedRecords);
+        const lookup=(kind:Kind,source:string,el:Element):Entry|undefined=>{
+          const key=`${kind}:${source}`;
+          if(isShared(el)){
+            // Shared site chrome: latest saved edit from any page, not old JSX.
+            const one=local.get(key),two=shared.get(key);
+            if(!one)return two;
+            if(!two)return one;
+            return one.stamp>=two.stamp?one:two;
           }
+          return local.get(key);
+        };
+        const formatRecords=new Map<string,Entry>();
+        for(const r of [...sharedRecords,...currentRecords].sort((a,b)=>a.stamp-b.stamp)){
+          if(r.kind==='format'&&r.source.startsWith(STYLE))formatRecords.set(norm(r.source.slice(STYLE.length)),r);
         }
-        // Shared image logo: one Supabase record, all public page headers.
-        const logo=changes.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
-        if(logo&&logo.value!==HIDDEN){
-          if(!document.getElementById('mn-cms-logo-style')){
-            const tag=document.createElement('style');tag.id='mn-cms-logo-style';
-            tag.textContent='.mn .navrow a.brand.mn-cms-logo::before{display:none!important}.mn .navrow a.brand.mn-cms-logo,.nm-site a.nm-logo.mn-cms-logo{display:inline-flex!important;align-items:center;gap:10px}.mn-cms-logo img.mn-cms-logo-image{width:38px!important;height:38px!important;object-fit:contain!important;flex-shrink:0!important;display:block!important;border-radius:50%!important}';
-            document.head.appendChild(tag);
-          }
-          area.querySelectorAll<HTMLElement>('.mn .navrow a.brand, .nm-site a.nm-logo').forEach(link=>{
-            link.classList.add('mn-cms-logo');
-            let img=link.querySelector<HTMLImageElement>('img.mn-cms-logo-image');
-            if(!img){img=document.createElement('img');img.className='mn-cms-logo-image';img.alt='MONGOL NAMSHIN logo';img.dataset.mnCmsLogo='1';link.insertBefore(img,link.firstChild);}
-            if(img.getAttribute('src')!==logo.value)img.setAttribute('src',logo.value);
-          });
-        }
-        const texts=changes.filter(r=>r.kind==='text');
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
-        let node:Node|null;
-        while((node=walker.nextNode())) {
-          const el=node.parentElement;
-          if(!el||el.closest('script,style,textarea,input,[data-cms-ignore],.mn-cms-unmanaged,[data-mn-cms-rendered],.nm-nav,.nm-menu,.nm-about-dropdown,header nav,header a,nav a,.mn .navrow'))continue;
-          const original=(node as Text).data;
-          const matched=texts.find(r=>normalize(original)===normalize(r.source));
-          if(!matched||normalize(original)===normalize(matched.value))continue;
-          if(matched.value===HIDDEN){el.style.display='none';continue;}
-          if(matched.value.startsWith(RICH_PREFIX)){
-            const wrapper=document.createElement('span');
-            wrapper.dataset.mnCmsRendered='1';
-            wrapper.dataset.mnCmsSource=matched.source;
-            wrapper.dataset.mnCmsValue=matched.value;
-            wrapper.appendChild(safeRichNodes(matched.value.slice(RICH_PREFIX.length)));
-            node.parentNode?.replaceChild(wrapper,node);
-          }else if(!/[\n*]|__|\[.+\]\(https:\/\//.test(matched.value)){
-            (node as Text).data=matched.value;
-          }else{
-            const wrapper=document.createElement('span');
-            wrapper.dataset.mnCmsRendered='1';
-            wrapper.dataset.mnCmsSource=matched.source;
-            wrapper.dataset.mnCmsValue=matched.value;
-            wrapper.appendChild(renderSafeMarkdown(matched.value));
-            node.parentNode?.replaceChild(wrapper,node);
+        const nodes:Text[]=[];let n:Node|null;
+        while((n=walker.nextNode()))nodes.push(n as Text);
+        for(const node of nodes){
+          const parent=node.parentElement;
+          if(!parent||parent.closest('script,style,noscript,textarea,input,select,[data-cms-ignore],.mn-cms-unmanaged,[data-mn-cms-rendered]'))continue;
+          const actual=node.data;
+          const remembered=sourceNodes.get(node);
+          const original=remembered&&actual===remembered.applied?remembered.original:actual;
+          if(!norm(original))continue;
+          const matched=lookup('text',original,parent);
+          const fmt=lookup('format',STYLE+original,parent) || (isShared(parent)?shared.get('format:'+STYLE+original):undefined);
+          if(!matched&&!fmt)continue;
+          const current=matched?.value??original;
+          if(remembered&&remembered.applied===current&&current===actual&&!fmt)continue;
+          // Hide only selected copy. Never hide an entire heading/card/nav/footer container.
+          if(current===HIDDEN){
+            // Don't let an old hide record remove navigation or header labels.
+            if(parent.closest('header,nav,.nm-nav,.navrow,[role="navigation"]'))continue;
+            const wrapper=document.createElement('span');wrapper.dataset.mnCmsRendered='1';wrapper.dataset.mnCmsOriginal=original;wrapper.hidden=true;
+            node.replaceWith(wrapper);touchedWrappers.add(wrapper);continue;
           }
-          el.style.whiteSpace='normal';
+          const style=styleFor(original,formatRecords);
+          const hasStyle=Object.keys(style).length>0;
+          const rich=current.startsWith(RICH);
+          const legacy=/\*\*|__|\[[^\]]+\]\(https:\/\/|^\s*[-*] /m.test(current);
+          const markup=rich||legacy||current.includes('\n')||/<br\s*\/?\s*>/i.test(current);
+          if(!markup&&!hasStyle){
+            if(node.data!==current){node.data=current;sourceNodes.set(node,{original,applied:current});touchedTexts.add(node);}
+            continue;
+          }
+          const wrapper=document.createElement('span');wrapper.dataset.mnCmsRendered='1';wrapper.dataset.mnCmsOriginal=original;
+          wrapper.style.whiteSpace='pre-wrap';
+          for(const [k,v] of Object.entries(style))wrapper.style.setProperty(k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v);
+          wrapper.appendChild(rich?safeMarkup(current.slice(RICH.length)):legacy?safeMarkdown(current):plainContent(current));
+          node.replaceWith(wrapper);touchedWrappers.add(wrapper);
         }
-        const imgs=changes.filter(r=>r.kind==='image');
-        area.querySelectorAll('img').forEach(img=>{
-          const src=img.getAttribute('src')||'';
-          const match=imgs.find(r=>src===r.source||src===r.value);
-          if(match && match.value===HIDDEN)img.style.display='none';
-          else if(match && src!==match.value)img.setAttribute('src',match.value);
+        area.querySelectorAll<HTMLImageElement>('img:not([data-mn-cms-logo="1"])').forEach(img=>{
+          if(img.classList.contains('mn-cms-logo-image'))return;
+          const original=touchedImages.get(img)?.original||img.getAttribute('src')||'';
+          let source=original;
+          // Next/Image may wrap /director.jpg in /_next/image?url=%2Fdirector.jpg.
+          try{const u=new URL(original,location.origin);if(u.pathname==='/_next/image')source=u.searchParams.get('url')||original;}catch{}
+          const rec=lookup('image',source,img)||lookup('image',original,img);
+          if(!rec)return;
+          if(rec.value===HIDDEN){if(!touchedStyles.has(img))touchedStyles.set(img,img.getAttribute('style')||'');img.style.display='none';return;}
+          if(img.getAttribute('src')!==rec.value){
+            const previous=touchedImages.get(img);
+            touchedImages.set(img,{original,applied:rec.value,srcSet:previous?.srcSet??img.getAttribute('srcset')});
+            img.removeAttribute('srcset'); // Otherwise Next/Image can keep showing the old source.
+            img.setAttribute('src',rec.value);
+          }
         });
-        // The live visual editor can also replace CSS background-image URLs.
         area.querySelectorAll<HTMLElement>('[style*="background-image"]').forEach(el=>{
-          const bg=el.style.backgroundImage;
-          for(const record of imgs){
-            if(bg.includes(record.source)&&record.value===HIDDEN){el.style.display='none';break;}
-            if(bg.includes(record.source)&&record.source!==record.value){
-              el.style.backgroundImage=bg.replace(record.source,record.value);
-            }
-          }
+          const original=touchedBackgrounds.get(el)?.original||el.style.backgroundImage;
+          const candidates=[...local.values(),...shared.values()].filter(r=>r.kind==='image'&&r.source!==LOGO&&original.includes(r.source));
+          const matched=candidates.find(r=>!isShared(el)||lookup('image',r.source,el)?.value===r.value);
+          if(!matched)return;
+          if(matched.value===HIDDEN){if(!touchedStyles.has(el))touchedStyles.set(el,el.getAttribute('style')||'');el.style.display='none';return;}
+          const updated=original.replace(matched.source,matched.value);
+          if(el.style.backgroundImage!==updated){touchedBackgrounds.set(el,{original,applied:updated});el.style.backgroundImage=updated;}
         });
-      }finally{working=false;}
+        specialLogo();
+      }finally{busy=false;}
     }
-    async function load(){
-      const lang=localStorage.getItem('mn-lang')||'mn';
-      const routeLang=`${location.pathname}|${lang}`;
-      if(routeLang===currentRouteLang)return;
-      currentRouteLang=routeLang;
-      changes=[];
-      const mnThisRequest=++mnRequestSeq;
-      try{
-        const params=new URLSearchParams({route:location.pathname,lang});
-        const response=await fetch(`/api/cms?${params}`,{cache:'no-store'});
-        const data=await response.json();
-        if(stopped||mnThisRequest!==mnRequestSeq||location.pathname!==routeLang.split('|')[0])return;
-        changes=data.ok&&Array.isArray(data.records)?data.records:[];
-        if(location.pathname!=='/' || lang!=='mn'){
-          try{
-            const globalResp=await fetch(`/api/cms?${new URLSearchParams({route:'/',lang:'mn'})}`,{cache:'no-store'});
-            const globalData=await globalResp.json();
-            if(globalData.ok&&Array.isArray(globalData.records)){
-              const globalIcons=(globalData.records as Override[]).filter(r=>r.kind==='image'&&(r.source===LOGO_SOURCE));
-              changes.push(...globalIcons);
-            }
-          }catch{/* Leave existing logo untouched. */}
+    async function read(route:string,l:string):Promise<Entry[]> {
+      const response=await fetch(`/api/cms?${new URLSearchParams({route,lang:l})}`,{cache:'no-store'});
+      if(!response.ok)throw new Error(`CMS HTTP ${response.status}`);
+      const data=await response.json();if(!data.ok||!Array.isArray(data.records))throw new Error('CMS returned no records');
+      return (data.records as RecordItem[]).filter(r=>typeof r.source==='string'&&typeof r.value==='string'&&['text','image','format'].includes(r.kind))
+        .map((r,i)=>({...r,route,stamp:r.updated_at?Date.parse(r.updated_at)||i:i}));
+    }
+    async function refresh(force=false):Promise<void> {
+      const route=path(),language=lang(),key=`${route}|${language}`;
+      if(!force&&key===currentKey)return;
+      const request=++loadingSeq;currentKey=key;
+      // On navigation or language switch, undo only the DOM edits made by the previous CMS pass.
+      restore();currentRecords=[];sharedRecords=[];
+      try {
+        // Public content from Supabase, including footer/header edits stored via another page.
+        const responses=await Promise.allSettled(ROUTES.map(p=>read(p,language)));
+        if(dead||request!==loadingSeq||currentKey!==`${path()}|${lang()}`)return;
+        const all:Entry[]=[];
+        responses.forEach(r=>{if(r.status==='fulfilled')all.push(...r.value);});
+        currentRecords=all.filter(r=>r.route===route);
+        sharedRecords=all.filter(r=>r.route!==route);
+        // Logo may have been saved on home in MN while viewing another language.
+        if(!all.some(r=>r.kind==='image'&&r.source===LOGO)){
+          try{sharedRecords.push(...(await read('/','mn')).filter(r=>r.kind==='image'&&r.source===LOGO));}catch{/* Keep text and images working. */}
         }
-        if(mnThisRequest===mnRequestSeq)apply();
-      }catch{ /* Original site remains intact if database is unavailable. */ }
+        lastLoadedAt=Date.now();apply();
+      }catch{ /* Keep original site until database responds. */ }
     }
-    void load();
+    void refresh();
     let frame=0;
     const observer=new MutationObserver(()=>{
-      if(working)return;
+      if(dead||busy)return;
       cancelAnimationFrame(frame);
-      frame=requestAnimationFrame(()=>{void load();apply();});
+      frame=requestAnimationFrame(()=>{
+        if(`${path()}|${lang()}`!==currentKey)void refresh();else apply();
+      });
     });
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:false});
-    const languageTimer=window.setInterval(()=>void load(),700);
-    return ()=>{stopped=true;clearInterval(languageTimer);observer.disconnect();cancelAnimationFrame(frame);};
+    observer.observe(document.body,{childList:true,characterData:true,subtree:true});
+    const timer=window.setInterval(()=>{
+      if(`${path()}|${lang()}`!==currentKey)void refresh();
+      else if(Date.now()-lastLoadedAt>60_000)void refresh(true);
+    },1000);
+    return ()=>{dead=true;window.clearInterval(timer);cancelAnimationFrame(frame);observer.disconnect();restore();};
   },[]);
   return null;
 }
