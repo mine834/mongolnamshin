@@ -589,3 +589,15 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
   .mn .mn-editorial-hero-description {font-size: 15px !important;max-width: 325px !important;}
 }
 /* END MONGOL NAMSHIN EDITORIAL HERO V1 */
+
+/* MN LOGO PICKER AND HERO SPACING 20261204 */
+/* Hero copy only; background image and the rest of the site remain unchanged. */
+.mn .hero-inner.mn-editorial-hero-inner .mn-editorial-hero-copy {
+  transform: translateX(clamp(18px, 2.4vw, 38px));
+}
+@media (max-width: 650px) {
+  .mn .hero-inner.mn-editorial-hero-inner .mn-editorial-hero-copy {
+    transform: translateX(8px);
+    width: calc(100% - 8px);
+  }
+}

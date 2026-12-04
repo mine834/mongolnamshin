@@ -34,3 +34,5 @@
 .mnlive-icon-group{display:grid;gap:5px;padding:12px 0;border-top:1px solid rgba(255,255,255,.15)}
 .mnlive-icon-group>strong{font-size:12px;color:#d3c4aa;margin-bottom:4px}
 .mnlive-sidebar .mnlive-icon-group button{font-size:12px;text-align:left;padding:8px 10px;white-space:normal;border-radius:7px}
+/* MN LOGO PICKER BUTTON 20261204 */
+.mnlive-sidebar .mnlive-logo-picker {border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;margin-top:12px;font-weight:600;}

@@ -203,6 +203,11 @@ export default function LiveAdmin(){
       <a href="/admin">← Үндсэн админ</a>
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
 {pages.map(([p,label])=><button key={p} className={path===p?'active':''} onClick={()=>{setPath(p);setSelected(null);}}>{label}</button>)}
+      <button type="button" className="mnlive-logo-picker" onClick={()=>{
+        const existing=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
+        selectItem({kind:'image',source:LOGO_SOURCE,value:existing?.value||'',description:'Нүүр болон бусад хуудасны лого'});
+        setMessage('Логоны зургаа сонгоод “Хадгалах” дар. MN тэмдэгний оронд гарна.');
+      }}>Лого зураг оруулах / солих</button>
       <label>Хэл</label><div className="mnlive-lang">{(['mn','en','ko'] as const).map(l=><button key={l} className={lang===l?'active':''} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div>
     </aside>
     <main className="mnlive-content"><header><h1>Сайтын бодит харагдац</h1><button onClick={()=>setRefresh(v=>v+1)}>↻ Шинэчлэх</button></header>
