@@ -86,3 +86,49 @@ body {
 .mn .eyebrow,.mn .footer-affiliates { color:#ad7c3f; }
 @media(max-width:850px) { .mn .navlinks.open { background:#f6f4ef!important; } }
 /* MONGOL NAMSHIN UNIFIED BRAND — END */
+
+
+/* MONGOL NAMSHIN — HERO SCROLL ARROW */
+html {
+  scroll-behavior: smooth;
+}
+
+section:has(> .heroScrollArrow) {
+  position: relative;
+}
+
+.heroScrollArrow {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  color: white;
+  z-index: 20;
+  transition: transform .25s ease;
+}
+
+.heroScrollArrow svg {
+  width: 38px;
+  height: 38px;
+}
+
+.heroScrollArrow:hover {
+  transform: translateX(-50%) translateY(5px);
+}
+
+@media (max-width: 768px) {
+  .heroScrollArrow {
+    bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

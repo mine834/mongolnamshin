@@ -374,7 +374,18 @@ export default function Home() {
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
         
-      </section>
+      
+      <a href="#home-next" className="heroScrollArrow"
+         aria-label="Доош гүйлгэх">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="1.5"
+          strokeLinecap="round" strokeLinejoin="round">
+          <path d="m4 9 8 8 8-8" />
+        </svg>
+      </a>
+</section>
+<div id="home-next" aria-hidden="true" />
+
 
       <section className="content" id="tours">
         <div className="wrap">
