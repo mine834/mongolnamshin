@@ -12,6 +12,9 @@ const HIDDEN = '__MN_CMS_HIDDEN_V1__';
 const RICH = '__MN_RICH_HTML_V1__:';
 const STYLE = '__MN_STYLE_V2__:';
 const LOGO = '__MN_GLOBAL_HEADER_LOGO_V1__';
+const CTA_SOURCE = '__MN_SECTION_V1__:cta';
+const CTA_REMOVED = '__MN_SECTION_REMOVED_V1__';
+const CTA_VISIBLE = '__MN_SECTION_VISIBLE_V1__';
 const norm = (s:string) => s.replace(/\s+/g,' ').trim();
 const allowedTags = new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','UL','OL','LI','A']);
 
@@ -198,6 +201,21 @@ export default function MnCmsLive(){
             if(!prior||r.stamp>=prior.stamp)globalFormats.set(key,r);
           }
         }
+        // CTA section is a structural element: hide the entire section, not a text node.
+        // Older saved heading-only hide records also hide the whole CTA, preventing empty boxes.
+        const ctaRecord=local.get(`text:${CTA_SOURCE}`);
+        area.querySelectorAll<HTMLElement>('.nm-cta').forEach(cta=>{
+          const section=cta.closest<HTMLElement>('section.nm-section')||cta;
+          const legacyHidden=[...local.values()].some(r=>r.kind==='text'&&r.value===HIDDEN&&
+            ((r.source.includes('Танд тохирсон аялал төлөвлөе')&&location.pathname==='/tours')||
+             (r.source.includes('Үйлчилгээний талаар лавлах')&&location.pathname==='/services')));
+          const explicitlyHidden=ctaRecord?.value===HIDDEN||ctaRecord?.value===CTA_REMOVED;
+          const visible=ctaRecord?.value===CTA_VISIBLE;
+          if(explicitlyHidden||(!visible&&legacyHidden)){
+            if(!touchedStyles.has(section))touchedStyles.set(section,section.getAttribute('style')||'');
+            section.style.display='none';
+          }
+        });
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
         const nodes:Text[]=[];let n:Node|null;
         while((n=walker.nextNode()))nodes.push(n as Text);

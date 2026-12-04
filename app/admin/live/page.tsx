@@ -1,3 +1,4 @@
+// MN_CTA_SECTION_CONTROL_V2
 'use client';
 import MnBrandEditor from '../../../components/MnBrandEditor';
 import { useState, useRef, useEffect } from 'react';
@@ -53,6 +54,9 @@ function styleSource(source:string){return STYLE_PREFIX+source;}
 const pages=[['/','Нүүр'],['/tours','Аяллууд'],['/about','Бидний тухай'],['/services','Үйлчилгээ'],['/history','Түүх'],['/contact','Холбоо барих']] as const;
 const clean=(s:string)=>s.replace(/\s+/g,' ').trim();
 const HIDDEN='__MN_CMS_HIDDEN_V1__';
+const CTA_SOURCE='__MN_SECTION_V1__:cta';
+const CTA_REMOVED='__MN_SECTION_REMOVED_V1__';
+const CTA_VISIBLE='__MN_SECTION_VISIBLE_V1__';
 function pickText(target:Element):string{
   if(target.closest('select,input,textarea,script,style'))return '';
   const walker=document.createTreeWalker(target,NodeFilter.SHOW_TEXT);
@@ -135,6 +139,37 @@ export default function LiveAdmin(){
     setEditing(RICH_PREFIX+safeRichMarkup(el.innerHTML));
   }
   function selectAndStyle(item:Item){selectItem(item);}
+  const ctaRecord=records.find(r=>r.kind==='text'&&r.source===CTA_SOURCE);
+  const legacyCtaHidden=records.some(r=>r.kind==='text'&&r.value===HIDDEN&&
+    ((path==='/tours'&&r.source.includes('Танд тохирсон аялал төлөвлөе'))||
+     (path==='/services'&&r.source.includes('Үйлчилгээний талаар лавлах'))));
+  const ctaStatus=ctaRecord?.value||(legacyCtaHidden?HIDDEN:CTA_VISIBLE);
+  async function changeCta(state:'hide'|'remove'|'restore'){
+    if(saving||!authenticated||!['/tours','/services'].includes(path))return;
+    if(state==='remove'&&!window.confirm('Энэ CTA хайрцгийг сайтаас хасах уу? Код болон бусад мэдээлэл устахгүй, Сэргээх боломжтой.'))return;
+    setSaving(true);
+    try{
+      const value=state==='hide'?HIDDEN:state==='remove'?CTA_REMOVED:CTA_VISIBLE;
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:'text',source:CTA_SOURCE,value})});
+      const d=await r.json();if(!d.ok)throw new Error(d.error||'Хадгалж чадсангүй.');
+      if(state==='restore'){
+        // Restore legacy hidden CTA heading, otherwise the box may remain empty.
+        const doc=frame.current?.contentDocument;
+        const heading=doc?.querySelector('.nm-cta h2')?.textContent?.trim()||'';
+        const legacy=records.filter(x=>x.kind==='text'&&x.value===HIDDEN&&x.source!==CTA_SOURCE&&
+          (x.source===heading||x.source.includes('Танд тохирсон аялал төлөвлөе')||x.source.includes('Үйлчилгээний талаар лавлах')));
+        for(const x of legacy){
+          const rr=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore',route:path,lang,kind:'text',source:x.source})});
+          const data=await rr.json();if(!data.ok)throw new Error(data.error||'Гарчгийг сэргээж чадсангүй.');
+        }
+      }
+      setSelected(null);
+      setMessage(state==='restore'?'✓ CTA хайрцгийг сэргэлээ.':state==='hide'?'✓ CTA хайрцгийг бүтнээр нь нуусан.':'✓ CTA хайрцгийг сайтаас хассан (сэргээх боломжтой).');
+      setRefresh(v=>v+1);
+    }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
+    finally{setSaving(false);}
+  }
+
   function actualSource(kind:'text'|'image',value:string){return records.find(r=>r.kind===kind && (kind==='text'?clean(r.value)===clean(value):r.value===value))?.source||value;}
   useEffect(()=>{localStorage.setItem('mn-lang',lang);setLoaded(false);setRefresh(v=>v+1);},[lang,path]);
   async function login(){
@@ -152,6 +187,11 @@ export default function LiveAdmin(){
     movePreviewOriginal.current=(target as HTMLElement).style.transform;
     movePreviewStart.current={x:0,y:0};
 
+    if(target.closest('.nm-cta')){
+      setSelected(null);
+      setMessage('CTA хайрцгийг сонголоо. Баруун талын “Хайрцаг удирдах” хэсгээс Нуух / Устгах / Сэргээх дар.');
+      return;
+    }
     const rich=target.closest('[data-mn-cms-rendered]') as HTMLElement|null;
     if(rich?.dataset.mnCmsSource){
       const source=rich.dataset.mnCmsSource;
@@ -264,7 +304,17 @@ export default function LiveAdmin(){
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         <div className="mnlive-edit"><h2>Засварлах</h2>
-          <MnBrandEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/> {/* MN BRAND STANDALONE EDITOR */}<button type="button" data-mn-logo-action="editor" className="mnlive-logo-editor-button" onClick={()=>{
+          <MnBrandEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/>
+          {(['/tours','/services'] as string[]).includes(path)&&<section className="mnlive-cta-manager" aria-label="CTA хайрцгийн удирдлага">
+            <strong>Холбоо барих хайрцаг</strong>
+            <p>Аяллын/үйлчилгээний хөх CTA хайрцгийг бичвэр, товч, дэвсгэр болон хоосон зайтай нь удирдана.</p>
+            <small>Төлөв: {ctaStatus===HIDDEN?'Нуусан':ctaStatus===CTA_REMOVED?'Устгасан':'Харагдаж байна'}</small>
+            <div className="mnlive-cta-actions">
+              <button type="button" disabled={saving||!authenticated||ctaStatus===HIDDEN} onClick={()=>void changeCta('hide')}>Нуух</button>
+              <button type="button" disabled={saving||!authenticated||ctaStatus===CTA_REMOVED} className="mnlive-danger" onClick={()=>void changeCta('remove')}>Устгах</button>
+              <button type="button" disabled={saving||!authenticated||ctaStatus===CTA_VISIBLE} onClick={()=>void changeCta('restore')}>Сэргээх</button>
+            </div>
+          </section>} {/* MN BRAND STANDALONE EDITOR */}<button type="button" data-mn-logo-action="editor" className="mnlive-logo-editor-button" onClick={()=>{
           const existing=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
           selectItem({kind:'image',source:LOGO_SOURCE,value:existing?.value||'',description:'Header-ийн лого'});
           setMessage('Логоны зургаа оруулаад “Хадгалах” дарна.');
