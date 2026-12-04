@@ -490,3 +490,11 @@
   .nm-site .nm-nav .nm-menu.open > a[href="/contact"] {display:block !important;}
 }
 /* END MN NAV LEGIBILITY GUARD 20261204 */
+
+
+/* MN VERIFIED ABOUT PORTRAIT CROP 2026-12-04 */
+/* The supplied original director.jpg has printed Korean characters on its left edge.
+   Clip the narrow printed margin rather than modifying the source/photo or Supabase. */
+.nm-site .nm-about-portrait {
+  clip-path: inset(0 0 0 7%);
+}

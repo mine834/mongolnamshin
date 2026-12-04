@@ -130,7 +130,7 @@ export default function MnCmsLive(){
     const root=()=>document.querySelector('.nm-site')||document.querySelector('.mn')||document.body;
     const path=()=>ROUTES.includes(location.pathname)?location.pathname:'/';
     const lang=()=>{const l=localStorage.getItem('mn-lang');return l==='en'||l==='ko'?l:'mn';};
-    const isShared=(el:Element)=>Boolean(el.closest('header,nav,footer,.nm-nav,.nm-footer,.mn-footer,.navrow,[role="navigation"]'));
+    const isShared=(el:Element)=>Boolean(el.closest('header,nav,footer,.nm-nav,.nm-footer,.mn-footer,.navrow,[role="navigation"],[data-mn-cms-shared]'));
 
     function restore():void{
       busy=true;
@@ -179,9 +179,19 @@ export default function MnCmsLive(){
           }
           return local.get(key);
         };
-        const formatRecords=new Map<string,Entry>();
+        // Format data must not leak from /about to /services, etc.
+        // Only header/footer may reuse a format saved on another route.
+        const localFormats=new Map<string,Entry>();
+        const globalFormats=new Map<string,Entry>();
+        for(const r of [...currentRecords].sort((a,b)=>a.stamp-b.stamp)){
+          if(r.kind==='format'&&r.source.startsWith(STYLE))localFormats.set(norm(r.source.slice(STYLE.length)),r);
+        }
         for(const r of [...sharedRecords,...currentRecords].sort((a,b)=>a.stamp-b.stamp)){
-          if(r.kind==='format'&&r.source.startsWith(STYLE))formatRecords.set(norm(r.source.slice(STYLE.length)),r);
+          if(r.kind==='format'&&r.source.startsWith(STYLE)){
+            const key=norm(r.source.slice(STYLE.length));
+            const prior=globalFormats.get(key);
+            if(!prior||r.stamp>=prior.stamp)globalFormats.set(key,r);
+          }
         }
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
         const nodes:Text[]=[];let n:Node|null;
@@ -193,19 +203,24 @@ export default function MnCmsLive(){
           const remembered=sourceNodes.get(node);
           const original=remembered&&actual===remembered.applied?remembered.original:actual;
           if(!norm(original))continue;
-          const matched=lookup('text',original,parent);
-          const fmt=lookup('format',STYLE+original,parent) || (isShared(parent)?shared.get('format:'+STYLE+original):undefined);
+          const slot=parent.closest('[data-mn-cms-key]')?.getAttribute('data-mn-cms-key') || '';
+          const keyed=slot?lookup('text',slot,parent):undefined;
+          const matched=keyed||lookup('text',original,parent);
+          const fmt=(slot?lookup('format',STYLE+slot,parent):undefined)||lookup('format',STYLE+original,parent);
           if(!matched&&!fmt)continue;
           const current=matched?.value??original;
           if(remembered&&remembered.applied===current&&current===actual&&!fmt)continue;
           // Hide only selected copy. Never hide an entire heading/card/nav/footer container.
           if(current===HIDDEN){
-            // Don't let an old hide record remove navigation or header labels.
+            // Keep navigation and footer headings unless their keyed record hides them.
             if(parent.closest('header,nav,.nm-nav,.navrow,[role="navigation"]'))continue;
-            const wrapper=document.createElement('span');wrapper.dataset.mnCmsRendered='1';wrapper.dataset.mnCmsOriginal=original;wrapper.hidden=true;
+            if(!keyed&&parent.matches('.nm-footer-contact > strong,.footer-contact > strong'))continue;
+            const wrapper=document.createElement('span');wrapper.dataset.mnCmsRendered='1';wrapper.dataset.mnCmsOriginal=original;wrapper.dataset.mnCmsSource=original;wrapper.dataset.mnCmsValue=current;wrapper.hidden=true;
             node.replaceWith(wrapper);touchedWrappers.add(wrapper);continue;
           }
-          const style=styleFor(original,formatRecords);
+          const availableFormats=isShared(parent)?globalFormats:localFormats;
+          const styleSource=slot&&availableFormats.has(norm(slot))?slot:original;
+          const style=styleFor(styleSource,availableFormats);
           const hasStyle=Object.keys(style).length>0;
           const rich=current.startsWith(RICH);
           const legacy=/\*\*|__|\[[^\]]+\]\(https:\/\/|^\s*[-*] /m.test(current);
@@ -215,6 +230,7 @@ export default function MnCmsLive(){
             continue;
           }
           const wrapper=document.createElement('span');wrapper.dataset.mnCmsRendered='1';wrapper.dataset.mnCmsOriginal=original;
+          wrapper.dataset.mnCmsSource=original;wrapper.dataset.mnCmsValue=current;
           wrapper.style.whiteSpace='pre-wrap';
           for(const [k,v] of Object.entries(style))wrapper.style.setProperty(k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),v);
           wrapper.appendChild(rich?safeMarkup(current.slice(RICH.length)):legacy?safeMarkdown(current):plainContent(current));
@@ -238,8 +254,8 @@ export default function MnCmsLive(){
         });
         area.querySelectorAll<HTMLElement>('[style*="background-image"]').forEach(el=>{
           const original=touchedBackgrounds.get(el)?.original||el.style.backgroundImage;
-          const candidates=[...local.values(),...shared.values()].filter(r=>r.kind==='image'&&r.source!==LOGO&&original.includes(r.source));
-          const matched=candidates.find(r=>!isShared(el)||lookup('image',r.source,el)?.value===r.value);
+          const candidates=(isShared(el)?[...local.values(),...shared.values()]:[...local.values()]).filter(r=>r.kind==='image'&&r.source!==LOGO&&original.includes(r.source));
+          const matched=candidates.map(r=>lookup('image',r.source,el)).find((r):r is Entry=>Boolean(r&&r.source&&original.includes(r.source)));
           if(!matched)return;
           if(matched.value===HIDDEN){if(!touchedStyles.has(el))touchedStyles.set(el,el.getAttribute('style')||'');el.style.display='none';return;}
           const updated=original.replace(matched.source,matched.value);

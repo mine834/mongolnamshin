@@ -136,7 +136,8 @@ export default function LiveAdmin(){
     if(match){selectAndStyle({kind:'image',source:actualSource('image',match[1]),value:match[1],description:'Background зураг'});return;}
     const t=pickText(target);
     if(!t){setMessage('Энэ элемент дээр засах текст олдсонгүй. Өөр бичвэр дээр дар.');return;}
-    selectAndStyle({kind:'text',source:actualSource('text',t),value:t,description:target.tagName.toLowerCase()});
+    const key=target.closest('[data-mn-cms-key]')?.getAttribute('data-mn-cms-key');
+    selectAndStyle({kind:'text',source:key||actualSource('text',t),value:t,description:target.tagName.toLowerCase()});
   }
   function attach(){
     const doc=frame.current?.contentDocument;
