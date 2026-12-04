@@ -200,3 +200,110 @@ section:has(> .heroScrollArrow) {
 }
 
 /* END MN BRAND REFINEMENT */
+
+
+/* BEGIN MN HOME VISUAL FIX */
+
+/* Hero-ийн хоёр гарчиг давхцахгүй */
+.mn .hero .hero-inner {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr) !important;
+  gap: clamp(28px, 4vw, 72px) !important;
+  align-items: start !important;
+}
+
+.mn .hero .hero-inner > * {
+  min-width: 0;
+}
+
+.mn .hero .hero-inner .hero-brand {
+  font-size: clamp(34px, 4.1vw, 70px) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.055em !important;
+  font-weight: 850 !important;
+  white-space: normal !important;
+  margin-top: 25px !important;
+  overflow-wrap: normal;
+}
+
+.mn .hero .hero-inner .hero-right h1 {
+  font-size: clamp(45px, 4.5vw, 76px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.055em !important;
+}
+
+/* Илүүдэл шар цэгийг арилгах */
+.mn .hero .hero-brand .hero-dot {
+  display: none !important;
+}
+
+.mn .hero .hero-brand::after {
+  display: none !important;
+}
+
+/* Түүхийн карт: Hero-той ижил өнгө */
+.mn .history .history-shell {
+  background:
+    linear-gradient(115deg,
+      #d6e3e9 0%,
+      #e7e9e6 46%,
+      #f8efe6 100%
+    ) !important;
+  color: #102b3b !important;
+  box-shadow: 0 20px 65px rgba(16,43,59,.08) !important;
+}
+
+.mn .history .history-shell .heading,
+.mn .history .history-shell .history-head,
+.mn .history .history-shell .history-highlight strong {
+  color: #102b3b !important;
+}
+
+.mn .history .history-shell .eyebrow {
+  color: #ac793c !important;
+}
+
+.mn .history .history-shell .history-head p {
+  color: #506575 !important;
+}
+
+.mn .history .history-shell .history-highlight {
+  background: rgba(255,255,255,.82) !important;
+  border: 1px solid rgba(16,43,59,.08) !important;
+}
+
+.mn .history .history-shell .history-highlight span {
+  color: #75828d !important;
+}
+
+.mn .history .history-shell .history-card {
+  background: rgba(255,255,255,.76) !important;
+  border-color: rgba(16,43,59,.1) !important;
+  color: #102b3b !important;
+}
+
+.mn .history .history-shell .history-card p {
+  color: #506575 !important;
+}
+
+@media (max-width: 850px) {
+  .mn .hero .hero-inner {
+    display: block !important;
+  }
+
+  .mn .hero .hero-inner .hero-brand {
+    font-size: clamp(30px, 7vw, 58px) !important;
+  }
+
+  .mn .hero .hero-inner .hero-right h1 {
+    font-size: clamp(45px, 9vw, 70px) !important;
+  }
+}
+
+@media (max-width: 550px) {
+  .mn .hero .hero-inner .hero-brand {
+    font-size: clamp(29px, 8vw, 44px) !important;
+  }
+}
+
+/* END MN HOME VISUAL FIX */
