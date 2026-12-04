@@ -120,6 +120,10 @@ export default function MnCmsLive(){
   useEffect(()=>{
     if(location.pathname.startsWith('/admin'))return;
     let dead=false,loadingSeq=0,currentKey='',currentRecords:Entry[]=[],sharedRecords:Entry[]=[],busy=false;
+    // MN_CMS_PERFORMANCE_BATCH_V1 — client-side one-language cache; refreshed on full reload.
+    const pageCache=new Map<string,Entry[]>();
+    const pending=new Map<string,Promise<Entry[]>>();
+    let observer:MutationObserver|null=null;
     const sourceNodes=new WeakMap<Text,{original:string;applied:string}>();
     const touchedTexts=new Set<Text>();
     const touchedImages=new Map<HTMLImageElement,{original:string;applied:string;srcSet:string|null}>();
@@ -165,6 +169,7 @@ export default function MnCmsLive(){
     function apply():void {
       if(dead||busy||!currentRecords.length&&!sharedRecords.length)return;
       const area=root();busy=true;
+      observer?.disconnect(); // Do not observe DOM mutations performed by this renderer.
       try {
         const local=useLatest(currentRecords);
         const shared=useLatest(sharedRecords);
@@ -262,39 +267,51 @@ export default function MnCmsLive(){
           if(el.style.backgroundImage!==updated){touchedBackgrounds.set(el,{original,applied:updated});el.style.backgroundImage=updated;}
         });
         specialLogo();
-      }finally{busy=false;}
+      }finally{
+        busy=false;
+        if(!dead)observer?.observe(document.body,{childList:true,characterData:true,subtree:true});
+      }
     }
-    async function read(route:string,l:string):Promise<Entry[]> {
-      const response=await fetch(`/api/cms?${new URLSearchParams({route,lang:l})}`,{cache:'no-store'});
-      if(!response.ok)throw new Error(`CMS HTTP ${response.status}`);
-      const data=await response.json();if(!data.ok||!Array.isArray(data.records))throw new Error('CMS returned no records');
-      return (data.records as RecordItem[]).filter(r=>typeof r.source==='string'&&typeof r.value==='string'&&['text','image','format'].includes(r.kind))
-        .map((r,i)=>({...r,route,stamp:r.updated_at?Date.parse(r.updated_at)||i:i}));
+    async function readAll(l:string):Promise<Entry[]> {
+      const cached=pageCache.get(l);
+      if(cached)return cached;
+      const ongoing=pending.get(l);
+      if(ongoing)return ongoing;
+      const work=(async()=>{
+        const response=await fetch(`/api/cms?${new URLSearchParams({route:'all',lang:l})}`,{cache:'no-store'});
+        if(!response.ok)throw new Error(`CMS HTTP ${response.status}`);
+        const data=await response.json();
+        if(!data.ok||!Array.isArray(data.records))throw new Error('CMS returned no records');
+        const items=(data.records as RecordItem[]).filter(r=>typeof r.route==='string'&&ROUTES.includes(r.route)&&typeof r.source==='string'&&typeof r.value==='string'&&['text','image','format'].includes(r.kind))
+          .map((r,i)=>({...r,route:r.route as string,stamp:r.updated_at?Date.parse(r.updated_at)||i:i}));
+        pageCache.set(l,items);
+        return items;
+      })();
+      pending.set(l,work);
+      try{return await work;}finally{pending.delete(l);}
     }
     async function refresh(force=false):Promise<void> {
       const route=path(),language=lang(),key=`${route}|${language}`;
       if(!force&&key===currentKey)return;
       const request=++loadingSeq;currentKey=key;
-      // On navigation or language switch, undo only the DOM edits made by the previous CMS pass.
+      // Restore only the previous CMS overlay when route/language changes.
       restore();currentRecords=[];sharedRecords=[];
       try {
-        // Public content from Supabase, including footer/header edits stored via another page.
-        const responses=await Promise.allSettled(ROUTES.map(p=>read(p,language)));
+        if(force)pageCache.delete(language);
+        const all=await readAll(language);
         if(dead||request!==loadingSeq||currentKey!==`${path()}|${lang()}`)return;
-        const all:Entry[]=[];
-        responses.forEach(r=>{if(r.status==='fulfilled')all.push(...r.value);});
         currentRecords=all.filter(r=>r.route===route);
         sharedRecords=all.filter(r=>r.route!==route);
-        // Logo may have been saved on home in MN while viewing another language.
-        if(!all.some(r=>r.kind==='image'&&r.source===LOGO)){
-          try{sharedRecords.push(...(await read('/','mn')).filter(r=>r.kind==='image'&&r.source===LOGO));}catch{/* Keep text and images working. */}
+        // Keep the legacy global logo override saved under the MN homepage.
+        if(!all.some(r=>r.kind==='image'&&r.source===LOGO)&&language!=='mn'){
+          try{sharedRecords.push(...(await readAll('mn')).filter(r=>r.kind==='image'&&r.source===LOGO));}catch{}
         }
-        lastLoadedAt=Date.now();apply();
-      }catch{ /* Keep original site until database responds. */ }
+        apply();
+      }catch{ /* On API error, keep original page; do not erase saved database records. */ }
     }
     void refresh();
     let frame=0;
-    const observer=new MutationObserver(()=>{
+    observer=new MutationObserver(()=>{
       if(dead||busy)return;
       cancelAnimationFrame(frame);
       frame=requestAnimationFrame(()=>{
@@ -302,11 +319,11 @@ export default function MnCmsLive(){
       });
     });
     observer.observe(document.body,{childList:true,characterData:true,subtree:true});
+    // Only detect route/language changes; do not re-fetch six pages every minute.
     const timer=window.setInterval(()=>{
       if(`${path()}|${lang()}`!==currentKey)void refresh();
-      else if(Date.now()-lastLoadedAt>60_000)void refresh(true);
-    },1000);
-    return ()=>{dead=true;window.clearInterval(timer);cancelAnimationFrame(frame);observer.disconnect();restore();};
+    },1500);
+    return ()=>{dead=true;window.clearInterval(timer);cancelAnimationFrame(frame);observer?.disconnect();restore();};
   },[]);
   return null;
 }
