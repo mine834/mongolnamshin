@@ -22,7 +22,7 @@ export function Shell({lang,setLang,active,children}:{lang:Lang,setLang:(x:Lang)
  const [mobile,setMobile]=useState(false);
  return <div className="nm-site" lang={lang}>
   <header className="nm-nav"><div className="nm-container nm-nav-inner"><a href="/" className="nm-logo">MONGOL NAMSHIN <small>SINCE 2005</small></a>
-    <nav className={mobile?"nm-menu open":"nm-menu"} aria-label="Main navigation">
+    <nav data-cms-ignore className={mobile?"nm-menu open":"nm-menu"} aria-label="Main navigation">
       <a href="/" onClick={()=>setMobile(false)}>{pick(lang,"Нүүр","Home","홈")}</a>
       <a href="/tours" className={active===0?"active":""} onClick={()=>setMobile(false)}>{NAV[lang][0]}</a>
       <details className="nm-about-dropdown">

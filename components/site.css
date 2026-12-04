@@ -421,3 +421,38 @@
 /* MN CONTACT DETAIL SVG ICONS */
 .nm-site .nm-contact-detail{position:relative;padding-left:33px}
 .nm-site .nm-contact-detail .nm-detail-icon{position:absolute;left:0;top:2px;width:20px;height:20px;color:#c99d5c}
+
+
+/* MN SHARED NAV RESTORE — BEGIN */
+/* Header navigation must stay readable on both dark and light headers. */
+.nm-site .nm-nav .nm-about-dropdown { position:relative; z-index:150; }
+.nm-site .nm-nav .nm-about-dropdown summary {
+  display:flex!important; align-items:center; cursor:pointer;
+  visibility:visible!important; opacity:1!important;
+}
+.nm-site .nm-nav .nm-about-dropdown:not([open]) .nm-about-submenu { display:none!important; }
+.nm-site .nm-nav .nm-about-dropdown[open] .nm-about-submenu {
+  display:flex!important; flex-direction:column; gap:2px;
+  min-width:190px; background:#102a3f!important;
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 18px 36px rgba(0,0,0,.2);
+}
+.nm-site .nm-nav .nm-about-dropdown .nm-about-submenu a {
+  display:block!important; visibility:visible!important; opacity:1!important;
+  color:#ffffff!important; background:transparent;
+  font-size:14px; font-weight:600; line-height:1.4;
+  white-space:nowrap; text-decoration:none;
+}
+.nm-site .nm-nav .nm-about-dropdown .nm-about-submenu a:hover,
+.nm-site .nm-nav .nm-about-dropdown .nm-about-submenu a:focus-visible {
+  color:#fff!important; background:rgba(255,255,255,.14);
+}
+/* Prevent a hidden text override from removing the Contact navigation item. */
+.nm-site .nm-nav .nm-menu > a { visibility:visible!important; opacity:1!important; display:inline-flex!important; }
+@media (max-width:790px) {
+  .nm-site .nm-nav .nm-menu > a { display:block!important; }
+  .nm-site .nm-nav .nm-about-dropdown[open] .nm-about-submenu {
+    position:static!important; margin:0 0 8px 8px;
+  }
+}
+/* MN SHARED NAV RESTORE — END */
