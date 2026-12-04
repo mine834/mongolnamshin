@@ -90,15 +90,11 @@ export default function ToursPage() {
       .catch(() => { /* Keep the previously published tour data on network errors. */ });
     return () => { cancelled = true; };
   }, []);
-  const [cat, setCat] = useState("all");
-  const [term, setTerm] = useState("");
   const [activeId, setActiveId] = useState(1);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const filtered = useMemo(() => tours.filter(t =>
-    (cat === "all" || t.cat === cat) &&
-    [t.mn, t.en, t.ko, t.route].join(" ").toLowerCase().includes(term.toLowerCase())
-  ), [cat, term, tours]);
+  // Only the confirmed public programme is currently shown. All six stay in CMS.
+  const filtered = useMemo(() => tours.filter(t => t.id === 2), [tours]);
 
   const activeIndex = Math.max(0, filtered.findIndex(t => t.id === activeId));
   const active = filtered[activeIndex];
@@ -111,10 +107,6 @@ export default function ToursPage() {
   }, [filtered, activeId]);
 
   function select(id: number) { setActiveId(id); setDetailsOpen(false); }
-  function step(direction: number) {
-    if (!filtered.length) return;
-    select(filtered[(activeIndex + direction + filtered.length) % filtered.length].id);
-  }
 
   return <Shell lang={lang} setLang={setLang} active={0}>
     <ToursFullwidthHero lang={lang} />
@@ -123,26 +115,6 @@ export default function ToursPage() {
       <div className="nm-container">
         <div className="nm-section-header nm-expedition-heading">
           <div><div className="nm-eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div><h2 className="nm-section-title">{pick(lang, "Хөтөлбөрүүд", "Travel programmes", "여행 프로그램")}</h2></div>
-        </div>
-
-        <div className="nm-tags nm-expedition-filters" role="group" aria-label={pick(lang,"Аяллын ангилал","Tour categories","여행 종류")}>
-          {([
-            ["all",pick(lang,"Бүх аялал","All tours","전체")],
-            ["education",pick(lang,"Сургууль, боловсрол","Education","교육")],
-            ["travel",pick(lang,"Аялал жуулчлал","Travel","관광")]
-          ] as [string,string][]).map(([id,label]) => <button key={id} type="button" className={`nm-pill ${cat===id?"selected":""}`} aria-pressed={cat===id} onClick={() => setCat(id)}>{label}</button>)}
-        </div>
-
-        <div className="nm-expedition-topline">
-          <label className="nm-expedition-search">
-            <span className="nm-sr-only">{pick(lang,"Аяллын нэрээр хайх","Search tours","여행 검색")}</span>
-            <input type="search" value={term} onChange={e=>setTerm(e.target.value)} placeholder={pick(lang,"Аяллын нэрээр хайх...","Search programmes...","여행 검색...")} />
-          </label>
-          <div className="nm-expedition-controls">
-            <span aria-live="polite">{filtered.length ? `${String(activeIndex+1).padStart(2,"0")} / ${String(filtered.length).padStart(2,"0")}` : "00 / 00"}</span>
-            <button type="button" aria-label={pick(lang,"Өмнөх аялал","Previous tour","이전 여행")} disabled={!filtered.length} onClick={()=>step(-1)}>←</button>
-            <button type="button" aria-label={pick(lang,"Дараагийн аялал","Next tour","다음 여행")} disabled={!filtered.length} onClick={()=>step(1)}>→</button>
-          </div>
         </div>
 
         {filtered.length ? <>
@@ -178,8 +150,6 @@ export default function ToursPage() {
             <p>{description(active,lang)}</p>
             <p><b>{pick(lang,"Маршрут","Route","경로")}:</b> {active.route}</p>
             {active.itinerary?.length ? <ul>{active.itinerary.filter(Boolean).map((day,i)=><li key={i}>{day}</li>)}</ul> : null}
-            <p>{pick(lang,"Эх сурвалжийн жишиг хөтөлбөр. Үнэ, шинэ гарах өдөр болон бүртгэлийн нөхцөлийг тусад нь баталгаажуулна.","This is an illustrative itinerary. Confirm current dates, price and registration separately.","예시 일정입니다. 날짜, 요금, 접수 조건은 별도 확인이 필요합니다.")}</p>
-            <a href="/contact" className="nm-expedition-contact">{pick(lang,"Холбоо барих","Contact us","문의하기")} ↗</a>
           </div>}
         </> : <p className="nm-expedition-empty">{pick(lang,"Илэрц олдсонгүй.","No programmes found.","검색 결과가 없습니다.")}</p>}
       </div>

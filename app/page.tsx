@@ -490,10 +490,6 @@ export default function Home() {
         </article>
       ))}
     </div>
-    <div className="mn-journey-bottom">
-      <span>MONGOL NAMSHIN · SINCE 2005</span>
-      <a href="/history">{lang === "mn" ? "Түүхийг дэлгэрэнгүй үзэх ↗" : lang === "en" ? "Explore full history ↗" : "전체 연혁 보기 ↗"}</a>
-    </div>
   </div>
 </section>
 

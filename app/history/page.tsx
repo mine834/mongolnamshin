@@ -75,29 +75,18 @@ export default function HistoryPage() {
       <section className="mnh-corporate" aria-labelledby="mnh-corporate-title">
         <div className="nm-container">
           <div className="mnh-intro">
-            <p className="mnh-kicker">MONGOL NAMSHIN GROUP</p>
-            <h2 id="mnh-corporate-title">{pick(lang, "Нэг зорилго. Олон чиглэл.", "One vision. Multiple fields.", "하나의 비전, 다양한 사업.")}</h2>
-            <p>{pick(lang,
-              "Монгол Намшин ХХК, OGCT охин компани болон үйлчилгээний брэндүүдийн нэгдсэн бүтэц.",
-              "Mongol Namshin LLC, its subsidiary OGCT and its service brands.",
-              "몽골남신 유한회사와 자회사 OGCT, 그리고 서비스 브랜드를 소개합니다."
-            )}</p>
+            <h2 id="mnh-corporate-title">MONGOL NAMSHIN GROUP</h2>
           </div>
           <div className="mnh-unit-grid">
             {units.map((unit) => (
               <article className="mnh-unit" key={unit.name}>
-                <div className="mnh-unit-emblem" aria-hidden="true"><span className="mnh-leaf">❧</span><span>{unit.short}</span><span className="mnh-leaf flip">❧</span></div>
+                <div className="mnh-unit-emblem" aria-hidden="true"><span>{unit.short}</span></div>
                 <p className="mnh-unit-category">{t(lang, unit.category)}</p>
                 <h3>{unit.name}</h3>
                 <p className="mnh-unit-description">{t(lang, unit.description)}</p>
               </article>
             ))}
           </div>
-          <p className="mnh-structure-note">{pick(lang,
-            "OGCT нь охин компани. Balida, EZ-VISA & TOUR, Good Morning Tour нь үйлчилгээний нэгж, брэндүүд болохоос тус тусдаа охин компани гэж тэмдэглээгүй.",
-            "OGCT is the subsidiary; Balida, EZ-VISA & TOUR and Good Morning Tour are presented as service units or brands, not separate subsidiaries.",
-            "OGCT는 자회사이며 Balida, EZ-VISA & TOUR, Good Morning Tour는 별도 자회사가 아닌 서비스·브랜드로 표기했습니다."
-          )}</p>
         </div>
       </section>
 
@@ -106,11 +95,6 @@ export default function HistoryPage() {
           <div className="mnh-history-top">
             <p className="mnh-kicker">HISTORY · 2005—2026</p>
             <h2 id="mnh-history-title">{pick(lang,"Өчигдөр эхэлсэн зам.\nМаргаашийн боломж.","A journey from yesterday.\nPossibilities for tomorrow.","어제 시작된 여정.\n내일의 가능성.")}</h2>
-            <p>{pick(lang,
-              "2005 оноос эхэлсэн компанийн үйл ажиллагаа, төсөл, хамтын ажиллагааны гол үе шатууд.",
-              "Milestones in the company's operations, projects and partnerships since 2005.",
-              "2005년부터 이어온 사업, 프로젝트 및 협력의 주요 연혁입니다."
-            )}</p>
           </div>
           <div className="mnh-milestones">
             {milestones.map((m, i) => (
@@ -121,7 +105,6 @@ export default function HistoryPage() {
               </article>
             ))}
           </div>
-          <div className="mnh-history-outro"><span>MONGOL NAMSHIN · SINCE 2005</span><a href="/about">{pick(lang,"Бидний тухай дэлгэрэнгүй","Learn more about us","회사 소개 보기")} <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
     </Shell>
