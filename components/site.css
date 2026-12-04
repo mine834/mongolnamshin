@@ -498,3 +498,7 @@
 .nm-site .nm-about-portrait {
   clip-path: inset(0 0 0 7%);
 }
+
+/* MN FIX SAVED DIRECTOR IMAGE FRAME */
+.nm-site .mn-director-photo-frame {overflow:hidden;background:#fff;width:100%;max-width:100%}
+.nm-site .mn-director-photo {display:block;width:115%;max-width:none;height:auto;margin-left:-15%;object-fit:contain;clip-path:none!important}
