@@ -37,8 +37,8 @@ export default function LiveAdmin(){
   }
   function inspect(ev:MouseEvent){
     ev.preventDefault();ev.stopPropagation();
-    const target=ev.target;
-    if(!target || !(target as Element).tagName)return;
+    const target=ev.target as Element | null;
+    if(!target || target.nodeType !== 1)return;
     const img=target.closest('img') as HTMLImageElement|null;
     if(img){const s=img.getAttribute('src')||'';setSelected({kind:'image',source:actualSource('image',s),value:s,description:img.alt||'Зураг'});setEditing(s);return;}
     const node=target as HTMLElement;
