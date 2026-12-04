@@ -134,22 +134,24 @@ export default function ToursPage() {
               </button>;
             })}
           </div>
-          {active && <div className="nm-expedition-detail" key={active.id}>
+          {active && <div className="nm-expedition-detail nm-programme-card" key={active.id}>
             <div className="nm-expedition-detailtext">
-              <div className="nm-eyebrow">{active.cat==="education"?"EDUCATIONAL TRAVEL":"TRAVEL"} · {String(active.id).padStart(2,"0")}</div>
+              <div className="nm-eyebrow nm-programme-label">{active.cat==="education"?"EDUCATIONAL TRAVEL":"TRAVEL"} · {String(active.id).padStart(2,"0")}</div>
               <h3>{name(active,lang)}</h3>
               <p>{description(active,lang)}</p>
               <div className="nm-expedition-meta"><span>{active.date}</span><span>{active.duration}</span><span>{active.route}</span>{active.price && <span>{active.price}</span>}</div>
             </div>
-            <button className="nm-btn nm-expedition-detailbutton" type="button" onClick={()=>setDetailsOpen(!detailsOpen)} aria-expanded={detailsOpen}>
-              {pick(lang,"Хөтөлбөр үзэх","View details","자세히 보기")} {detailsOpen?"−":"↗"}
+            <button className="nm-btn nm-expedition-detailbutton" type="button" onClick={()=>setDetailsOpen(v=>!v)} aria-expanded={detailsOpen} aria-controls={`nm-programme-itinerary-${active.id}`}>
+              {pick(lang,"Хөтөлбөр үзэх","View programme","일정 보기")} {detailsOpen?"−":"↗"}
             </button>
-          </div>}
-          {active && detailsOpen && <div className="nm-expedition-expanded">
-            <h4>{pick(lang,"Хөтөлбөрийн мэдээлэл","Programme information","프로그램 안내")}</h4>
-            <p>{description(active,lang)}</p>
-            <p><b>{pick(lang,"Маршрут","Route","경로")}:</b> {active.route}</p>
-            {active.itinerary?.length ? <ul>{active.itinerary.filter(Boolean).map((day,i)=><li key={i}>{day}</li>)}</ul> : null}
+            {detailsOpen && <div className="nm-programme-itinerary" id={`nm-programme-itinerary-${active.id}`}>
+              <h4>{pick(lang,"Өдрийн хөтөлбөр","Day-by-day programme","일자별 일정")}</h4>
+              {active.itinerary?.some(day=>day.trim()) ? (
+                <ol className="nm-programme-days">
+                  {active.itinerary.filter(day=>day.trim()).map((day,i)=><li key={`${active.id}-${i}`}><span className="nm-programme-day-number">{String(i+1).padStart(2,"0")}</span><span>{day}</span></li>)}
+                </ol>
+              ) : <p>{pick(lang,"Энэ аяллын өдрийн дэлгэрэнгүй хөтөлбөр хараахан нийтлэгдээгүй байна.","The detailed day-by-day itinerary has not been published yet.","상세 일정은 아직 게시되지 않았습니다.")}</p>}
+            </div>}
           </div>}
         </> : <p className="nm-expedition-empty">{pick(lang,"Илэрц олдсонгүй.","No programmes found.","검색 결과가 없습니다.")}</p>}
       </div>
