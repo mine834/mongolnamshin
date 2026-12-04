@@ -457,3 +457,78 @@ section:has(> .heroScrollArrow) {
 }
 @media(prefers-reduced-motion:reduce) {.mn .mn-cinema-feature-photo img,.mn .mn-cinema-button {transition:none !important;}}
 /* END MN CINEMATIC HOME 2026 */
+
+/* MN SLASH STYLE BEGIN · HOME */
+:root{--mn-obsidian:#08080a;--mn-onyx:#040406;--mn-carbon:#121317;--mn-graphite:#1c1d22;--mn-slate:#2e3038;--mn-copper:#cc9166;--mn-fog:#9194a1;--mn-bone:#e2e3e9;--mn-serif:Georgia,"Times New Roman",serif;--mn-sans:Inter,"Geist",Arial,"Noto Sans",sans-serif}
+body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);color:var(--mn-bone)}
+.mn{--ink:#fff!important;--muted:#acafb9!important;--line:#2e3038!important;--clay:#cc9166!important;--navy:#08080a!important;color:#e2e3e9!important;background:#08080a!important;font-family:var(--mn-sans)!important}
+.mn :is(p,li,span,a,button,input,textarea,select,label,small){font-family:var(--mn-sans)}
+.mn :is(h1,h2,h3,.heading,.mn-journey-year){font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important}
+.mn .hero-brand,.mn .brand,.mn .navlinks,.mn .footbrand,.mn .why-large{font-family:var(--mn-sans)!important}
+.mn .eyebrow,.mn .mn-cinema-photo-label{color:#cc9166!important;letter-spacing:.13em}
+.mn .navbox{background:rgba(8,8,10,.84)!important;border-bottom:1px solid #2e3038;backdrop-filter:blur(16px)}
+.mn .navlinks a,.mn .navlinks summary,.mn .brand{color:#fff!important}
+.mn .lang{background:#121317!important;border:1px solid #2e3038!important;color:#e2e3e9!important}
+.mn .lang button{color:#acafb9!important}.mn .lang button.selected{background:#fff!important;color:#08080a!important}
+.mn .mn-about-submenu{background:#121317!important;border:1px solid #2e3038!important;color:#fff!important}
+.mn .mn-about-submenu a{color:#e2e3e9!important}
+.mn .hero{background:#08080a!important;color:#fff!important}
+.mn .hero:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(8,8,10,.84) 0%,rgba(8,8,10,.45) 48%,rgba(8,8,10,.22) 100%)}
+.mn .hero-inner,.mn .hero-bottom{z-index:3;position:relative}
+.mn .hero-image{inset:0!important;background-position:center 55%!important}
+.mn .hero-image:before{background:linear-gradient(180deg,rgba(8,8,10,.65),transparent 40%,rgba(8,8,10,.6))!important}
+.mn .hero-brand{font-family:var(--mn-sans)!important;font-size:clamp(54px,8vw,126px)!important;line-height:.90!important;letter-spacing:-.075em!important;color:#fff!important}
+.mn .hero-right h1{font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important;font-size:clamp(46px,5.9vw,88px)!important;line-height:1.02!important;color:#fff!important}
+.mn .hero-right p{color:#e2e3e9!important}
+.mn .hero-dot{color:#cc9166!important}
+.mn .heroScrollArrow{color:#fff!important}
+.mn :is(section.content,.about,.why-section,.mn-journey,.services-showcase,.homeHistoryQuick){background:#08080a!important;color:#e2e3e9!important}
+.mn section.content{padding-block:clamp(86px,9vw,160px)}
+.mn .heading{font-size:clamp(38px,5.2vw,70px)!important;line-height:1.1!important;color:#fff!important}
+.mn .section-top p,.mn .business-intro,.mn .about-copy,.mn .fineprint,.mn .business-card p{color:#acafb9!important}
+.mn .gallery,.mn .mn-cinema-feature-photo{border-radius:10px!important}
+.mn .panel{border-radius:8px!important}
+.mn .tourbuttons button{background:#121317!important;border:1px solid #464853!important;color:#fff!important}
+.mn .panel-content h3{font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important}
+.mn .panel-content button,.mn .pill:not(.ghost),.mn .mn-cinema-button{background:#fff!important;color:#08080a!important;border:1px solid #fff!important;border-radius:9999px!important;box-shadow:none!important}
+.mn .pill.ghost{color:#e2e3e9!important;border-color:#777a88!important;background:transparent!important}
+.mn .services-showcase{background:#08080a!important}
+.mn .service-slide,.mn .service-widget,.mn .business-card,.mn .why-float{box-shadow:none!important;border-color:#2e3038!important}
+.mn .why-scene,.mn .why-section{background:#08080a!important;background-image:none!important}
+.mn .why-content,.mn .why-intro{color:#fff!important}
+.mn .why-floating-cards .why-float{background:#121317!important;color:#e2e3e9!important;border:1px solid #2e3038!important;border-radius:10px!important}
+.mn .why-float :is(strong,.why-large){color:#fff!important}
+.mn .why-float :is(.why-card-caption,.why-card-label){color:#acafb9!important}
+.mn .why-symbol{color:#cc9166!important;background:#1c1d22!important}
+.mn .mn-cinema-feature{background:#08080a!important}
+.mn .mn-cinema-feature-copy{color:#e2e3e9!important}
+.mn .mn-cinema-feature-copy :is(h2,.heading){color:#fff!important}
+.mn .mn-cinema-note{color:#9194a1!important}
+.mn .footer{background:#08080a!important;color:#e2e3e9!important;border-top:1px solid #2e3038!important}
+.mn .footer :is(a,strong,.footbrand){color:#e2e3e9!important}
+.mn .footer :is(p,small,.footbottom,.footer-summary,.footer-location){color:#acafb9!important}
+.mn .footer-contact-icon{color:#cc9166!important}
+.mn .footbottom{border-color:#2e3038!important}
+.mn .mn-journey :is(.heading,.mn-journey-year){color:#fff!important}
+.mn .mn-journey :is(p,.mn-journey-bottom span){color:#acafb9!important}
+.mn .mn-journey-timeline:before{background:#2e3038!important}
+.mn .mn-journey-dot{border-color:#08080a!important;background:#cc9166!important}
+.mn .mn-journey-bottom{border-color:#2e3038!important}
+.mn .mn-journey-bottom a{color:#e2e3e9!important;border-color:#cc9166!important}
+.mn .modal-body{background:#121317!important;color:#e2e3e9!important;border:1px solid #2e3038!important;box-shadow:none!important}
+@media(max-width:720px){.mn .hero{min-height:680px!important}.mn .hero-image{inset:0!important}.mn .hero-brand{font-size:clamp(44px,11vw,86px)!important}.mn .hero-right h1{font-size:clamp(40px,9vw,68px)!important}.mn section.content{padding-block:80px}.mn .navlinks.open{background:#121317!important}}
+
+/* Business-name rail: actual entities and service brands, not invented partners */
+.mn .mn-brand-rail{position:relative;background:#08080a!important;border-block:1px solid #1c1d22!important;overflow:hidden;color:#c7c9d1!important}
+.mn .mn-brand-rail-inner{padding:32px 0;display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:center}
+.mn .mn-brand-rail-label{font-size:10px!important;letter-spacing:.16em;color:#cc9166!important;font-weight:650}
+.mn .mn-brand-rail-mask{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mn .mn-brand-rail-track{display:flex;width:max-content;animation:mn-brand-marquee 36s linear infinite}
+.mn .mn-brand-rail-set{display:flex;align-items:center;gap:64px;padding-right:64px;white-space:nowrap}
+.mn .mn-brand-rail-set span{font-size:clamp(15px,1.8vw,23px);font-weight:700;letter-spacing:.012em;color:#c7c9d1}
+.mn .mn-brand-rail:hover .mn-brand-rail-track{animation-play-state:paused}
+@keyframes mn-brand-marquee{to{transform:translateX(-50%)}}
+@media(max-width:700px){.mn .mn-brand-rail-inner{grid-template-columns:1fr;gap:18px}.mn .mn-brand-rail-set{gap:36px;padding-right:36px}}
+@media(prefers-reduced-motion:reduce){.mn .mn-brand-rail-track{animation:none}}
+
+/* MN SLASH STYLE END · HOME */

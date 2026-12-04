@@ -387,6 +387,20 @@ export default function Home() {
         </svg>
       </a>
 </section>
+
+{/* MN SLASH BRAND RAIL BEGIN */}
+      <section className="mn-brand-rail" aria-label="Mongol Namshin business and service brands">
+        <div className="wrap mn-brand-rail-inner">
+          <span className="mn-brand-rail-label">{lang === "mn" ? "КОМПАНИ · ҮЙЛЧИЛГЭЭНИЙ БРЭНДҮҮД" : lang === "en" ? "COMPANIES · SERVICE BRANDS" : "회사 · 서비스 브랜드"}</span>
+          <div className="mn-brand-rail-mask"><div className="mn-brand-rail-track">
+            {Array.from({length:2}).map((_,iteration)=><div className="mn-brand-rail-set" key={iteration} aria-hidden={iteration===1}>
+              <span>MONGOL NAMSHIN</span><span>OGCT LLC</span><span>BALIDA CASUAL PUB</span><span>EZ-VISA &amp; TOUR</span><span>GOOD MORNING TOUR</span>
+            </div>)}
+          </div></div>
+        </div>
+      </section>
+{/* MN SLASH BRAND RAIL END */}
+
 <div id="home-next" aria-hidden="true" />
 
 
