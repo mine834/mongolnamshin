@@ -3,14 +3,16 @@ import { useState, useRef, useEffect } from 'react';
 import './live.css';
 
 type Item={kind:'text'|'image';source:string;value:string;description:string};
-type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string};
-const defaultStyle:StyleData={x:0,y:0,fontSize:0,align:'left',color:''};
+type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
+const defaultStyle:StyleData={x:0,y:0,fontSize:0,align:'left',color:'',fontFamily:'inherit',fontWeight:0,lineHeight:0};
+const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
+const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
 const STYLE_PREFIX='__MN_STYLE_V2__:';
 function safeStyle(input:unknown):StyleData{
   if(!input||typeof input!=='object')return {...defaultStyle};
   const d=input as Record<string,unknown>;
   const num=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,Math.round(v))):0;
-  return {x:num(d.x,-500,500),y:num(d.y,-500,500),fontSize:num(d.fontSize,0,150),align:d.align==='center'||d.align==='right'?d.align:'left',color:typeof d.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(d.color)?d.color:''};
+  return {x:num(d.x,-500,500),y:num(d.y,-500,500),fontSize:num(d.fontSize,0,150),align:d.align==='center'||d.align==='right'?d.align:'left',color:typeof d.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(d.color)?d.color:'',fontFamily:typeof d.fontFamily==='string'&&FONT_OPTIONS.includes(d.fontFamily)?d.fontFamily:'inherit',fontWeight:typeof d.fontWeight==='number'&&[400,500,600,700,800,900].includes(d.fontWeight)?d.fontWeight:0,lineHeight:typeof d.lineHeight==='number'&&d.lineHeight>=0.8&&d.lineHeight<=2.5?d.lineHeight:0};
 }
 function styleSource(source:string){return STYLE_PREFIX+source;}
 
@@ -45,7 +47,7 @@ export default function LiveAdmin(){
   const [refresh,setRefresh]=useState(0);
   const [loaded,setLoaded]=useState(false);
   const [records,setRecords]=useState<Array<{kind:string;source:string;value:string}>>([]);
-  useEffect(()=>{let cancelled=false;void fetch(`/api/cms?${new URLSearchParams({route:path,lang})}`,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!cancelled)setRecords(d.ok&&Array.isArray(d.records)?d.records:[]);}).catch(()=>{if(!cancelled)setRecords([]);});return()=>{cancelled=true;};},[path,lang,refresh]);
+  useEffect(()=>{let cancelled=false;const fetchRows=async(route:string,language:string)=>{const r=await fetch(`/api/cms?${new URLSearchParams({route,lang:language})}`,{cache:'no-store'});const d=await r.json();return d.ok&&Array.isArray(d.records)?d.records:[];};void Promise.all([fetchRows(path,lang),fetchRows('/','mn')]).then(([local,global])=>{if(!cancelled)setRecords([...local,...global.filter((r:{kind:string;source:string})=>r.kind==='image'&&r.source===LOGO_SOURCE)]);}).catch(()=>{if(!cancelled)setRecords([]);});return()=>{cancelled=true;};},[path,lang,refresh]);
   function styleFor(source:string):StyleData{
     const record=records.find(r=>r.kind==='format'&&r.source===styleSource(source));
     if(!record)return {...defaultStyle};
@@ -70,6 +72,10 @@ export default function LiveAdmin(){
     requestAnimationFrame(()=>el.focus());
   }
   function selectAndStyle(item:Item){selectItem(item);}
+  function editLogo(){
+    const value=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE)?.value||'';
+    selectItem({kind:'image',source:LOGO_SOURCE,value,description:'Сайтын үндсэн лого (бүх хуудас)'});
+  }
   function actualSource(kind:'text'|'image',value:string){return records.find(r=>r.kind===kind && (kind==='text'?clean(r.value)===clean(value):r.value===value))?.source||value;}
   useEffect(()=>{localStorage.setItem('mn-lang',lang);setLoaded(false);setRefresh(v=>v+1);},[lang,path]);
   async function login(){
@@ -108,7 +114,7 @@ export default function LiveAdmin(){
     if(!selected)return;
     setSaving(true);
     try{
-      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:selected.kind,source:selected.source,value:editing})});
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:selected.source===LOGO_SOURCE?'/':path,lang:selected.source===LOGO_SOURCE?'mn':lang,kind:selected.kind,source:selected.source,value:editing})});
       const d=await r.json();
       if(!d.ok)throw new Error(d.error||'Хадгалалт амжилтгүй.');
       if(selected.kind==='text'){
@@ -159,6 +165,7 @@ export default function LiveAdmin(){
     <aside className="mnlive-sidebar">
       <a href="/admin">← Үндсэн админ</a>
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
+      <button type="button" className="mnlive-logo-action" onClick={editLogo}>◉ Лого зураг солих</button>
       {pages.map(([p,label])=><button key={p} className={path===p?'active':''} onClick={()=>{setPath(p);setSelected(null);}}>{label}</button>)}
       <label>Хэл</label><div className="mnlive-lang">{(['mn','en','ko'] as const).map(l=><button key={l} className={lang===l?'active':''} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div>
     </aside>
@@ -167,7 +174,7 @@ export default function LiveAdmin(){
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         <div className="mnlive-edit"><h2>Засварлах</h2>{selected?<><p>Сонгосон: {selected.kind==='text'?'Бичвэр':'Зураг'} · {selected.description}</p>
-          <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source}</div>
+          <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source===LOGO_SOURCE?'Header-ийн үндсэн зураг (одоо MN тэмдэг)':selected.source}</div>
           <label>Шинэ утга</label>{selected.kind==='text'?<>
           <div className="mnlive-rich-toolbar" aria-label="Бичвэрийн хэрэгсэл">
             <button type="button" title="Тод" onClick={()=>wrapSelection('**')}>B</button>
@@ -188,10 +195,13 @@ export default function LiveAdmin(){
               <label>Үсгийн хэмжээ (px; 0 = хэвээр)<input type="number" min={0} max={150} value={style.fontSize} onChange={e=>setStyle(v=>({...v,fontSize:Number(e.target.value)||0}))}/></label>
               <label>Тэгшлэх<select value={style.align} onChange={e=>setStyle(v=>({...v,align:e.target.value as StyleData['align']}))}><option value="left">Зүүн</option><option value="center">Гол</option><option value="right">Баруун</option></select></label>
               <label>Үсгийн өнгө<input type="color" value={style.color||'#ffffff'} onChange={e=>setStyle(v=>({...v,color:e.target.value}))}/></label>
+              <label>Font / Үсгийн хэлбэр<select value={style.fontFamily} onChange={e=>setStyle(v=>({...v,fontFamily:e.target.value}))}>{FONT_OPTIONS.map(f=><option value={f} key={f}>{f==='inherit'?'Одоогийн фонт':f}</option>)}</select></label>
+              <label>Үсгийн бүдүүн<select value={style.fontWeight} onChange={e=>setStyle(v=>({...v,fontWeight:Number(e.target.value)}))}><option value={0}>Одоогийн</option>{[400,500,600,700,800,900].map(n=><option value={n} key={n}>{n}</option>)}</select></label>
+              <label>Мөр хоорондын зай<select value={style.lineHeight} onChange={e=>setStyle(v=>({...v,lineHeight:Number(e.target.value)}))}><option value={0}>Одоогийн</option>{[1,1.2,1.4,1.6,1.8,2].map(n=><option value={n} key={n}>{n}</option>)}</select></label>
               <button type="button" onClick={()=>setStyle({...defaultStyle})}>Байрлал тэглэх</button>
             </div>
           </div>
-          </>:<><input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
+          </>:<>{selected.source===LOGO_SOURCE&&<div className="mnlive-logo-note">Лого зураг сонгоод доорх “Хадгалах” товчийг дарна. Нүүр болон бусад хуудасны дээд цэсэнд ижил зураг гарна.</div>}<input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
           <button className="mnlive-primary" disabled={!authenticated||saving||!editing.trim()} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
           <button onClick={()=>{setSelected(null);setEditing('');}}>Болих</button>
           <button className="mnlive-danger" disabled={!authenticated||saving} onClick={()=>void hideSelected()}>Устгах (нуух)</button>

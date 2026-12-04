@@ -3,12 +3,14 @@ import { useEffect } from 'react';
 
 type Override = {kind:'text'|'image'|'format';source:string;value:string};
 const STYLE_PREFIX='__MN_STYLE_V2__:';
-type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string};
+type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
+const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
+const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
 function readStyle(raw:string):StyleData|null{
   try{
     const d=JSON.parse(raw) as Record<string,unknown>;
     const val=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):0;
-    return {x:val(d.x,-500,500),y:val(d.y,-500,500),fontSize:val(d.fontSize,0,150),align:d.align==='right'||d.align==='center'?d.align:'left',color:typeof d.color==='string'&&/^#[a-fA-F0-9]{6}$/.test(d.color)?d.color:''};
+    return {x:val(d.x,-500,500),y:val(d.y,-500,500),fontSize:val(d.fontSize,0,150),align:d.align==='right'||d.align==='center'?d.align:'left',color:typeof d.color==='string'&&/^#[a-fA-F0-9]{6}$/.test(d.color)?d.color:'',fontFamily:typeof d.fontFamily==='string'&&FONT_OPTIONS.includes(d.fontFamily)?d.fontFamily:'inherit',fontWeight:typeof d.fontWeight==='number'&&[400,500,600,700,800,900].includes(d.fontWeight)?d.fontWeight:0,lineHeight:typeof d.lineHeight==='number'&&d.lineHeight>=0.8&&d.lineHeight<=2.5?d.lineHeight:0};
   }catch{return null;}
 }
 // No HTML is interpreted from CMS input. Only a small markup subset is converted into DOM nodes.
@@ -72,8 +74,26 @@ export default function MnCmsLive(){
             if(cfg.fontSize>0)el.style.fontSize=`${cfg.fontSize}px`;
             el.style.textAlign=cfg.align;
             if(cfg.color)el.style.color=cfg.color;
+            if(cfg.fontFamily!=='inherit')el.style.fontFamily=cfg.fontFamily;
+            if(cfg.fontWeight>0)el.style.fontWeight=String(cfg.fontWeight);
+            if(cfg.lineHeight>0)el.style.lineHeight=String(cfg.lineHeight);
             break;
           }
+        }
+        // Shared image logo: one Supabase record, all public page headers.
+        const logo=changes.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
+        if(logo&&logo.value!==HIDDEN){
+          if(!document.getElementById('mn-cms-logo-style')){
+            const tag=document.createElement('style');tag.id='mn-cms-logo-style';
+            tag.textContent='.mn .navrow a.brand.mn-cms-logo::before{display:none!important}.mn .navrow a.brand.mn-cms-logo,.nm-site a.nm-logo.mn-cms-logo{display:inline-flex!important;align-items:center;gap:10px}.mn-cms-logo img.mn-cms-logo-image{width:38px!important;height:38px!important;object-fit:contain!important;flex-shrink:0!important;display:block!important;border-radius:50%!important}';
+            document.head.appendChild(tag);
+          }
+          area.querySelectorAll<HTMLElement>('.mn .navrow a.brand, .nm-site a.nm-logo').forEach(link=>{
+            link.classList.add('mn-cms-logo');
+            let img=link.querySelector<HTMLImageElement>('img.mn-cms-logo-image');
+            if(!img){img=document.createElement('img');img.className='mn-cms-logo-image';img.alt='MONGOL NAMSHIN logo';img.dataset.mnCmsLogo='1';link.insertBefore(img,link.firstChild);}
+            if(img.getAttribute('src')!==logo.value)img.setAttribute('src',logo.value);
+          });
         }
         const texts=changes.filter(r=>r.kind==='text');
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
@@ -127,6 +147,16 @@ export default function MnCmsLive(){
         const data=await response.json();
         if(stopped)return;
         changes=data.ok&&Array.isArray(data.records)?data.records:[];
+        if(location.pathname!=='/' || lang!=='mn'){
+          try{
+            const globalResp=await fetch(`/api/cms?${new URLSearchParams({route:'/',lang:'mn'})}`,{cache:'no-store'});
+            const globalData=await globalResp.json();
+            if(globalData.ok&&Array.isArray(globalData.records)){
+              const globalLogo=(globalData.records as Override[]).find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
+              if(globalLogo)changes.push(globalLogo);
+            }
+          }catch{/* Leave existing logo untouched. */}
+        }
         apply();
       }catch{ /* Original site remains intact if database is unavailable. */ }
     }
