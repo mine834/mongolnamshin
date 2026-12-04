@@ -159,6 +159,29 @@ export default function LiveAdmin(){
       selectAndStyle({kind:'text',source,value,description:'форматтай бичвэр'});
       return;
     }
+    // MN_LIVE_TOUR_IMAGE_TARGET_V1
+    // Tour cards contain an overlay and title on top of the image. Clicking those
+    // layers should edit the actual photograph, not try to edit overlay text.
+    const tourCard=target.closest('.nm-expedition-panel') as HTMLElement|null;
+    const tourPhoto=tourCard?.querySelector('img') as HTMLImageElement|null;
+    if(tourPhoto){
+      const raw=tourPhoto.getAttribute('src')||'';
+      selectAndStyle({kind:'image',source:actualSource('image',raw),value:raw,description:'Аяллын зураг'});
+      setMessage('Аяллын зургийг сонголоо. Шинэ зураг оруулаад Хадгалах дар.');
+      return;
+    }
+    // The full-width tours hero uses a CSS background-image instead of <img>.
+    const tourBanner=target.closest('.nm-tours-banner') as HTMLElement|null;
+    const bannerPhoto=tourBanner?.querySelector('.nm-tours-banner-image') as HTMLElement|null;
+    if(bannerPhoto){
+      const css=bannerPhoto.style.backgroundImage||'';
+      const url=css.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+      if(url){
+        selectAndStyle({kind:'image',source:actualSource('image',url),value:url,description:'Аяллын баннер зураг'});
+        setMessage('Аяллын баннер зургийг сонголоо. Шинэ зураг оруулаад Хадгалах дар.');
+        return;
+      }
+    }
     const img=target.closest('img') as HTMLImageElement|null;
     if(img){const s=img.getAttribute('src')||'';selectAndStyle({kind:'image',source:actualSource('image',s),value:s,description:img.alt||'Зураг'});return;}
     const node=target as HTMLElement;
