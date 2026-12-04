@@ -307,3 +307,85 @@ section:has(> .heroScrollArrow) {
 }
 
 /* END MN HOME VISUAL FIX */
+
+
+/* BEGIN MN WHY NAVY FIX */
+
+/* Цагаан завсрыг арилгах */
+.mn .why-section {
+  background: #0b111b !important;
+  padding: 0 0 100px !important;
+}
+
+/* Ягаан дэвсгэрийг хар хөх болгох */
+.mn .why-scene {
+  background: linear-gradient(
+    125deg,
+    #101c2b 0%,
+    #142740 54%,
+    #202b50 100%
+  ) !important;
+  border: 1px solid rgba(255,255,255,.07);
+  box-shadow: none !important;
+}
+
+/* Гарчиг ба тайлбар */
+.mn .why-intro h2 {
+  color: #ffffff !important;
+}
+
+.mn .why-intro p {
+  color: #bac7d6 !important;
+}
+
+.mn .why-intro .eyebrow {
+  color: #d4a65f !important;
+}
+
+/* Дөрвөн картыг хар хөх болгох */
+.mn .why-float {
+  background: linear-gradient(
+    150deg,
+    #1c3045 0%,
+    #152335 100%
+  ) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  box-shadow: 0 15px 35px rgba(0,0,0,.14) !important;
+}
+
+/* Картын текстүүд */
+.mn .why-float strong {
+  color: #ffffff !important;
+}
+
+.mn .why-card-label {
+  color: #d3a768 !important;
+}
+
+.mn .why-card-caption {
+  color: #bdc9d5 !important;
+}
+
+/* Картын icon */
+.mn .why-symbol {
+  color: #e0b878 !important;
+  background: rgba(212,166,95,.12) !important;
+}
+
+/* Хэт ягаан чимэглэлийг зөөлрүүлэх */
+.mn .why-orbit {
+  border-color: rgba(255,255,255,.07) !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 768px) {
+  .mn .why-section {
+    padding-bottom: 55px !important;
+  }
+
+  .mn .why-scene {
+    border-radius: 24px !important;
+  }
+}
+
+/* END MN WHY NAVY FIX */
