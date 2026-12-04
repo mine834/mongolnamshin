@@ -26,7 +26,7 @@ function headers(extra:Record<string,string>={}) {return {apikey:KEY,Authorizati
 function validRoute(p:unknown):p is string {return typeof p==='string' && /^\/(?:|tours|about|services|history|contact)$/.test(p);}
 function validLang(l:unknown):l is string {return l==='mn'||l==='en'||l==='ko';}
 function normalized(kind:unknown,source:unknown,value:unknown){
-  return (kind==='text'||kind==='image') && typeof source==='string' && typeof value==='string' && source.length>0 && source.length<=5000 && value.length<=30000 && (kind!=='image'||value===HIDDEN||/^(https:\/\/|\/uploads\/|https:\/\/[^ ]+\.supabase\.co\/storage\/v1\/object\/public\/)/.test(value));
+  return (kind==='text'||kind==='image'||kind==='format') && typeof source==='string' && typeof value==='string' && source.length>0 && source.length<=5000 && value.length<=30000 && (kind!=='format'||(source.startsWith('__MN_STYLE_V2__:')&&source.length<5100&&value.length<=400)) && (kind!=='image'||value===HIDDEN||/^(https:\/\/|\/uploads\/|https:\/\/[^ ]+\.supabase\.co\/storage\/v1\/object\/public\/)/.test(value));
 }
 export async function GET(req:NextRequest) {
   if(!ready())return reply({ok:false,error:'Supabase CMS тохируулаагүй байна.'},503);

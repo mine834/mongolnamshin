@@ -1,7 +1,47 @@
 'use client';
 import { useEffect } from 'react';
 
-type Override = {kind:'text'|'image';source:string;value:string};
+type Override = {kind:'text'|'image'|'format';source:string;value:string};
+const STYLE_PREFIX='__MN_STYLE_V2__:';
+type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string};
+function readStyle(raw:string):StyleData|null{
+  try{
+    const d=JSON.parse(raw) as Record<string,unknown>;
+    const val=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(max,Math.max(min,v)):0;
+    return {x:val(d.x,-500,500),y:val(d.y,-500,500),fontSize:val(d.fontSize,0,150),align:d.align==='right'||d.align==='center'?d.align:'left',color:typeof d.color==='string'&&/^#[a-fA-F0-9]{6}$/.test(d.color)?d.color:''};
+  }catch{return null;}
+}
+// No HTML is interpreted from CMS input. Only a small markup subset is converted into DOM nodes.
+function renderSafeMarkdown(value:string):DocumentFragment{
+  const out=document.createDocumentFragment();
+  const inline=(input:string,host:Node)=>{
+    const regex=/(\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\))/g;
+    let from=0,m:RegExpExecArray|null;
+    while((m=regex.exec(input))!==null){
+      if(m.index>from)host.appendChild(document.createTextNode(input.slice(from,m.index)));
+      if(m[2]){const b=document.createElement('strong');b.textContent=m[2];host.appendChild(b);}
+      else if(m[3]){const u=document.createElement('u');u.textContent=m[3];host.appendChild(u);}
+      else if(m[4]){const e=document.createElement('em');e.textContent=m[4];host.appendChild(e);}
+      else if(m[5]){const a=document.createElement('a');a.textContent=m[5];a.href=m[6];a.rel='noopener noreferrer';a.target='_blank';host.appendChild(a);}
+      from=regex.lastIndex;
+    }
+    if(from<input.length)host.appendChild(document.createTextNode(input.slice(from)));
+  };
+  let list:HTMLOListElement|HTMLUListElement|null=null;
+  for(const line of value.split('\n')){
+    const bullet=line.match(/^\s*([-*] |\d+\. )(.*)$/);
+    if(bullet){
+      const ordered=/^\d/.test(bullet[1]);
+      if(!list||list.tagName!==(ordered?'OL':'UL')){list=document.createElement(ordered?'ol':'ul');list.style.paddingLeft='1.4em';list.style.margin='0.25em 0';out.appendChild(list);}
+      const li=document.createElement('li');inline(bullet[2],li);list.appendChild(li);
+    }else{
+      list=null;
+      const lineEl=document.createElement('span');inline(line,lineEl);out.appendChild(lineEl);out.appendChild(document.createElement('br'));
+    }
+  }
+  return out;
+}
+
 const normalize = (s:string) => s.replace(/\s+/g,' ').trim();
 const HIDDEN = '__MN_CMS_HIDDEN_V1__';
 
@@ -17,18 +57,46 @@ export default function MnCmsLive(){
       const area=root();if(!area)return;
       working=true;
       try {
+        const formats=changes.filter(r=>r.kind==='format'&&r.source.startsWith(STYLE_PREFIX));
+        for(const entry of formats){
+          const origin=entry.source.slice(STYLE_PREFIX.length);
+          const cfg=readStyle(entry.value);if(!cfg)continue;
+          const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
+          let n:Node|null;
+          while((n=walker.nextNode())){
+            if(n.parentElement?.closest('[data-mn-cms-rendered]')||normalize((n as Text).data)!==normalize(origin))continue;
+            const el=n.parentElement as HTMLElement|null;
+            if(!el||el.closest('script,style,textarea,input'))continue;
+            el.style.transform=`translate(${cfg.x}px, ${cfg.y}px)`;
+            el.style.position='relative';
+            if(cfg.fontSize>0)el.style.fontSize=`${cfg.fontSize}px`;
+            el.style.textAlign=cfg.align;
+            if(cfg.color)el.style.color=cfg.color;
+            break;
+          }
+        }
         const texts=changes.filter(r=>r.kind==='text');
         const walker=document.createTreeWalker(area,NodeFilter.SHOW_TEXT);
         let node:Node|null;
         while((node=walker.nextNode())) {
           const el=node.parentElement;
-          if(!el||el.closest('script,style,textarea,input,[data-cms-ignore],.mn-cms-unmanaged'))continue;
+          if(!el||el.closest('script,style,textarea,input,[data-cms-ignore],.mn-cms-unmanaged,[data-mn-cms-rendered]'))continue;
           const original=(node as Text).data;
           const matched=texts.find(r=>normalize(original)===normalize(r.source)||normalize(original)===normalize(r.value));
           if(!matched||normalize(original)===normalize(matched.value))continue;
           if(matched.value===HIDDEN){el.style.display='none';continue;}
-          (node as Text).data=matched.value;
-          if(matched.value.includes('\n'))el.style.whiteSpace='pre-line';
+          if(!/[\n*]|__|\[.+\]\(https:\/\//.test(matched.value)){
+            (node as Text).data=matched.value;
+          }else{
+            // Distinguish CMS generated markup so MutationObserver never re-wraps it.
+            const wrapper=document.createElement('span');
+            wrapper.dataset.mnCmsRendered='1';
+            wrapper.dataset.mnCmsSource=matched.source;
+            wrapper.dataset.mnCmsValue=matched.value;
+            wrapper.appendChild(renderSafeMarkdown(matched.value));
+            node.parentNode?.replaceChild(wrapper,node);
+          }
+          el.style.whiteSpace='normal';
         }
         const imgs=changes.filter(r=>r.kind==='image');
         area.querySelectorAll('img').forEach(img=>{

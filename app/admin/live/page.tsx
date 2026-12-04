@@ -3,6 +3,17 @@ import { useState, useRef, useEffect } from 'react';
 import './live.css';
 
 type Item={kind:'text'|'image';source:string;value:string;description:string};
+type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string};
+const defaultStyle:StyleData={x:0,y:0,fontSize:0,align:'left',color:''};
+const STYLE_PREFIX='__MN_STYLE_V2__:';
+function safeStyle(input:unknown):StyleData{
+  if(!input||typeof input!=='object')return {...defaultStyle};
+  const d=input as Record<string,unknown>;
+  const num=(v:unknown,min:number,max:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,Math.round(v))):0;
+  return {x:num(d.x,-500,500),y:num(d.y,-500,500),fontSize:num(d.fontSize,0,150),align:d.align==='center'||d.align==='right'?d.align:'left',color:typeof d.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(d.color)?d.color:''};
+}
+function styleSource(source:string){return STYLE_PREFIX+source;}
+
 const pages=[['/','Нүүр'],['/tours','Аяллууд'],['/about','Бидний тухай'],['/services','Үйлчилгээ'],['/history','Түүх'],['/contact','Холбоо барих']] as const;
 const clean=(s:string)=>s.replace(/\s+/g,' ').trim();
 const HIDDEN='__MN_CMS_HIDDEN_V1__';
@@ -24,6 +35,10 @@ export default function LiveAdmin(){
   const [message,setMessage]=useState('Сайт доторх текст эсвэл зураг дээр дарж сонгоно.');
   const [selected,setSelected]=useState<Item|null>(null);
   const [editing,setEditing]=useState('');
+  const [style,setStyle]=useState<StyleData>({...defaultStyle});
+  const editingRef=useRef<HTMLTextAreaElement>(null);
+  const [editorPreview,setEditorPreview]=useState(false);
+
   const [saving,setSaving]=useState(false);
   const [showHidden,setShowHidden]=useState(false);
   const frame=useRef<HTMLIFrameElement>(null);
@@ -31,6 +46,30 @@ export default function LiveAdmin(){
   const [loaded,setLoaded]=useState(false);
   const [records,setRecords]=useState<Array<{kind:string;source:string;value:string}>>([]);
   useEffect(()=>{let cancelled=false;void fetch(`/api/cms?${new URLSearchParams({route:path,lang})}`,{cache:'no-store'}).then(r=>r.json()).then(d=>{if(!cancelled)setRecords(d.ok&&Array.isArray(d.records)?d.records:[]);}).catch(()=>{if(!cancelled)setRecords([]);});return()=>{cancelled=true;};},[path,lang,refresh]);
+  function styleFor(source:string):StyleData{
+    const record=records.find(r=>r.kind==='format'&&r.source===styleSource(source));
+    if(!record)return {...defaultStyle};
+    try{return safeStyle(JSON.parse(record.value));}catch{return {...defaultStyle};}
+  }
+  function selectItem(item:Item){setSelected(item);setEditing(item.value);setStyle(styleFor(item.source));setEditorPreview(false);}
+  function wrapSelection(before:string,after=before,placeholder='текст'){
+    const el=editingRef.current;
+    if(!el)return;
+    const a=el.selectionStart,b=el.selectionEnd;
+    const selection=editing.slice(a,b)||placeholder;
+    const result=editing.slice(0,a)+before+selection+after+editing.slice(b);
+    setEditing(result);
+    requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a+before.length,a+before.length+selection.length);});
+  }
+  function prefixLines(prefix:string){
+    const el=editingRef.current;if(!el)return;
+    const a=editing.lastIndexOf('\n',Math.max(0,el.selectionStart-1))+1;
+    const b=el.selectionEnd;
+    const region=editing.slice(a,b);
+    setEditing(editing.slice(0,a)+region.split('\n').map((line,i)=>prefix==='#'?`${i+1}. ${line}`:`- ${line}`).join('\n')+editing.slice(b));
+    requestAnimationFrame(()=>el.focus());
+  }
+  function selectAndStyle(item:Item){selectItem(item);}
   function actualSource(kind:'text'|'image',value:string){return records.find(r=>r.kind===kind && (kind==='text'?clean(r.value)===clean(value):r.value===value))?.source||value;}
   useEffect(()=>{localStorage.setItem('mn-lang',lang);setLoaded(false);setRefresh(v=>v+1);},[lang,path]);
   async function login(){
@@ -41,15 +80,22 @@ export default function LiveAdmin(){
     ev.preventDefault();ev.stopPropagation();
     const target=ev.target as Element | null;
     if(!target || target.nodeType !== 1)return;
+    const rich=target.closest('[data-mn-cms-rendered]') as HTMLElement|null;
+    if(rich?.dataset.mnCmsSource){
+      const source=rich.dataset.mnCmsSource;
+      const value=rich.dataset.mnCmsValue||'';
+      selectAndStyle({kind:'text',source,value,description:'форматтай бичвэр'});
+      return;
+    }
     const img=target.closest('img') as HTMLImageElement|null;
-    if(img){const s=img.getAttribute('src')||'';setSelected({kind:'image',source:actualSource('image',s),value:s,description:img.alt||'Зураг'});setEditing(s);return;}
+    if(img){const s=img.getAttribute('src')||'';selectAndStyle({kind:'image',source:actualSource('image',s),value:s,description:img.alt||'Зураг'});return;}
     const node=target as HTMLElement;
     const bg=node.style?.backgroundImage || '';
     const match=bg.match(/url\(["']?([^"')]+)["']?\)/);
-    if(match){setSelected({kind:'image',source:actualSource('image',match[1]),value:match[1],description:'Background зураг'});setEditing(match[1]);return;}
+    if(match){selectAndStyle({kind:'image',source:actualSource('image',match[1]),value:match[1],description:'Background зураг'});return;}
     const t=pickText(target);
     if(!t){setMessage('Энэ элемент дээр засах текст олдсонгүй. Өөр бичвэр дээр дар.');return;}
-    setSelected({kind:'text',source:actualSource('text',t),value:t,description:target.tagName.toLowerCase()});setEditing(t);
+    selectAndStyle({kind:'text',source:actualSource('text',t),value:t,description:target.tagName.toLowerCase()});
   }
   function attach(){
     const doc=frame.current?.contentDocument;
@@ -65,7 +111,12 @@ export default function LiveAdmin(){
       const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:selected.kind,source:selected.source,value:editing})});
       const d=await r.json();
       if(!d.ok)throw new Error(d.error||'Хадгалалт амжилтгүй.');
-      setMessage('✓ Мэдээллийн санд хадгалсан. Preview-г шинэчилж шалга.');
+      if(selected.kind==='text'){
+        const resp=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:'format',source:styleSource(selected.source),value:JSON.stringify(style)})});
+        const data=await resp.json();
+        if(!data.ok)throw new Error('Текст хадгалагдсан боловч байрлал/формат хадгалагдсангүй: '+(data.error||'Алдаа'));
+      }
+      setMessage('✓ Текст болон формат Supabase-д хадгалагдлаа. Preview шинэчлэгдэнэ.');
       setSelected(null);setRefresh(v=>v+1);
     }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
     finally{setSaving(false);}
@@ -117,7 +168,30 @@ export default function LiveAdmin(){
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         <div className="mnlive-edit"><h2>Засварлах</h2>{selected?<><p>Сонгосон: {selected.kind==='text'?'Бичвэр':'Зураг'} · {selected.description}</p>
           <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source}</div>
-          <label>Шинэ утга</label>{selected.kind==='text'?<textarea rows={12} value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Олон мөртэй бичвэр бичиж болно"/>:<><input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
+          <label>Шинэ утга</label>{selected.kind==='text'?<>
+          <div className="mnlive-rich-toolbar" aria-label="Бичвэрийн хэрэгсэл">
+            <button type="button" title="Тод" onClick={()=>wrapSelection('**')}>B</button>
+            <button type="button" title="Налуу" onClick={()=>wrapSelection('*') }><em>I</em></button>
+            <button type="button" title="Доогуур зураас" onClick={()=>wrapSelection('__')}><u>U</u></button>
+            <button type="button" title="Жагсаалт" onClick={()=>prefixLines('-')}>• ≡</button>
+            <button type="button" title="Дугаартай жагсаалт" onClick={()=>prefixLines('#')}>1. ≡</button>
+            <button type="button" title="Холбоос" onClick={()=>wrapSelection('[','](https://example.com)','холбоос')}>🔗</button>
+            <button type="button" title="Харагдац" onClick={()=>setEditorPreview(v=>!v)}>{editorPreview?'Засах':'Жишээ'}</button>
+          </div>
+          <textarea ref={editingRef} rows={12} value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Олон мөр, хоосон мөр оруулж болно. Тодруулах хэсгээ сонгоод хэрэгсэл дарна."/>
+          <small>Тод: **текст** · Налуу: *текст* · Доогуур: __текст__ · Жагсаалт: - мөр. Формат хадгалагдаад сайт дээр харагдана.</small>
+          {editorPreview&&<div className="mnlive-rich-preview" style={{whiteSpace:'pre-wrap'}}>{editing}</div>}
+          <div className="mnlive-position"><strong>Байрлал ба харагдац</strong>
+            <div className="mnlive-position-grid">
+              <label>X (px)<input type="number" min={-500} max={500} value={style.x} onChange={e=>setStyle(v=>({...v,x:Number(e.target.value)||0}))}/></label>
+              <label>Y (px)<input type="number" min={-500} max={500} value={style.y} onChange={e=>setStyle(v=>({...v,y:Number(e.target.value)||0}))}/></label>
+              <label>Үсгийн хэмжээ (px; 0 = хэвээр)<input type="number" min={0} max={150} value={style.fontSize} onChange={e=>setStyle(v=>({...v,fontSize:Number(e.target.value)||0}))}/></label>
+              <label>Тэгшлэх<select value={style.align} onChange={e=>setStyle(v=>({...v,align:e.target.value as StyleData['align']}))}><option value="left">Зүүн</option><option value="center">Гол</option><option value="right">Баруун</option></select></label>
+              <label>Үсгийн өнгө<input type="color" value={style.color||'#ffffff'} onChange={e=>setStyle(v=>({...v,color:e.target.value}))}/></label>
+              <button type="button" onClick={()=>setStyle({...defaultStyle})}>Байрлал тэглэх</button>
+            </div>
+          </div>
+          </>:<><input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
           <button className="mnlive-primary" disabled={!authenticated||saving||!editing.trim()} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
           <button onClick={()=>{setSelected(null);setEditing('');}}>Болих</button>
           <button className="mnlive-danger" disabled={!authenticated||saving} onClick={()=>void hideSelected()}>Устгах (нуух)</button>

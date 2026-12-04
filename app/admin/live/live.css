@@ -8,3 +8,13 @@
 .mnlive-hidden-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:1px solid #e0e6ea;border-radius:8px}
 .mnlive-hidden-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;color:#344d5a}
 .mnlive-hidden-row button{flex-shrink:0}
+
+/* MN rich content and position controls */
+.mnlive-rich-toolbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:#f4f7f8;border:1px solid #d0dce3;border-radius:9px;padding:7px}
+.mnlive-rich-toolbar button{min-width:35px;padding:7px 9px!important;font-weight:700}
+.mnlive-position{border-top:1px solid #e2e8ec;padding-top:12px;display:grid;gap:10px}
+.mnlive-position-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mnlive-position-grid label{display:grid;gap:5px;font-size:12px}
+.mnlive-position-grid input,.mnlive-position-grid select{width:100%;padding:9px;border:1px solid #bfced7;border-radius:8px;background:white;color:#102938}
+.mnlive-position-grid button{align-self:end}
+.mnlive-rich-preview{border:1px solid #d3dfe4;border-radius:8px;background:#f8fbfc;padding:12px;overflow-wrap:anywhere}
