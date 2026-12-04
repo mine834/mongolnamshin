@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import toursData from "../data/tours.json";
 
 type Lang = "mn" | "en" | "ko";
 const LANGS: Lang[] = ["mn", "en", "ko"];
@@ -153,6 +154,7 @@ export default function Home() {
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
   const d = data[lang];
+  const featuredTour = toursData.find((tour) => tour.id === 2)!;
   const navIds = ["/tours", "/about", "/services", "/history", "/contact"];
   const historyLead = lang === "mn"
     ? "2005 оноос эхэлсэн энэ замнал нь аялал жуулчлал, Монгол–БНСУ-ын бизнесийн хамтын ажиллагаа, OGCT охин компани болон үйлчилгээний брэндүүдийн өсөлтөөр үргэлжилж байна."
@@ -387,17 +389,24 @@ export default function Home() {
 <div id="home-next" aria-hidden="true" />
 
 
-      <section className="content" id="tours">
-        <div className="wrap">
-          <div className="section-top"><div className="eyebrow">{d.featured}</div><div><h2 className="heading">{d.featureTitle}</h2></div></div>
-          <div className="tourbar"><div className="eyebrow"><strong>0{active+1}</strong> / 03</div><div className="tourbuttons"><button type="button" aria-label={d.previous} onClick={()=>{setPaused(true);setActive((active+2)%3)}}>←</button><button type="button" aria-label={d.next} onClick={()=>{setPaused(true);setActive((active+1)%3)}}>→</button></div></div>
-          <div className="gallery" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocusCapture={()=>setPaused(true)} onBlurCapture={(e)=>{if(!e.currentTarget.contains(e.relatedTarget))setPaused(false)}}>
-            {d.trip.map((t,i)=><div key={i} className={`panel${active===i?" current":""}`}>
-              <img src={tourPhotos[i]} alt={t.title} loading="lazy"/>
-              {active===i ? <div className="panel-content"><div className="eyebrow">{t.kind}</div><h3>{t.title}</h3><p>{t.date}</p><p>{t.route}</p><div className="price">{tourPrices[i]}</div><button type="button" onClick={()=>setModal(i)}>{d.view} ↗</button></div>
-                : <button className="panel-preview" type="button" onClick={()=>{setPaused(true);setActive(i)}} aria-label={`${d.view}: ${t.title}`}><b>0{i+1}</b><span>{t.title}</span></button>}
-            </div>)}
+            <section className="content mn-cinema-feature" id="tours" aria-labelledby="mn-feature-heading">
+        <div className="wrap mn-cinema-feature-grid">
+          <div className="mn-cinema-feature-copy">
+            <div className="eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
+            <h2 className="heading" id="mn-feature-heading">{lang === "mn" ? "Аяллаас илүү туршлага." : lang === "en" ? "More than a journey." : "여행 그 이상의 경험."}</h2>
+            <div className="mn-cinema-feature-rule" />
+            <h3>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
+            <p>{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
+            <div className="mn-cinema-facts">
+              <span>{featuredTour.duration}</span><span>{featuredTour.route}</span>
+            </div>
+            <p className="mn-cinema-note">{lang === "mn" ? "Жишиг хөтөлбөр. Огноо, үнэ, бүртгэлийн нөхцөлийг тусад нь баталгаажуулна." : lang === "en" ? "Sample programme. Dates, prices and registration terms require confirmation." : "예시 프로그램이며 날짜, 가격 및 신청 조건은 확인이 필요합니다."}</p>
+            <a className="mn-cinema-button" href="/tours">{lang === "mn" ? "Хөтөлбөр үзэх" : lang === "en" ? "Explore programme" : "프로그램 보기"} <span aria-hidden="true">↗</span></a>
           </div>
+          <a className="mn-cinema-feature-photo" href="/tours" aria-label={featuredTour[lang]}>
+            <img src={featuredTour.image} alt={featuredTour[lang]} loading="lazy" />
+            <span className="mn-cinema-photo-label">DREAM SEEKERS · EDUCATIONAL TRAVEL</span>
+          </a>
         </div>
       </section>
 
@@ -472,27 +481,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="content mn-journey" id="history" aria-labelledby="mn-journey-title">
-  <div className="wrap mn-journey-wrap">
-    <div className="mn-journey-header">
-      <span className="eyebrow">{d.historyOverline}</span>
-      <h2 className="heading" id="mn-journey-title">{d.historyTitle}</h2>
-      <p>{historyLead}</p>
-    </div>
-    <div className="mn-journey-timeline">
-      {detailedHistory.filter((_, i) => [0, 3, 5, 10, 14, 15].includes(i)).map((item, i) => (
-        <article className="mn-journey-item" key={`${item.year}-${i}`}>
-          <div className="mn-journey-entry">
-            <strong className="mn-journey-year">{item.year}</strong>
-            <p>{item[lang]}</p>
-          </div>
-          <span className="mn-journey-dot" aria-hidden="true" />
-        </article>
-      ))}
-    </div>
-  </div>
-</section>
-
+      
       <footer className="footer" id="contact"><div className="wrap">
         <div className="footer-cols">
           <div className="footer-brand-area">
