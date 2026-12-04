@@ -11,7 +11,7 @@ const companyPhone = "+97694620000";
 const data = {
   mn: {
     nav: ["Аяллууд", "Бидний тухай", "Үйлчилгээ", "Түүх", "Холбоо барих"],
-    action: "Аялал үзэх", heroTop: "MONGOL NAMSHIN · SINCE 2005", hero: ["Beyond", "Travel."],
+    action: "Аялал үзэх", heroTop: "SINCE 2005", hero: ["Beyond", "Travel."],
     heroText: "Монгол–Солонгосын аялал жуулчлал, бизнес, үйлчилгээний хамтын ажиллагаа.", discover: "Дэлгэрэнгүй танилцах", scroll: "ДООШ ГҮЙЛГЭХ ↓",
     featured: "01 / ОНЦЛОХ АЯЛАЛ", featureTitle: "Аяллаас илүү туршлага.",
     featureDesc: "Доорх аяллын багцууд нь K-Gate-ийн нийтэлсэн жишиг хөтөлбөрүүд. MONGOL NAMSHIN-ийн өөрийн баталгаат санал, үнэ биш.",
@@ -50,7 +50,7 @@ const data = {
     footer: ["Аяллууд", "Компани", "Мэдээлэл"], footerDesc:"Travel · Culture · Business · Connection", rights:"Компанийн танилцуулгад үндэслэсэн веб загвар", note:"Аяллын үнэ, хугацаа нь гуравдагч эх сурвалжийн жишиг мэдээлэл бөгөөд өөрчлөгдөж болно.",
   },
   en: {
-    nav:["Tours","About","Services","History","Contact"],action:"Explore tours",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"Connecting Mongolia and Korea through tourism, business and services.",discover:"Discover our company",scroll:"SCROLL TO EXPLORE ↓",
+    nav:["Tours","About","Services","History","Contact"],action:"Explore tours",heroTop:"SINCE 2005",hero:["Beyond","Travel."],heroText:"Connecting Mongolia and Korea through tourism, business and services.",discover:"Discover our company",scroll:"SCROLL TO EXPLORE ↓",
     featured:"01 / FEATURED TRAVEL",featureTitle:"More than a journey.",featureDesc:"These example programmes and prices are published by K-Gate. They are not confirmed MONGOL NAMSHIN offerings.",source:"K-Gate source",air:"Flights excluded",view:"View programme",close:"Close",previous:"Previous",next:"Next",
     trip:[
       {title:"SKY 3 University Tour",kind:"SEOUL · UNIVERSITIES",date:"Jan 4–8, 2027 · 5 days",route:"Incheon → Seoul → Incheon",detail:"An educational visit to major universities and cultural landmarks in Seoul."},
@@ -84,7 +84,7 @@ const data = {
     footer:["Tours","Company","Information"],footerDesc:"Travel · Culture · Business · Connection",rights:"Website concept based on supplied company materials",note:"The sample tour prices and schedules are third-party information and may change.",
   },
   ko: {
-    nav:["여행 상품","회사 소개","사업 분야","연혁","문의"],action:"여행 둘러보기",heroTop:"MONGOL NAMSHIN · SINCE 2005",hero:["Beyond","Travel."],heroText:"관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.",discover:"회사 소개 보기",scroll:"아래로 스크롤 ↓",
+    nav:["여행 상품","회사 소개","사업 분야","연혁","문의"],action:"여행 둘러보기",heroTop:"SINCE 2005",hero:["Beyond","Travel."],heroText:"관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.",discover:"회사 소개 보기",scroll:"아래로 스크롤 ↓",
     featured:"01 / 추천 여행",featureTitle:"여행 그 이상의 경험.",featureDesc:"아래 일정과 가격은 K-Gate에서 게시한 예시입니다. MONGOL NAMSHIN의 확정 상품이나 공식 가격이 아닙니다.",source:"K-Gate 원문",air:"항공권 별도",view:"일정 확인",close:"닫기",previous:"이전",next:"다음",
     trip:[
       {title:"SKY 3 대학 탐방",kind:"서울 · 대학교",date:"2027.01.04–08 · 5일",route:"인천 → 서울 → 인천",detail:"서울 주요 대학과 한국 문화를 살펴보는 교육 탐방 프로그램."},

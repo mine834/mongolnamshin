@@ -132,3 +132,71 @@ section:has(> .heroScrollArrow) {
     scroll-behavior: auto;
   }
 }
+
+
+/* BEGIN MN BRAND REFINEMENT */
+
+/* Header brand */
+.mn .navrow .brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: clamp(15px, 1.25vw, 19px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  text-decoration: none;
+}
+
+.mn .navrow .brand::before {
+  content: "MN";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 35px;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background-color: #102b3b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  border: 1px solid rgba(196,154,87,.75);
+  
+}
+
+/* Main hero title */
+.mn .hero .hero-brand {
+  font-size: clamp(48px, 7.4vw, 112px) !important;
+  letter-spacing: -0.065em !important;
+  line-height: 0.98 !important;
+  font-weight: 800 !important;
+  font-family: "Arial Rounded MT Bold", "Nunito", Arial, sans-serif !important;
+  white-space: nowrap;
+  margin-top: 24px !important;
+}
+
+/* Since 2005 */
+.mn .hero .eyebrow {
+  letter-spacing: 0.18em !important;
+}
+
+@media (max-width: 768px) {
+  .mn .navrow .brand {
+    font-size: 15px !important;
+    gap: 7px !important;
+  }
+
+  .mn .navrow .brand::before {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .mn .hero .hero-brand {
+    font-size: clamp(29px, 8vw, 58px) !important;
+    white-space: normal;
+  }
+}
+
+/* END MN BRAND REFINEMENT */
