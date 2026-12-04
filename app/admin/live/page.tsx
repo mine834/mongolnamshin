@@ -203,18 +203,17 @@ export default function LiveAdmin(){
       <a href="/admin">← Үндсэн админ</a>
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
 {pages.map(([p,label])=><button key={p} className={path===p?'active':''} onClick={()=>{setPath(p);setSelected(null);}}>{label}</button>)}
-      <button type="button" className="mnlive-logo-picker" onClick={()=>{
-        const existing=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
-        selectItem({kind:'image',source:LOGO_SOURCE,value:existing?.value||'',description:'Нүүр болон бусад хуудасны лого'});
-        setMessage('Логоны зургаа сонгоод “Хадгалах” дар. MN тэмдэгний оронд гарна.');
-      }}>Лого зураг оруулах / солих</button>
       <label>Хэл</label><div className="mnlive-lang">{(['mn','en','ko'] as const).map(l=><button key={l} className={lang===l?'active':''} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div>
     </aside>
     <main className="mnlive-content"><header><h1>Сайтын бодит харагдац</h1><button onClick={()=>setRefresh(v=>v+1)}>↻ Шинэчлэх</button></header>
       <div className="mnlive-message" role="status">{message}</div>
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
-        <div className="mnlive-edit"><h2>Засварлах</h2>{selected?<><p>Сонгосон: {selected.kind==='text'?'Бичвэр':'Зураг'} · {selected.description}</p>
+        <div className="mnlive-edit"><h2>Засварлах</h2><button type="button" data-mn-logo-action="editor" className="mnlive-logo-editor-button" onClick={()=>{
+          const existing=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
+          selectItem({kind:'image',source:LOGO_SOURCE,value:existing?.value||'',description:'Header-ийн лого'});
+          setMessage('Логоны зургаа оруулаад “Хадгалах” дарна.');
+        }}>◉ Лого зураг оруулах / солих</button>{selected?<><p>Сонгосон: {selected.kind==='text'?'Бичвэр':'Зураг'} · {selected.description}</p>
           <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source===LOGO_SOURCE?'Header-ийн үндсэн зураг (одоогийн MN тэмдэг)':selected.source}</div>
           <label>Шинэ утга</label>{selected.kind==='text'?<>
           <div className="mnlive-rich-toolbar" aria-label="Бичвэрийн хэрэгсэл">
