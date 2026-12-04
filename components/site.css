@@ -456,3 +456,37 @@
   }
 }
 /* MN SHARED NAV RESTORE — END */
+
+/* BEGIN MN NAV LEGIBILITY GUARD 20261204 */
+/* Keep navigation readable even when earlier theme patches overlap. */
+.nm-site .nm-nav .nm-menu > a,
+.nm-site .nm-nav .nm-about-dropdown > summary,
+.nm-site .nm-nav .nm-about-submenu > a {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.nm-site .nm-nav .nm-about-submenu {
+  z-index: 9999 !important;
+  background: #0e2a40 !important;
+  border: 1px solid rgba(255,255,255,.24) !important;
+}
+.nm-site .nm-nav .nm-about-submenu > a {
+  color: #ffffff !important;
+  display: block !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  padding: 12px 14px !important;
+  text-shadow: none !important;
+}
+.nm-site .nm-nav .nm-about-submenu > a:hover,
+.nm-site .nm-nav .nm-about-submenu > a:focus-visible {
+  background: rgba(255,255,255,.12) !important;
+}
+.nm-site .nm-nav .nm-menu > a[href="/contact"] {
+  display: inline-flex !important;
+  align-items: center;
+}
+@media(max-width:790px) {
+  .nm-site .nm-nav .nm-menu.open > a[href="/contact"] {display:block !important;}
+}
+/* END MN NAV LEGIBILITY GUARD 20261204 */
