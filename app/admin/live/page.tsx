@@ -72,6 +72,29 @@ export default function LiveAdmin(){
   const [selected,setSelected]=useState<Item|null>(null);
   const [editing,setEditing]=useState('');
   const [style,setStyle]=useState<StyleData>({...defaultStyle});
+  const [moveStep,setMoveStep]=useState<1|5|10>(10);
+  // Only the selected element is moved in the iframe preview; the value is
+  // persisted using the existing style save action.
+  const movePreviewEl=useRef<HTMLElement|null>(null);
+  const movePreviewOriginal=useRef('');
+  const movePreviewStart=useRef({x:0,y:0});
+  function moveSelectedText(dx:number,dy:number){
+    setStyle(current=>({
+      ...current,
+      x:Math.max(-500,Math.min(500,current.x+dx)),
+      y:Math.max(-500,Math.min(500,current.y+dy))
+    }));
+  }
+  function resetSelectedPosition(){setStyle(current=>({...current,x:0,y:0}));}
+  useEffect(()=>{
+    const el=movePreviewEl.current;
+    if(!el||selected?.kind!=='text')return;
+    const dx=style.x-movePreviewStart.current.x;
+    const dy=style.y-movePreviewStart.current.y;
+    const base=movePreviewOriginal.current;
+    el.style.transform=`${base} translate(${dx}px, ${dy}px)`.trim();
+  },[style.x,style.y,selected]);
+
   const richRef=useRef<HTMLDivElement>(null);
   const [richReady,setRichReady]=useState(false);
   const [editorPreview,setEditorPreview]=useState(false);
@@ -88,7 +111,7 @@ export default function LiveAdmin(){
     if(!record)return {...defaultStyle};
     try{return safeStyle(JSON.parse(record.value));}catch{return {...defaultStyle};}
   }
-  function selectItem(item:Item){setSelected(item);setEditing(item.value);setStyle(styleFor(item.source));setEditorPreview(false);}
+  function selectItem(item:Item){movePreviewStart.current=styleFor(item.source);setSelected(item);setEditing(item.value);setStyle(styleFor(item.source));setEditorPreview(false);}
   useEffect(()=>{
     if(selected?.kind!=='text')return;
     const el=richRef.current;
@@ -122,6 +145,13 @@ export default function LiveAdmin(){
     ev.preventDefault();ev.stopPropagation();
     const target=ev.target as Element | null;
     if(!target || target.nodeType !== 1)return;
+    if(movePreviewEl.current){
+      movePreviewEl.current.style.transform=movePreviewOriginal.current;
+    }
+    movePreviewEl.current=target as HTMLElement;
+    movePreviewOriginal.current=(target as HTMLElement).style.transform;
+    movePreviewStart.current={x:0,y:0};
+
     const rich=target.closest('[data-mn-cms-rendered]') as HTMLElement|null;
     if(rich?.dataset.mnCmsSource){
       const source=rich.dataset.mnCmsSource;
@@ -229,6 +259,28 @@ export default function LiveAdmin(){
           <div ref={richRef} className="mnlive-wysiwyg" contentEditable suppressContentEditableWarning role="textbox" aria-label="Бичвэр засах" aria-multiline="true" onInput={e=>setEditing(RICH_PREFIX+safeRichMarkup(e.currentTarget.innerHTML))}/>
           <small>Тодруулах үгээ сонгоод B дарна. Шууд тод харагдаж, Хадгалах дарсны дараа сайт дээр ч тод хэвээр байна.</small>
           <div className="mnlive-position"><strong>Байрлал ба харагдац</strong>
+            <div className="mnlive-direction-controls" aria-label="Бичвэрийн байрлалыг өөрчлөх">
+              <div className="mnlive-direction-top">
+                <span>Нэг дарахад шилжих хэмжээ</span>
+                <div className="mnlive-step-options" role="group" aria-label="Шилжих зай">
+                  {([1,5,10] as const).map(n=><button key={n} type="button" className={moveStep===n?'active':''} aria-pressed={moveStep===n} onClick={()=>setMoveStep(n)}>{n} px</button>)}
+                </div>
+              </div>
+              <div className="mnlive-direction-pad">
+                <button className="mnlive-direction-up" type="button" onClick={()=>moveSelectedText(0,-moveStep)} aria-label="Дээш шилжүүлэх">↑ &nbsp;Дээш</button>
+                <div className="mnlive-direction-middle">
+                  <button type="button" onClick={()=>moveSelectedText(-moveStep,0)} aria-label="Зүүн тийш шилжүүлэх">← &nbsp;Зүүн</button>
+                  <div className="mnlive-direction-center" aria-hidden="true">✥</div>
+                  <button type="button" onClick={()=>moveSelectedText(moveStep,0)} aria-label="Баруун тийш шилжүүлэх">Баруун &nbsp;→</button>
+                </div>
+                <button className="mnlive-direction-down" type="button" onClick={()=>moveSelectedText(0,moveStep)} aria-label="Доош шилжүүлэх">↓ &nbsp;Доош</button>
+              </div>
+              <div className="mnlive-direction-bottom">
+                <button type="button" className="mnlive-reset-position" onClick={resetSelectedPosition}>Анхны байрлал руу ↺</button>
+                <span className="mnlive-direction-values">X: {style.x}px · Y: {style.y}px</span>
+              </div>
+            </div>
+
             <div className="mnlive-position-grid">
               <label>X (px)<input type="number" min={-500} max={500} value={style.x} onChange={e=>setStyle(v=>({...v,x:Number(e.target.value)||0}))}/></label>
               <label>Y (px)<input type="number" min={-500} max={500} value={style.y} onChange={e=>setStyle(v=>({...v,y:Number(e.target.value)||0}))}/></label>
