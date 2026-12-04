@@ -532,3 +532,60 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
 @media(prefers-reduced-motion:reduce){.mn .mn-brand-rail-track{animation:none}}
 
 /* MN SLASH STYLE END · HOME */
+
+/* BEGIN MONGOL NAMSHIN EDITORIAL HERO V1 */
+/* Only the homepage hero. No changes to navigation, CMS, or other pages. */
+.mn .hero-inner.mn-editorial-hero-inner {
+  display: flex !important;
+  grid-template-columns: none !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  gap: 0 !important;
+  padding-top: clamp(64px, 8vh, 110px);
+}
+.mn .mn-editorial-hero-copy {
+  position: relative;
+  max-width: 770px;
+  width: 100%;
+  min-width: 0;
+}
+.mn .mn-editorial-hero-copy .eyebrow {
+  font-family: Inter, "Geist", Arial, sans-serif !important;
+  font-size: 12px !important;
+  letter-spacing: .20em !important;
+  color: #cc9166 !important;
+  font-weight: 600 !important;
+}
+.mn .mn-editorial-hero-title {
+  font-family: "Bodoni MT", Didot, "Times New Roman", Georgia, serif !important;
+  font-size: clamp(48px, 5.2vw, 76px) !important;
+  font-weight: 400 !important;
+  letter-spacing: .008em !important;
+  line-height: 1.08 !important;
+  margin: 30px 0 20px !important;
+  max-width: 840px;
+  color: #fff !important;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+.mn .mn-editorial-hero-description {
+  font-family: Inter, "Geist", Arial, sans-serif !important;
+  font-size: clamp(16px, 1.3vw, 19px) !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0 !important;
+  max-width: 495px !important;
+  color: #c7c9d1 !important;
+  margin: 0 !important;
+}
+@media(max-width: 850px) {
+  .mn .hero-inner.mn-editorial-hero-inner {padding-top: 88px;}
+  .mn .mn-editorial-hero-title {font-size: clamp(43px, 9.6vw, 72px) !important;}
+  .mn .mn-editorial-hero-description {max-width: 420px !important;}
+}
+@media(max-width: 550px) {
+  .mn .hero-inner.mn-editorial-hero-inner {padding-top: 65px;}
+  .mn .mn-editorial-hero-title {font-size: clamp(40px, 10vw, 58px) !important;line-height: 1.08 !important;}
+  .mn .mn-editorial-hero-description {font-size: 15px !important;max-width: 325px !important;}
+}
+/* END MONGOL NAMSHIN EDITORIAL HERO V1 */

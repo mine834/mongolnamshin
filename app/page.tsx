@@ -371,9 +371,12 @@ export default function Home() {
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <div className="wrap hero-inner">
-          <div><div className="eyebrow">{d.heroTop}</div><div className="hero-brand">MONGOL NAMSHIN<span className="hero-dot">.</span></div></div>
-          <div className="hero-right"><h1 id="hero-title">{d.hero[0]}<br/>{d.hero[1]}</h1><p>{d.heroText}</p></div>
+        <div className="wrap hero-inner mn-editorial-hero-inner">
+          <div className="mn-editorial-hero-copy">
+            <div className="eyebrow">{d.heroTop}</div>
+            <h1 id="hero-title" className="mn-editorial-hero-title">Mongol Namshin</h1>
+            <p className="mn-editorial-hero-description">{d.heroText}</p>
+          </div>
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
         
