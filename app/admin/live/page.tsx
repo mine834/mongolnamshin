@@ -8,6 +8,38 @@ const defaultStyle:StyleData={x:0,y:0,fontSize:0,align:'left',color:'',fontFamil
 const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
 const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
 const STYLE_PREFIX='__MN_STYLE_V2__:';
+// Rich text is stored as sanitized HTML with an explicit version marker.
+const RICH_PREFIX='__MN_RICH_HTML_V1__:';
+const ALLOWED_RICH=new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','UL','OL','LI','A']);
+function safeRichMarkup(html:string):string{
+  const parsed=new DOMParser().parseFromString(html,'text/html');
+  const clean=(node:Node):string=>{
+    if(node.nodeType===Node.TEXT_NODE)return (node.textContent||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if(node.nodeType!==Node.ELEMENT_NODE)return '';
+    const el=node as HTMLElement;
+    if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','IMG','FORM','INPUT'].includes(el.tagName))return '';
+    const content=Array.from(el.childNodes).map(clean).join('');
+    if(el.tagName==='SPAN'){
+      let body=content;
+      if(/bold|[6-9]00/i.test(el.style.fontWeight))body=`<strong>${body}</strong>`;
+      if(el.style.fontStyle==='italic')body=`<em>${body}</em>`;
+      if(el.style.textDecoration.includes('underline'))body=`<u>${body}</u>`;
+      return body;
+    }
+    if(!ALLOWED_RICH.has(el.tagName))return content;
+    const tag=el.tagName.toLowerCase();
+    if(tag==='br')return '<br>';
+    if(tag==='a'){
+      const href=el.getAttribute('href')||'';
+      if(!/^https:\/\//i.test(href))return content;
+      const safe=href.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+      return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${content}</a>`;
+    }
+    return `<${tag}>${content}</${tag}>`;
+  };
+  return Array.from(parsed.body.childNodes).map(clean).join('');
+}
+
 function safeStyle(input:unknown):StyleData{
   if(!input||typeof input!=='object')return {...defaultStyle};
   const d=input as Record<string,unknown>;
@@ -38,7 +70,8 @@ export default function LiveAdmin(){
   const [selected,setSelected]=useState<Item|null>(null);
   const [editing,setEditing]=useState('');
   const [style,setStyle]=useState<StyleData>({...defaultStyle});
-  const editingRef=useRef<HTMLTextAreaElement>(null);
+  const richRef=useRef<HTMLDivElement>(null);
+  const [richReady,setRichReady]=useState(false);
   const [editorPreview,setEditorPreview]=useState(false);
 
   const [saving,setSaving]=useState(false);
@@ -54,22 +87,27 @@ export default function LiveAdmin(){
     try{return safeStyle(JSON.parse(record.value));}catch{return {...defaultStyle};}
   }
   function selectItem(item:Item){setSelected(item);setEditing(item.value);setStyle(styleFor(item.source));setEditorPreview(false);}
-  function wrapSelection(before:string,after=before,placeholder='текст'){
-    const el=editingRef.current;
+  useEffect(()=>{
+    if(selected?.kind!=='text')return;
+    const el=richRef.current;
     if(!el)return;
-    const a=el.selectionStart,b=el.selectionEnd;
-    const selection=editing.slice(a,b)||placeholder;
-    const result=editing.slice(0,a)+before+selection+after+editing.slice(b);
-    setEditing(result);
-    requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a+before.length,a+before.length+selection.length);});
-  }
-  function prefixLines(prefix:string){
-    const el=editingRef.current;if(!el)return;
-    const a=editing.lastIndexOf('\n',Math.max(0,el.selectionStart-1))+1;
-    const b=el.selectionEnd;
-    const region=editing.slice(a,b);
-    setEditing(editing.slice(0,a)+region.split('\n').map((line,i)=>prefix==='#'?`${i+1}. ${line}`:`- ${line}`).join('\n')+editing.slice(b));
-    requestAnimationFrame(()=>el.focus());
+    if(selected.value.startsWith(RICH_PREFIX)){
+      el.innerHTML=safeRichMarkup(selected.value.slice(RICH_PREFIX.length));
+    }else{
+      el.textContent=selected.value;
+    }
+    setRichReady(true);
+  },[selected]);
+  function richCommand(command:'bold'|'italic'|'underline'|'insertUnorderedList'|'insertOrderedList'|'createLink'){
+    const el=richRef.current;
+    if(!el)return;
+    el.focus();
+    if(command==='createLink'){
+      const url=window.prompt('Холбоос (https://...)');
+      if(!url||!/^https:\/\//i.test(url))return;
+      document.execCommand('createLink',false,url);
+    }else document.execCommand(command,false);
+    setEditing(RICH_PREFIX+safeRichMarkup(el.innerHTML));
   }
   function selectAndStyle(item:Item){selectItem(item);}
   function editLogo(){
@@ -114,7 +152,8 @@ export default function LiveAdmin(){
     if(!selected)return;
     setSaving(true);
     try{
-      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:selected.source===LOGO_SOURCE?'/':path,lang:selected.source===LOGO_SOURCE?'mn':lang,kind:selected.kind,source:selected.source,value:editing})});
+      const valueToSave=selected.kind==='text' ? RICH_PREFIX+safeRichMarkup(richRef.current?.innerHTML||'') : editing;
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:selected.source===LOGO_SOURCE?'/':path,lang:selected.source===LOGO_SOURCE?'mn':lang,kind:selected.kind,source:selected.source,value:valueToSave})});
       const d=await r.json();
       if(!d.ok)throw new Error(d.error||'Хадгалалт амжилтгүй.');
       if(selected.kind==='text'){
@@ -177,17 +216,15 @@ export default function LiveAdmin(){
           <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source===LOGO_SOURCE?'Header-ийн үндсэн зураг (одоо MN тэмдэг)':selected.source}</div>
           <label>Шинэ утга</label>{selected.kind==='text'?<>
           <div className="mnlive-rich-toolbar" aria-label="Бичвэрийн хэрэгсэл">
-            <button type="button" title="Тод" onClick={()=>wrapSelection('**')}>B</button>
-            <button type="button" title="Налуу" onClick={()=>wrapSelection('*') }><em>I</em></button>
-            <button type="button" title="Доогуур зураас" onClick={()=>wrapSelection('__')}><u>U</u></button>
-            <button type="button" title="Жагсаалт" onClick={()=>prefixLines('-')}>• ≡</button>
-            <button type="button" title="Дугаартай жагсаалт" onClick={()=>prefixLines('#')}>1. ≡</button>
-            <button type="button" title="Холбоос" onClick={()=>wrapSelection('[','](https://example.com)','холбоос')}>🔗</button>
-            <button type="button" title="Харагдац" onClick={()=>setEditorPreview(v=>!v)}>{editorPreview?'Засах':'Жишээ'}</button>
+            <button type="button" title="Тод" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('bold')}><strong>B</strong></button>
+            <button type="button" title="Налуу" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('italic')}><em>I</em></button>
+            <button type="button" title="Доогуур зураас" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('underline')}><u>U</u></button>
+            <button type="button" title="Жагсаалт" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('insertUnorderedList')}>• ≡</button>
+            <button type="button" title="Дугаартай жагсаалт" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('insertOrderedList')}>1. ≡</button>
+            <button type="button" title="Холбоос" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('createLink')}>🔗</button>
           </div>
-          <textarea ref={editingRef} rows={12} value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Олон мөр, хоосон мөр оруулж болно. Тодруулах хэсгээ сонгоод хэрэгсэл дарна."/>
-          <small>Тод: **текст** · Налуу: *текст* · Доогуур: __текст__ · Жагсаалт: - мөр. Формат хадгалагдаад сайт дээр харагдана.</small>
-          {editorPreview&&<div className="mnlive-rich-preview" style={{whiteSpace:'pre-wrap'}}>{editing}</div>}
+          <div ref={richRef} className="mnlive-wysiwyg" contentEditable suppressContentEditableWarning role="textbox" aria-label="Бичвэр засах" aria-multiline="true" onInput={e=>setEditing(RICH_PREFIX+safeRichMarkup(e.currentTarget.innerHTML))}/>
+          <small>Тодруулах үгээ сонгоод B дарна. Шууд тод харагдаж, Хадгалах дарсны дараа сайт дээр ч тод хэвээр байна.</small>
           <div className="mnlive-position"><strong>Байрлал ба харагдац</strong>
             <div className="mnlive-position-grid">
               <label>X (px)<input type="number" min={-500} max={500} value={style.x} onChange={e=>setStyle(v=>({...v,x:Number(e.target.value)||0}))}/></label>
@@ -202,7 +239,7 @@ export default function LiveAdmin(){
             </div>
           </div>
           </>:<>{selected.source===LOGO_SOURCE&&<div className="mnlive-logo-note">Лого зураг сонгоод доорх “Хадгалах” товчийг дарна. Нүүр болон бусад хуудасны дээд цэсэнд ижил зураг гарна.</div>}<input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
-          <button className="mnlive-primary" disabled={!authenticated||saving||!editing.trim()} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
+          <button className="mnlive-primary" disabled={!authenticated||saving||(selected.kind==='image'&&!editing.trim())} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
           <button onClick={()=>{setSelected(null);setEditing('');}}>Болих</button>
           <button className="mnlive-danger" disabled={!authenticated||saving} onClick={()=>void hideSelected()}>Устгах (нуух)</button>
           </>:<p>Зүүн талын бодит сайт дээр текст эсвэл зураг дээр дарж сонгоно. Сайтын одоогийн мэдээлэл хэвээр үлдэнэ.</p>}

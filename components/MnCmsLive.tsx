@@ -3,6 +3,36 @@ import { useEffect } from 'react';
 
 type Override = {kind:'text'|'image'|'format';source:string;value:string};
 const STYLE_PREFIX='__MN_STYLE_V2__:';
+const RICH_PREFIX='__MN_RICH_HTML_V1__:';
+const RICH_ALLOWED=new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','UL','OL','LI','A']);
+// Never put database HTML into the page using innerHTML. Build nodes from a strict allowlist.
+function safeRichNodes(markup:string):DocumentFragment{
+  const parsed=new DOMParser().parseFromString(markup,'text/html');
+  const frag=document.createDocumentFragment();
+  const append=(n:Node,host:Node)=>{
+    if(n.nodeType===Node.TEXT_NODE){host.appendChild(document.createTextNode(n.textContent||''));return;}
+    if(n.nodeType!==Node.ELEMENT_NODE)return;
+    const element=n as HTMLElement;
+    if(['SCRIPT','STYLE','IFRAME','OBJECT','SVG','IMG','FORM','INPUT'].includes(element.tagName))return;
+    const tag=RICH_ALLOWED.has(element.tagName)?element.tagName.toLowerCase():'span';
+    const child=document.createElement(tag);
+    if(element.tagName==='SPAN'){
+      if(/bold|[6-9]00/i.test(element.style.fontWeight))child.style.fontWeight='bold';
+      if(element.style.fontStyle==='italic')child.style.fontStyle='italic';
+      if(element.style.textDecoration.includes('underline'))child.style.textDecoration='underline';
+    }
+    if(tag==='a'){
+      const href=element.getAttribute('href')||'';
+      if(/^https:\/\//i.test(href)){(child as HTMLAnchorElement).href=href;(child as HTMLAnchorElement).rel='noopener noreferrer';(child as HTMLAnchorElement).target='_blank';}
+      else {Array.from(element.childNodes).forEach(c=>append(c,host));return;}
+    }
+    Array.from(element.childNodes).forEach(c=>append(c,child));
+    host.appendChild(child);
+  };
+  Array.from(parsed.body.childNodes).forEach(n=>append(n,frag));
+  return frag;
+}
+
 type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
 const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
 const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
@@ -105,10 +135,16 @@ export default function MnCmsLive(){
           const matched=texts.find(r=>normalize(original)===normalize(r.source)||normalize(original)===normalize(r.value));
           if(!matched||normalize(original)===normalize(matched.value))continue;
           if(matched.value===HIDDEN){el.style.display='none';continue;}
-          if(!/[\n*]|__|\[.+\]\(https:\/\//.test(matched.value)){
+          if(matched.value.startsWith(RICH_PREFIX)){
+            const wrapper=document.createElement('span');
+            wrapper.dataset.mnCmsRendered='1';
+            wrapper.dataset.mnCmsSource=matched.source;
+            wrapper.dataset.mnCmsValue=matched.value;
+            wrapper.appendChild(safeRichNodes(matched.value.slice(RICH_PREFIX.length)));
+            node.parentNode?.replaceChild(wrapper,node);
+          }else if(!/[\n*]|__|\[.+\]\(https:\/\//.test(matched.value)){
             (node as Text).data=matched.value;
           }else{
-            // Distinguish CMS generated markup so MutationObserver never re-wraps it.
             const wrapper=document.createElement('span');
             wrapper.dataset.mnCmsRendered='1';
             wrapper.dataset.mnCmsSource=matched.source;

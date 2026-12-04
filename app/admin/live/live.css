@@ -22,3 +22,10 @@
 /* Logo + font controls */
 .mnlive-sidebar button.mnlive-logo-action{background:#214959;border:1px solid #568391;color:white;font-weight:700;margin:9px 0}
 .mnlive-logo-note{padding:10px;border:1px solid #cddce3;background:#eff8fb;border-radius:8px;font-size:12px;color:#2a5064}
+
+/* Actual WYSIWYG editing - shows bold/italic/underline without markdown markers */
+.mnlive-wysiwyg{min-height:200px;max-height:450px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid #b9cad6;border-radius:9px;outline:none;line-height:1.55;background:#fff;color:#102938}
+.mnlive-wysiwyg:focus{border-color:#28759d;box-shadow:0 0 0 2px rgba(40,117,157,.12)}
+.mnlive-wysiwyg strong,.mnlive-wysiwyg b{font-weight:800}
+.mnlive-wysiwyg ul,.mnlive-wysiwyg ol{padding-left:24px;margin:8px 0}
+.mnlive-wysiwyg a{color:#0d6da1;text-decoration:underline}
