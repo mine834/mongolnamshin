@@ -1,4 +1,5 @@
 'use client';
+import MnBrandEditor from '../../../components/MnBrandEditor';
 import { useState, useRef, useEffect } from 'react';
 import './live.css';
 
@@ -209,7 +210,8 @@ export default function LiveAdmin(){
       <div className="mnlive-message" role="status">{message}</div>
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
-        <div className="mnlive-edit"><h2>Засварлах</h2><button type="button" data-mn-logo-action="editor" className="mnlive-logo-editor-button" onClick={()=>{
+        <div className="mnlive-edit"><h2>Засварлах</h2>
+          <MnBrandEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/> {/* MN BRAND STANDALONE EDITOR */}<button type="button" data-mn-logo-action="editor" className="mnlive-logo-editor-button" onClick={()=>{
           const existing=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE);
           selectItem({kind:'image',source:LOGO_SOURCE,value:existing?.value||'',description:'Header-ийн лого'});
           setMessage('Логоны зургаа оруулаад “Хадгалах” дарна.');

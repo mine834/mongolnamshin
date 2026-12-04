@@ -40,3 +40,22 @@
 /* MN LOGO PICKER IN EDIT PANEL 20261204 */
 .mnlive-edit .mnlive-logo-editor-button{display:block;width:100%;margin:8px 0 12px;padding:13px 14px;border:1px solid #b7cbd4;border-radius:9px;background:#e9f3f6;color:#092b3e;font-weight:700;text-align:left;cursor:pointer}
 .mnlive-edit .mnlive-logo-editor-button:hover{background:#dcebf0}
+
+/* MN BRAND EDITOR — standalone and reversible */
+.mn-brand-editor{padding:12px;border:1px solid #c9d8df;border-radius:10px;background:#f4f8fa;margin:12px 0 16px;color:#102b3b}
+.mn-brand-editor-toggle{background:none;border:0;padding:4px 0 10px;font-size:14px;font-weight:750;color:#102b3b;cursor:pointer;text-align:left;width:100%}
+.mn-brand-editor-fields{display:grid;gap:10px}
+.mn-brand-editor-fields label{font-size:12px;font-weight:700}
+.mn-brand-editor-fields input:not([type=file]){border:1px solid #c0d1da;border-radius:7px;padding:9px;width:100%;font:inherit;background:#fff;color:#102b3b}
+.mn-brand-editor-fields input[type=file]{font-size:11px;max-width:100%}
+.mn-brand-editor-preview{display:flex;align-items:center;gap:12px;border:1px dashed #bdcfd8;padding:10px;border-radius:8px;background:#fff}
+.mn-brand-editor-preview img,.mn-brand-editor-preview span{width:46px;height:46px;border-radius:50%;object-fit:contain;flex-shrink:0}
+.mn-brand-editor-preview span{display:grid;place-items:center;background:#0b2638;color:white}
+.mn-brand-editor-preview small{font-size:11px;color:#667f8c}
+.mn-brand-editor-save{background:#082c40!important;color:#fff!important;border:0;border-radius:7px;padding:11px;cursor:pointer}
+.mn-brand-editor-save:disabled{opacity:.5}
+.mn-brand-editor-notice{font-size:12px;line-height:1.4;margin:0}
+/* Existing CSS-generated round MN symbol disappears only after an uploaded image exists */
+.mn .navrow a.brand.mn-brand-runtime-has-image::before{display:none!important}
+.mn-brand-runtime-image{display:inline-block;width:36px;height:36px;object-fit:contain;border-radius:50%;vertical-align:middle;margin-right:10px;flex-shrink:0}
+.nm-site a.nm-logo .mn-brand-runtime-image{width:36px;height:36px}
