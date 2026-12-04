@@ -6,6 +6,13 @@ type Item={kind:'text'|'image';source:string;value:string;description:string};
 type StyleData={x:number;y:number;fontSize:number;align:'left'|'center'|'right';color:string;fontFamily:string;fontWeight:number;lineHeight:number};
 const defaultStyle:StyleData={x:0,y:0,fontSize:0,align:'left',color:'',fontFamily:'inherit',fontWeight:0,lineHeight:0};
 const LOGO_SOURCE='__MN_GLOBAL_HEADER_LOGO_V1__';
+const ICON_SLOTS=[
+  ['contact-email','✉ Имэйл'],['contact-phone','☎ Утас'],['contact-location','⌖ Байршил'],
+  ['why-1','01 · Үйл ажиллагааны эхлэл'],['why-2','02 · Монгол–БНСУ'],
+  ['why-3','03 · Good Morning Tour'],['why-4','04 · OGCT LLC']
+] as const;
+const iconSource=(id:string)=>`__MN_GLOBAL_ICON_V1__:${id}`;
+const globalImage=(source:string)=>source===LOGO_SOURCE||source.startsWith('__MN_GLOBAL_ICON_V1__:');
 const FONT_OPTIONS=['inherit','Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
 const STYLE_PREFIX='__MN_STYLE_V2__:';
 // Rich text is stored as sanitized HTML with an explicit version marker.
@@ -80,7 +87,7 @@ export default function LiveAdmin(){
   const [refresh,setRefresh]=useState(0);
   const [loaded,setLoaded]=useState(false);
   const [records,setRecords]=useState<Array<{kind:string;source:string;value:string}>>([]);
-  useEffect(()=>{let cancelled=false;const fetchRows=async(route:string,language:string)=>{const r=await fetch(`/api/cms?${new URLSearchParams({route,lang:language})}`,{cache:'no-store'});const d=await r.json();return d.ok&&Array.isArray(d.records)?d.records:[];};void Promise.all([fetchRows(path,lang),fetchRows('/','mn')]).then(([local,global])=>{if(!cancelled)setRecords([...local,...global.filter((r:{kind:string;source:string})=>r.kind==='image'&&r.source===LOGO_SOURCE)]);}).catch(()=>{if(!cancelled)setRecords([]);});return()=>{cancelled=true;};},[path,lang,refresh]);
+  useEffect(()=>{let cancelled=false;const fetchRows=async(route:string,language:string)=>{const r=await fetch(`/api/cms?${new URLSearchParams({route,lang:language})}`,{cache:'no-store'});const d=await r.json();return d.ok&&Array.isArray(d.records)?d.records:[];};void Promise.all([fetchRows(path,lang),fetchRows('/','mn')]).then(([local,global])=>{if(!cancelled)setRecords([...local,...global.filter((r:{kind:string;source:string})=>r.kind==='image'&&globalImage(r.source))]);}).catch(()=>{if(!cancelled)setRecords([]);});return()=>{cancelled=true;};},[path,lang,refresh]);
   function styleFor(source:string):StyleData{
     const record=records.find(r=>r.kind==='format'&&r.source===styleSource(source));
     if(!record)return {...defaultStyle};
@@ -111,8 +118,13 @@ export default function LiveAdmin(){
   }
   function selectAndStyle(item:Item){selectItem(item);}
   function editLogo(){
-    const value=records.find(r=>r.kind==='image'&&r.source===LOGO_SOURCE)?.value||'';
+    const value=records.find(r=>r.kind==='image'&&globalImage(r.source))?.value||'';
     selectItem({kind:'image',source:LOGO_SOURCE,value,description:'Сайтын үндсэн лого (бүх хуудас)'});
+  }
+  function editIcon(id:string,label:string){
+    const source=iconSource(id);
+    const value=records.find(r=>r.kind==='image'&&r.source===source)?.value||'';
+    selectItem({kind:'image',source,value,description:`Icon — ${label}`});
   }
   function actualSource(kind:'text'|'image',value:string){return records.find(r=>r.kind===kind && (kind==='text'?clean(r.value)===clean(value):r.value===value))?.source||value;}
   useEffect(()=>{localStorage.setItem('mn-lang',lang);setLoaded(false);setRefresh(v=>v+1);},[lang,path]);
@@ -153,7 +165,7 @@ export default function LiveAdmin(){
     setSaving(true);
     try{
       const valueToSave=selected.kind==='text' ? RICH_PREFIX+safeRichMarkup(richRef.current?.innerHTML||'') : editing;
-      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:selected.source===LOGO_SOURCE?'/':path,lang:selected.source===LOGO_SOURCE?'mn':lang,kind:selected.kind,source:selected.source,value:valueToSave})});
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:globalImage(selected.source)?'/':path,lang:globalImage(selected.source)?'mn':lang,kind:selected.kind,source:selected.source,value:valueToSave})});
       const d=await r.json();
       if(!d.ok)throw new Error(d.error||'Хадгалалт амжилтгүй.');
       if(selected.kind==='text'){
@@ -171,7 +183,7 @@ export default function LiveAdmin(){
     if(!window.confirm('Сонгосон мэдээллийг сайт дээрээс нуух уу? Дараа нь “Нуусан зүйлс”-ээс сэргээж болно.'))return;
     setSaving(true);
     try{
-      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:path,lang,kind:selected.kind,source:selected.source,value:HIDDEN})});
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',route:globalImage(selected.source)?'/':path,lang:globalImage(selected.source)?'mn':lang,kind:selected.kind,source:selected.source,value:HIDDEN})});
       const d=await r.json();if(!d.ok)throw new Error(d.error||'Нууж чадсангүй.');
       setSelected(null);setEditing('');setMessage('✓ Сайт дээрээс нуусан. “Нуусан зүйлс”-ээс сэргээх боломжтой.');setRefresh(v=>v+1);
     }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
@@ -181,7 +193,7 @@ export default function LiveAdmin(){
     if(saving||!authenticated)return;
     setSaving(true);
     try{
-      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore',route:path,lang,kind,source})});
+      const r=await fetch('/api/cms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'restore',route:globalImage(source)?'/':path,lang:globalImage(source)?'mn':lang,kind,source})});
       const d=await r.json();if(!d.ok)throw new Error(d.error||'Сэргээж чадсангүй.');
       setMessage('✓ Буцааж сэргэлээ. Preview-г шинэчилж шалга.');setRefresh(v=>v+1);
     }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
@@ -205,6 +217,10 @@ export default function LiveAdmin(){
       <a href="/admin">← Үндсэн админ</a>
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
       <button type="button" className="mnlive-logo-action" onClick={editLogo}>◉ Лого зураг солих</button>
+      <div className="mnlive-icon-group">
+        <strong>Icon / Зураг солих</strong>
+        {ICON_SLOTS.map(([id,label])=><button type="button" key={id} onClick={()=>editIcon(id,label)}>{label}</button>)}
+      </div>
       {pages.map(([p,label])=><button key={p} className={path===p?'active':''} onClick={()=>{setPath(p);setSelected(null);}}>{label}</button>)}
       <label>Хэл</label><div className="mnlive-lang">{(['mn','en','ko'] as const).map(l=><button key={l} className={lang===l?'active':''} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div>
     </aside>
@@ -213,7 +229,7 @@ export default function LiveAdmin(){
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         <div className="mnlive-edit"><h2>Засварлах</h2>{selected?<><p>Сонгосон: {selected.kind==='text'?'Бичвэр':'Зураг'} · {selected.description}</p>
-          <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source===LOGO_SOURCE?'Header-ийн үндсэн зураг (одоо MN тэмдэг)':selected.source}</div>
+          <label>Одоогийн мэдээлэл</label><div className="mnlive-original">{selected.source===LOGO_SOURCE?'Header-ийн үндсэн зураг (одоогийн MN тэмдэг)':selected.source.startsWith('__MN_GLOBAL_ICON_V1__:')?selected.description:selected.source}</div>
           <label>Шинэ утга</label>{selected.kind==='text'?<>
           <div className="mnlive-rich-toolbar" aria-label="Бичвэрийн хэрэгсэл">
             <button type="button" title="Тод" onMouseDown={e=>e.preventDefault()} onClick={()=>richCommand('bold')}><strong>B</strong></button>
@@ -238,7 +254,7 @@ export default function LiveAdmin(){
               <button type="button" onClick={()=>setStyle({...defaultStyle})}>Байрлал тэглэх</button>
             </div>
           </div>
-          </>:<>{selected.source===LOGO_SOURCE&&<div className="mnlive-logo-note">Лого зураг сонгоод доорх “Хадгалах” товчийг дарна. Нүүр болон бусад хуудасны дээд цэсэнд ижил зураг гарна.</div>}<input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
+          </>:<>{globalImage(selected.source)&&<div className="mnlive-logo-note">PNG, JPG эсвэл WEBP зураг оруулаад “Хадгалах” дарна. Сонгосон лого/icon-ы хуучин тэмдэгт зурагтай солигдоно.</div>}<input value={editing} onChange={e=>setEditing(e.target.value)} placeholder="Зургийн URL"/><label className="mnlive-upload">Зураг оруулах<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);}}/></label></>}
           <button className="mnlive-primary" disabled={!authenticated||saving||(selected.kind==='image'&&!editing.trim())} onClick={()=>void save()}>{saving?'Хадгалж байна…':'Хадгалах'}</button>
           <button onClick={()=>{setSelected(null);setEditing('');}}>Болих</button>
           <button className="mnlive-danger" disabled={!authenticated||saving} onClick={()=>void hideSelected()}>Устгах (нуух)</button>
