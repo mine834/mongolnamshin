@@ -740,3 +740,21 @@
   border-color:rgba(56,173,144,.32) !important;
 }
 /* END MN LOGO PALETTE 20261206 */
+
+/* BEGIN MN FULL BRAND PALETTE V2 */
+html body .nm-site.nm-site {
+ --night:#050914!important;--navy:#101a45!important;--cream:#101a45!important;
+ --gold:#38ad90!important;--mn-brand-blue:#203183;--mn-brand-green:#38ad90;
+ background:#050914!important;color:#f5f9ff!important;
+}
+html body .nm-site.nm-site :is(.nm-nav,.nm-footer){background:#050914!important;border-color:rgba(56,173,144,.3)!important;color:#f5f9ff!important}
+html body .nm-site.nm-site :is(.nm-section,.nm-night,.nm-cream,.nm-expedition-section,.nm-expedition-feature,.nm-timeline,.nm-contact-section,.nm-services){background-color:#050914!important;color:#f5f9ff!important}
+html body .nm-site.nm-site .nm-subhero{background-color:#101a45!important;color:#f5f9ff!important}
+html body .nm-site.nm-site :is(.nm-overline,.nm-eyebrow,.nm-tourcard-type,.nm-footer-contact svg){color:#38ad90!important}
+html body .nm-site.nm-site :is(.nm-card,.nm-tourcard,.nm-service-row,.nm-timeline-item,.nm-detail,.nm-cta,.nm-expedition-feature-card){background-color:#101a45!important;border-color:rgba(56,173,144,.33)!important;color:#f5f9ff!important;box-shadow:none!important}
+html body .nm-site.nm-site :is(.nm-muted,.nm-card p,.nm-detail p,.nm-section-header p,.nm-timeline-item p){color:#b9c8df!important}
+html body .nm-site.nm-site :is(.nm-btn,.nm-pill.selected){background:#38ad90!important;border-color:#38ad90!important;color:#061424!important}
+html body .nm-site.nm-site :is(.nm-btn-outline,.nm-pill:not(.selected)){background:#101a45!important;color:#f5f9ff!important;border-color:rgba(56,173,144,.42)!important}
+html body .nm-site.nm-site :is(.nm-about-submenu,.nm-about-dropdown[open] .nm-about-submenu){background:#101a45!important;border-color:rgba(56,173,144,.32)!important}
+html body .nm-site.nm-site :is(.nm-footer-bottom,.nm-footer-main){border-color:rgba(56,173,144,.25)!important}
+/* END MN FULL BRAND PALETTE V2 */
