@@ -601,3 +601,76 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
     width: calc(100% - 8px);
   }
 }
+
+/* BEGIN MN LOGO PALETTE 20261206 */
+/* Scope to the public homepage only. Live editor/admin is not restyled. */
+.mn {
+  --mn-logo-blue: #203183;
+  --mn-logo-green: #38ad90;
+  --mn-logo-deep: #080e26;
+  --mn-logo-surface: #101b46;
+  --mn-logo-surface-raised: #17275a;
+  --mn-gold: #38ad90;
+  --ink: #eaf2ff;
+  --navy: #101b46;
+  --clay: #38ad90;
+  background: #080e26 !important;
+  color: #eaf2ff;
+}
+.mn .nav, .mn .navbar, .mn .site-header, .mn header:has(.navlinks) {
+  background: rgba(8, 14, 38, .94) !important;
+  border-color: rgba(56,173,144,.25) !important;
+}
+.mn .hero {
+  background-color: #080e26 !important;
+}
+/* Keep existing airplane photograph; use a blue-tinted cinematic overlay. */
+.mn .hero::after {
+  background: linear-gradient(90deg,rgba(8,14,38,.64) 0%,rgba(16,27,70,.24) 53%,rgba(8,14,38,.38) 100%) !important;
+  pointer-events: none;
+}
+.mn .hero .eyebrow, .mn .eyebrow,
+.mn .mn-cinema-feature-copy .eyebrow,
+.mn .mn-cinema-photo-label {color:#38ad90 !important;}
+.mn .heroScrollArrow {color:#eaf2ff !important;}
+.mn .mn-cinema-feature, .mn .mn-cinema-feature-section,
+.mn .why-section, .mn .services, .mn .service-section,
+.mn .history-section, .mn .homeHistoryQuick,
+.mn .about, .mn .leader, .mn .group-structure,
+.mn .mn-journey, .mn .mn-cinema,
+.mn .featured-programme {
+  background-color:#080e26 !important;
+  color:#eaf2ff !important;
+}
+.mn .heading, .mn .history-head .heading,
+.mn .mn-journey-year, .mn .mn-journey-header .heading,
+.mn .mn-cinema-feature-copy h2,
+.mn .why-section h2 { color:#f7fbff !important; }
+.mn .mn-journey-header p, .mn .mn-journey-entry p,
+.mn .mn-cinema-feature-copy p, .mn .why-section p,
+.mn .about p, .mn .leader p {color:#b9c8de !important;}
+.mn .group-card, .mn .leader-card,
+.mn .history-highlight, .mn .mn-cinema-facts span {
+  background: #101b46 !important;
+  border-color:rgba(56,173,144,.34) !important;
+  color:#eaf2ff !important;
+  box-shadow:none !important;
+}
+.mn .group-card *, .mn .leader-card * {color:inherit;}
+.mn .mn-cinema-button, .mn .homeHistoryQuickAction a,
+.mn .pill:not(.ghost) {
+  background: #38ad90 !important;
+  border-color:#38ad90 !important;
+  color:#071a26 !important;
+}
+.mn .mn-cinema-button:hover, .mn .homeHistoryQuickAction a:hover,
+.mn .pill:not(.ghost):hover {background:#55c9aa !important;}
+.mn .footer {
+  background: #080e26 !important;
+  border-color: rgba(56,173,144,.24) !important;
+}
+.mn .footer .footer-mark, .mn .footer-contact-icon,
+.mn .footer .social-links {color:#38ad90 !important;border-color:#38ad90 !important;}
+.mn .footer a:hover {color:#63d5b7 !important;}
+/* Existing photograph panels keep their images; no content is hidden. */
+/* END MN LOGO PALETTE 20261206 */

@@ -674,3 +674,69 @@
   }
 }
 /* END MN HEADER HORIZONTAL V1 */
+
+/* BEGIN MN LOGO PALETTE 20261206 */
+/* Public subpages only; does not target /admin/live. */
+.nm-site {
+  --navy:#101b46;
+  --night:#080e26;
+  --cream:#101b46;
+  --gold:#38ad90;
+  background:#080e26 !important;
+  color:#eaf2ff;
+}
+.nm-site .nm-nav {
+  background:#080e26 !important;
+  border-color:rgba(56,173,144,.22) !important;
+}
+.nm-site .nm-menu a.active,
+.nm-site .nm-menu a:hover {border-bottom-color:#38ad90 !important;}
+.nm-site .nm-lang button.selected,
+.nm-site .nm-overline, .nm-site .nm-eyebrow,
+.nm-site .nm-tourcard-type {color:#38ad90 !important;}
+.nm-site .nm-subhero {
+  background-color:#101b46 !important;
+  color:#f8fbff !important;
+}
+.nm-site .nm-section,
+.nm-site .nm-night, .nm-site .nm-cream {
+  background-color:#080e26 !important;
+  color:#eaf2ff !important;
+}
+.nm-site .nm-section-title,
+.nm-site .nm-section h1, .nm-site .nm-section h2,
+.nm-site .nm-section h3 {color:#f8fbff;}
+.nm-site .nm-card, .nm-site .nm-tourcard,
+.nm-site .nm-service-row, .nm-site .nm-timeline-item,
+.nm-site .nm-detail, .nm-site .nm-cta {
+  background-color:#101b46 !important;
+  border-color:rgba(56,173,144,.28) !important;
+  color:#eaf2ff !important;
+  box-shadow:none !important;
+}
+.nm-site .nm-muted, .nm-site .nm-tourcard p,
+.nm-site .nm-section-header p, .nm-site .nm-detail p,
+.nm-site .nm-timeline-item p {color:#b9c8de !important;}
+.nm-site .nm-btn, .nm-site .nm-pill.selected {
+  background:#38ad90 !important;
+  border-color:#38ad90 !important;
+  color:#071a26 !important;
+}
+.nm-site .nm-btn:hover {background:#55c9aa !important;}
+.nm-site .nm-btn-outline {background:transparent !important;color:#eaf2ff !important;border-color:#38ad90 !important;}
+.nm-site .nm-pill:not(.selected) {background:#17275a !important;color:#eaf2ff !important;border-color:rgba(56,173,144,.35) !important;}
+.nm-site .nm-footer {
+  background:#080e26 !important;
+  border-color:rgba(56,173,144,.23) !important;
+  color:#eaf2ff !important;
+}
+.nm-site .nm-footer-main p, .nm-site .nm-footer-main span,
+.nm-site .nm-footer-bottom {color:#b9c8de !important;}
+.nm-site .nm-footer a:hover {color:#63d5b7 !important;}
+.nm-site .nm-footer-bottom {border-color:rgba(56,173,144,.24) !important;}
+.nm-site .nm-nav .nm-about-submenu,
+.nm-site .nm-nav .nm-about-dropdown[open] .nm-about-submenu {
+  background:#101b46 !important;
+  border-color:rgba(56,173,144,.32) !important;
+}
+/* END MN LOGO PALETTE 20261206 */
