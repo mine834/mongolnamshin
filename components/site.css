@@ -741,20 +741,24 @@
 }
 /* END MN LOGO PALETTE 20261206 */
 
-/* BEGIN MN FULL BRAND PALETTE V2 */
+/* BEGIN MN LIGHT LOGO BRAND 2026 */
 html body .nm-site.nm-site {
- --night:#050914!important;--navy:#101a45!important;--cream:#101a45!important;
+ --night:#fff!important;--navy:#203183!important;--cream:#f4f8fd!important;
  --gold:#38ad90!important;--mn-brand-blue:#203183;--mn-brand-green:#38ad90;
- background:#050914!important;color:#f5f9ff!important;
+ background:#fff!important;color:#172651!important;
 }
-html body .nm-site.nm-site :is(.nm-nav,.nm-footer){background:#050914!important;border-color:rgba(56,173,144,.3)!important;color:#f5f9ff!important}
-html body .nm-site.nm-site :is(.nm-section,.nm-night,.nm-cream,.nm-expedition-section,.nm-expedition-feature,.nm-timeline,.nm-contact-section,.nm-services){background-color:#050914!important;color:#f5f9ff!important}
-html body .nm-site.nm-site .nm-subhero{background-color:#101a45!important;color:#f5f9ff!important}
-html body .nm-site.nm-site :is(.nm-overline,.nm-eyebrow,.nm-tourcard-type,.nm-footer-contact svg){color:#38ad90!important}
-html body .nm-site.nm-site :is(.nm-card,.nm-tourcard,.nm-service-row,.nm-timeline-item,.nm-detail,.nm-cta,.nm-expedition-feature-card){background-color:#101a45!important;border-color:rgba(56,173,144,.33)!important;color:#f5f9ff!important;box-shadow:none!important}
-html body .nm-site.nm-site :is(.nm-muted,.nm-card p,.nm-detail p,.nm-section-header p,.nm-timeline-item p){color:#b9c8df!important}
-html body .nm-site.nm-site :is(.nm-btn,.nm-pill.selected){background:#38ad90!important;border-color:#38ad90!important;color:#061424!important}
-html body .nm-site.nm-site :is(.nm-btn-outline,.nm-pill:not(.selected)){background:#101a45!important;color:#f5f9ff!important;border-color:rgba(56,173,144,.42)!important}
-html body .nm-site.nm-site :is(.nm-about-submenu,.nm-about-dropdown[open] .nm-about-submenu){background:#101a45!important;border-color:rgba(56,173,144,.32)!important}
-html body .nm-site.nm-site :is(.nm-footer-bottom,.nm-footer-main){border-color:rgba(56,173,144,.25)!important}
-/* END MN FULL BRAND PALETTE V2 */
+html body .nm-site.nm-site :is(.nm-nav,.nm-footer) {background:#fff!important;color:#172651!important;border-color:#dce7f3!important;}
+html body .nm-site.nm-site :is(.nm-nav,.nm-footer) :is(a,button,p,span,small,li) {color:#203183;}
+html body .nm-site.nm-site :is(.nm-section,.nm-night,.nm-cream,.nm-expedition-section,.nm-expedition-feature,.nm-timeline,.nm-contact-section,.nm-services) {background-color:#fff!important;color:#172651!important;}
+html body .nm-site.nm-site :is(.nm-section,.nm-night,.nm-cream,.nm-timeline,.nm-contact-section,.nm-services) :is(h1,h2,h3,h4,p,li) {color:#172651;}
+html body .nm-site.nm-site :is(.nm-card,.nm-tourcard,.nm-service-row,.nm-timeline-item,.nm-detail,.nm-cta,.nm-expedition-feature-card) {background-color:#f4f8fd!important;border-color:#d8e4f2!important;color:#172651!important;box-shadow:none!important;}
+html body .nm-site.nm-site :is(.nm-card,.nm-detail,.nm-cta,.nm-expedition-feature-card) :is(h1,h2,h3,h4,p,span,li){color:#172651;}
+html body .nm-site.nm-site :is(.nm-overline,.nm-eyebrow,.nm-tourcard-type,.nm-footer-contact svg){color:#238b73!important;}
+html body .nm-site.nm-site :is(.nm-muted,.nm-card p,.nm-detail p,.nm-section-header p,.nm-timeline-item p){color:#5c6885!important;}
+html body .nm-site.nm-site :is(.nm-btn,.nm-pill.selected){background:#203183!important;border-color:#203183!important;color:#fff!important;}
+html body .nm-site.nm-site :is(.nm-btn-outline,.nm-pill:not(.selected)){background:#fff!important;color:#203183!important;border-color:#bfd0e8!important;}
+html body .nm-site.nm-site :is(.nm-about-submenu,.nm-about-dropdown[open] .nm-about-submenu){background:#fff!important;color:#172651!important;border-color:#d8e4f2!important;}
+html body .nm-site.nm-site .nm-subhero{background-color:#eef5fc!important;color:#172651!important;}
+html body .nm-site.nm-site .nm-subhero::after {background:rgba(255,255,255,.44)!important;}
+html body .nm-site.nm-site :is(.nm-footer-bottom,.nm-footer-main){border-color:#dce7f3!important;}
+/* END MN LIGHT LOGO BRAND 2026 */

@@ -675,33 +675,30 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
 /* Existing photograph panels keep their images; no content is hidden. */
 /* END MN LOGO PALETTE 20261206 */
 
-/* BEGIN MN FULL BRAND PALETTE V2 */
-/* Brand: #203183 royal blue; #38ad90 turquoise green; white; deep near-black. */
+/* BEGIN MN LIGHT LOGO BRAND 2026 */
+/* Light corporate system: navy logo blue, fresh logo green, white. */
+html { color-scheme: light; }
 html body .mn.mn {
-  --mn-night:#050914 !important; --mn-gold:#38ad90 !important;
-  --ink:#f5f9ff !important; --navy:#101a45 !important;
-  --clay:#38ad90 !important; --muted:#aab9d0 !important;
-  --mn-brand-blue:#203183; --mn-brand-green:#38ad90;
-  color:#f5f9ff !important;
-  background:#050914 !important;
+ --mn-night:#fff!important; --mn-gold:#38ad90!important;
+ --ink:#172651!important; --navy:#203183!important;
+ --clay:#38ad90!important; --muted:#5c6885!important;
+ --mn-brand-blue:#203183; --mn-brand-green:#38ad90;
+ background:#fff!important;color:#172651!important;
 }
-html body .mn.mn :is(.navbox,.footer){background:#050914!important;border-color:rgba(56,173,144,.24)!important}
-html body .mn.mn :is(.hero,.services-showcase,.why-section,.mn-cinema-feature,.featured-programme,.history-section,.homeHistoryQuick,.about,.leader,.mn-journey,.mn-cinema){background-color:#050914!important;color:#f5f9ff!important}
-html body .mn.mn .hero{background-color:#050914!important}
-html body .mn.mn .hero::after{background:linear-gradient(90deg,rgba(3,8,25,.76),rgba(23,35,85,.26) 52%,rgba(5,9,20,.54))!important;pointer-events:none}
-html body .mn.mn .hero :is(.eyebrow,.hero-dot),
-html body .mn.mn :is(.eyebrow,.why-card-label,.widget-label,.service-card-caption,.mn-cinema-photo-label,.mn-cinema-feature-copy .eyebrow,.services-head .eyebrow,.mn-journey-header .eyebrow){color:#38ad90!important}
-html body .mn.mn .services-showcase{background:linear-gradient(180deg,#050914,#0b1540 52%,#050914)!important}
-html body .mn.mn :is(.services-marquee,.services-track){background-color:transparent!important}
-html body .mn.mn :is(.service-slide,.service-widget,.group-card,.leader-card,.history-highlight,.why-float,.mn-cinema-facts span){background:linear-gradient(145deg,#111b44,#080f2a)!important;border-color:rgba(56,173,144,.35)!important;color:#f5f9ff!important;box-shadow:none!important}
-html body .mn.mn .why-scene{background:radial-gradient(ellipse at 80% 95%,rgba(32,49,131,.48),transparent 60%),linear-gradient(130deg,#070e24,#101a45)!important;border-color:rgba(56,173,144,.25)!important}
-html body .mn.mn :is(.mn-cinema-feature,.mn-cinema-feature-grid){background-color:#050914!important}
-html body .mn.mn :is(.mn-cinema-facts,.mn-cinema-note,.business-intro,.services-head p,.why-intro p,.why-card-caption){color:#bfccdf!important}
-html body .mn.mn :is(.mn-cinema-button,.pill:not(.ghost),.homeHistoryQuickAction a){background:#38ad90!important;border-color:#38ad90!important;color:#061424!important}
-html body .mn.mn :is(.mn-cinema-button:hover,.pill:not(.ghost):hover){background:#55c8ac!important}
-html body .mn.mn :is(.footer-contact-icon,.social-icon,.heroScrollArrow){color:#38ad90!important}
-html body .mn.mn .footer :is(a:hover,.social-links:hover){color:#38ad90!important}
-/* Ticker brand names stay light, never copper; the label alone is green */
-html body .mn.mn :is(.mn-brand-marquee,.brand-marquee,.brand-ticker,.services-brand-strip,.brand-strip){background:#050914!important;border-color:#203183!important;color:#e9f0ff!important}
-html body .mn.mn :is(.mn-brand-marquee,.brand-marquee,.brand-ticker,.services-brand-strip,.brand-strip) :is(.eyebrow,.label,small){color:#38ad90!important}
-/* END MN FULL BRAND PALETTE V2 */
+html body .mn.mn :is(.navbox,.footer) { background:#fff!important; color:#172651!important; border-color:#e2e9f4!important; }
+html body .mn.mn :is(.navbox,.footer) :is(a,button,p,span,small,li) { color:#203183; }
+html body .mn.mn :is(.services-showcase,.why-section,.mn-cinema-feature,.featured-programme,.history-section,.homeHistoryQuick,.about,.leader,.mn-journey,.mn-cinema,.services-brand-strip,.mn-brand-marquee,.brand-marquee,.brand-ticker,.brand-strip) { background:#fff!important;color:#172651!important; }
+html body .mn.mn :is(.services-showcase,.why-section,.history-section,.homeHistoryQuick,.mn-cinema-feature,.featured-programme,.about,.leader,.mn-journey) :is(h1,h2,h3,h4,p,span,li) {color:#172651;}
+html body .mn.mn :is(.service-slide,.service-widget,.group-card,.leader-card,.history-highlight,.why-float,.mn-cinema-facts span,.why-scene) {background:#f4f8fd!important;color:#172651!important;border-color:#d8e4f2!important;box-shadow:none!important;}
+html body .mn.mn :is(.eyebrow,.why-card-label,.widget-label,.service-card-caption,.mn-cinema-photo-label,.mn-cinema-feature-copy .eyebrow,.mn-journey-header .eyebrow) {color:#238b73!important;}
+html body .mn.mn :is(.mn-cinema-button,.pill:not(.ghost),.homeHistoryQuickAction a) {background:#203183!important;border-color:#203183!important;color:#fff!important;}
+html body .mn.mn :is(.mn-cinema-button:hover,.pill:not(.ghost):hover) {background:#3049a3!important;}
+html body .mn.mn :is(.mn-brand-marquee,.brand-marquee,.brand-ticker,.services-brand-strip,.brand-strip) {background:#f3f7fc!important;border-color:#d8e4f2!important;color:#203183!important;}
+html body .mn.mn :is(.mn-brand-marquee,.brand-marquee,.brand-ticker,.services-brand-strip,.brand-strip) :is(a,strong,span) {color:#203183!important;}
+/* Preserve airplane photography; eliminate dark/cinematic wash. */
+html body .mn.mn .hero { background-color:#eaf2f9!important;color:#172651!important; }
+html body .mn.mn .hero::after { background:linear-gradient(90deg,rgba(245,250,255,.72) 0%,rgba(244,249,255,.40) 48%,rgba(255,255,255,.14) 100%)!important;pointer-events:none; }
+html body .mn.mn .hero :is(h1,h2,p,.hero-brand,.eyebrow,.heroScrollArrow) {color:#172651!important;}
+html body .mn.mn .hero :is(.hero-dot,.eyebrow) {color:#238b73!important;}
+html body .mn.mn :is(.footer-contact-icon,.social-icon) {color:#238b73!important;}
+/* END MN LIGHT LOGO BRAND 2026 */
