@@ -982,3 +982,16 @@ html body .mn.mn .why-float .why-icon svg * {
 }
 
 /* MN FEATURE ICON FIX END */
+
+
+/* MN SYMBOL COLOR FIX START */
+
+/* Дөрвөн картын тэмдэглэгээ */
+html body .mn.mn .why-floating-cards .why-symbol {
+  background: #24358B !important;
+  color: #FFFFFF !important;
+  border-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* MN SYMBOL COLOR FIX END */
