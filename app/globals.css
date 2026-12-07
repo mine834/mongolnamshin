@@ -995,3 +995,75 @@ html body .mn.mn .why-floating-cards .why-symbol {
 }
 
 /* MN SYMBOL COLOR FIX END */
+
+
+/* MN SHARED HEADER FOOTER START */
+
+/* БҮХ ДОТООД ХУУДАСНЫ HEADER */
+
+html body .nm-site :is(
+  .nm-header,
+  .nm-site-header,
+  .site-header,
+  .navbar
+) {
+  background: #ffffff !important;
+}
+
+/* Navigation links */
+html body .nm-site header nav a,
+html body .nm-site header nav button,
+html body .nm-site header nav summary,
+html body .nm-site .nm-nav a,
+html body .nm-site .nm-nav button,
+html body .nm-site .nm-nav summary {
+  color: #24358B !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+/* Active navigation */
+html body .nm-site header nav [aria-current="page"],
+html body .nm-site .nm-nav [aria-current="page"] {
+  color: #238B73 !important;
+  -webkit-text-fill-color: #238B73 !important;
+}
+
+/* HEADER HOVER */
+html body .nm-site header nav a:hover,
+html body .nm-site .nm-nav a:hover {
+  color: #238B73 !important;
+  -webkit-text-fill-color: #238B73 !important;
+}
+
+/* БҮХ ДОТООД ХУУДАСНЫ FOOTER */
+
+html body .nm-site footer {
+  background: #ffffff !important;
+  color: #24358B !important;
+  border-color: #D8E4F2 !important;
+}
+
+/* Footer текст */
+html body .nm-site footer :is(
+  h1,h2,h3,h4,h5,h6,
+  p,a,span,li,small,strong,label
+) {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* Footer link hover */
+html body .nm-site footer a:hover {
+  color: #238B73 !important;
+  -webkit-text-fill-color: #238B73 !important;
+}
+
+/* Footer bottom divider */
+html body .nm-site footer .footbottom {
+  border-color: #D8E4F2 !important;
+}
+
+/* MN SHARED HEADER FOOTER END */
