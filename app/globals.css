@@ -1343,3 +1343,49 @@ html body .nm-site .nm-about-message > div:last-child p {
 }
 
 /* MN DIRECTOR FINAL END */
+
+
+/* MN ABOUT OVERVIEW LAYOUT START */
+
+/* Зураг ба бичгийг дээд талаас зэрэгцүүлэх */
+html body .nm-site .nm-info-grid {
+  align-items: start !important;
+}
+
+/* Баруун талын бүх агуулгыг дээд хэсэгт байрлуулах */
+html body .nm-site .nm-info-grid > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  align-self: start !important;
+  gap: 0 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Жижиг гарчиг */
+html body .nm-site .nm-info-grid .nm-eyebrow {
+  margin: 0 0 10px !important;
+  color: #238B73 !important;
+}
+
+/* Үндсэн гарчиг */
+html body .nm-site .nm-info-grid .nm-section-title {
+  margin: 0 0 14px !important;
+  color: #24358B !important;
+}
+
+/* Тайлбарууд */
+html body .nm-site .nm-info-grid .nm-muted {
+  margin: 0 0 10px !important;
+  color: #334155 !important;
+  opacity: 1 !important;
+}
+
+/* Товчны байрлал */
+html body .nm-site .nm-info-grid .nm-btn {
+  margin-top: 12px !important;
+}
+
+/* MN ABOUT OVERVIEW LAYOUT END */
