@@ -162,3 +162,120 @@
 }
 
 /* MN LIVE VERTICAL LAYOUT END */
+
+
+/* MN ADMIN REDESIGN START */
+
+.mnlive {
+  grid-template-columns: 230px minmax(0, 1fr) !important;
+  background: #F4F7FA !important;
+  color: #102E42 !important;
+  min-height: 100vh;
+}
+
+/* Зүүн цэс */
+.mnlive-sidebar {
+  background: #092638 !important;
+  padding: 25px 15px !important;
+  gap: 9px !important;
+}
+
+.mnlive-sidebar button {
+  border-radius: 10px !important;
+  padding: 13px 15px !important;
+  font-weight: 500;
+}
+
+.mnlive-sidebar button.active {
+  background: #24358B !important;
+  color: white !important;
+}
+
+/* Үндсэн агуулга */
+.mnlive-content {
+  padding: 28px clamp(16px, 3vw, 44px) !important;
+  min-width: 0;
+}
+
+/* Preview дээр, editor доор */
+.mnlive-stage {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 24px !important;
+  align-items: start !important;
+}
+
+.mnlive-browser {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  height: 72vh !important;
+  min-height: 450px !important;
+  background: white !important;
+  border: 1px solid #D8E4F2 !important;
+  border-radius: 16px !important;
+}
+
+.mnlive-edit {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  background: white !important;
+  border: 1px solid #D8E4F2 !important;
+  border-radius: 16px !important;
+  padding: clamp(18px, 3vw, 32px) !important;
+  box-shadow: 0 4px 18px rgba(16,46,66,.04);
+  box-sizing: border-box;
+}
+
+/* Input, textarea */
+.mnlive-edit input,
+.mnlive-edit textarea,
+.mnlive-edit select {
+  background: #FFFFFF !important;
+  color: #102E42 !important;
+  border: 1px solid #CBD8E5 !important;
+  border-radius: 9px !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.mnlive-edit input:focus,
+.mnlive-edit textarea:focus,
+.mnlive-edit select:focus {
+  outline: 2px solid #A8B9E9;
+  outline-offset: 1px;
+}
+
+/* Хадгалах товч */
+.mnlive-edit .mnlive-primary,
+.mnlive-edit .mn-brand-editor-save {
+  background: #24358B !important;
+  color: #FFFFFF !important;
+  border-radius: 9px !important;
+}
+
+/* Mobile */
+@media (max-width: 980px) {
+  .mnlive {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .mnlive-sidebar {
+    position: static;
+    min-height: auto !important;
+  }
+
+  .mnlive-content {
+    padding: 16px !important;
+  }
+
+  .mnlive-browser {
+    height: 55vh !important;
+    min-height: 320px !important;
+  }
+}
+
+/* MN ADMIN REDESIGN END */
