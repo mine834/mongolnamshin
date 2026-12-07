@@ -295,7 +295,7 @@ export default function LiveAdmin(){
   }
   return <div className="mnlive">
     <aside className="mnlive-sidebar">
-      <a href="/admin">← Үндсэн админ</a>
+      
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
 {pages.map(([p,label])=><button key={p} className={path===p?'active':''} onClick={()=>{setPath(p);setSelected(null);}}>{label}</button>)}
       <label>Хэл</label><div className="mnlive-lang">{(['mn','en','ko'] as const).map(l=><button key={l} className={lang===l?'active':''} onClick={()=>setLang(l)}>{l.toUpperCase()}</button>)}</div>
