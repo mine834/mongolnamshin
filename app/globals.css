@@ -801,3 +801,37 @@ footer li {
 .bg-gray-50 .text-white {
   color: var(--mn-heading);
 }
+
+
+/* MN CONTRAST FIX START */
+
+/* Цайвар background-тай хэсгүүд */
+main section:not(.dark):not(.dark-section) {
+  --mn-heading: #14264B;
+  --mn-green: #087344;
+  --mn-body: #334155;
+}
+
+/* Цагаан болон хэт цайвар гарчиг */
+main section:not(.dark):not(.dark-section)
+:is(h1, h2, h3, h4).text-white,
+main section:not(.dark):not(.dark-section)
+:is(h1, h2, h3, h4).text-slate-50,
+main section:not(.dark):not(.dark-section)
+:is(h1, h2, h3, h4).text-gray-50 {
+  color: #14264B !important;
+}
+
+/* Цайвар тайлбарууд */
+main section:not(.dark):not(.dark-section)
+:is(p, span).text-white,
+main section:not(.dark):not(.dark-section)
+:is(p, span).text-white\/50,
+main section:not(.dark):not(.dark-section)
+:is(p, span).text-white\/60,
+main section:not(.dark):not(.dark-section)
+:is(p, span).text-white\/70 {
+  color: #334155 !important;
+}
+
+/* MN CONTRAST FIX END */
