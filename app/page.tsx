@@ -374,7 +374,7 @@ export default function Home() {
         <div className="wrap hero-inner mn-editorial-hero-inner">
           <div className="mn-editorial-hero-copy">
             <div className="eyebrow">{d.heroTop}</div>
-            <h1 id="hero-title" className="mn-editorial-hero-title">Mongol Namshin</h1>
+            <h1 id="hero-title" className="text-[#14264B] mn-editorial-hero-title">Mongol Namshin</h1>
             <p className="mn-editorial-hero-description">{d.heroText}</p>
           </div>
         </div>
@@ -411,7 +411,7 @@ export default function Home() {
         <div className="wrap mn-cinema-feature-grid">
           <div className="mn-cinema-feature-copy">
             <div className="eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
-            <h2 className="heading" id="mn-feature-heading">{lang === "mn" ? "Аяллаас илүү туршлага." : lang === "en" ? "More than a journey." : "여행 그 이상의 경험."}</h2>
+            <h2 className="text-[#14264B] heading" id="mn-feature-heading">{lang === "mn" ? "Аяллаас илүү туршлага." : lang === "en" ? "More than a journey." : "여행 그 이상의 경험."}</h2>
             <div className="mn-cinema-feature-rule" />
             <h3>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
             <p>{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
@@ -431,7 +431,7 @@ export default function Home() {
       <section className="content services-showcase" id="services">
         <div className="wrap services-head">
           <div className="eyebrow">{d.servicesOverline}</div>
-          <h2 className="heading">{d.servicesTitle}</h2>
+          <h2 className="text-[#14264B] heading">{d.servicesTitle}</h2>
           <p className="business-intro">{d.servicesIntro}</p>
         </div>
         <div className="services-marquee" aria-label={d.servicesTitle}>
