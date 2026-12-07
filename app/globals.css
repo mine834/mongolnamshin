@@ -935,3 +935,31 @@ html body .mn.mn .footer .footbottom {
 }
 
 /* MN FOOTER COLOR FIX END */
+
+
+/* MN FOOTER FINAL CONTRAST START */
+
+/* Зөвхөн цагаан footer-ийн текст */
+html body .mn.mn footer.footer,
+html body .mn.mn .footer {
+  background-color: #ffffff !important;
+  color: #24358B !important;
+}
+
+/* Бүдэг байсан бүх бичиг болон холбоос */
+html body .mn.mn .footer :is(
+  h1, h2, h3, h4, h5, h6,
+  p, a, span, li, small, strong,
+  label
+) {
+  color: #24358B !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+/* Footer-ийн нэр, тайлбар, навигац */
+html body .mn.mn .footer a:hover {
+  color: #087344 !important;
+}
+
+/* MN FOOTER FINAL CONTRAST END */
