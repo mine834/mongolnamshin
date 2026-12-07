@@ -883,3 +883,23 @@ html body .mn.mn .why-float span {
 }
 
 /* MN LIGHT CONTRAST END */
+
+
+/* MN DETAIL COLORS START */
+
+/* 01 — Dream Seekers тайлбарын өнгө */
+html body .mn.mn .mn-cinema-feature-copy p,
+html body .mn.mn .mn-cinema-feature-copy .mn-cinema-desc,
+html body .mn.mn .mn-cinema-feature-copy .mn-cinema-note {
+  color: #171717 !important;
+}
+
+/* 02 — Картын тэмдгийн өнгө */
+html body .mn.mn .why-float .why-icon,
+html body .mn.mn .why-float .why-icon svg,
+html body .mn.mn .why-float .why-icon svg * {
+  color: #14264B !important;
+  stroke: #14264B !important;
+}
+
+/* MN DETAIL COLORS END */
