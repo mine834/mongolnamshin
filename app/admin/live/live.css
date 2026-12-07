@@ -109,3 +109,56 @@
 .mnlive-edit .mn-itinerary-editor .mn-itinerary-save{background:#092e43!important;color:#fff!important;border:0!important}
 .mnlive-edit .mn-itinerary-editor .mn-itinerary-save:disabled{background:#aabac3!important;color:#fff!important}
 .mnlive-edit .mnlive-logo-editor-button{display:none} /* duplicate: the standalone logo editor is already present */
+
+
+/* MN LIVE VERTICAL LAYOUT START */
+
+/* Preview болон editor-ийг босоогоор байрлуулах */
+.mnlive-stage {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 24px !important;
+  align-items: start !important;
+}
+
+/* Preview дээрээ */
+.mnlive-browser {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  height: 72vh !important;
+  min-height: 450px !important;
+}
+
+/* Засварлах хэсэг preview-ийн доор */
+.mnlive-edit {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  align-self: start !important;
+}
+
+/* Editor доторх input-ууд */
+.mnlive-edit input,
+.mnlive-edit textarea,
+.mnlive-edit select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Жижиг дэлгэц */
+@media (max-width: 768px) {
+  .mnlive-browser {
+    height: 60vh !important;
+    min-height: 320px !important;
+  }
+
+  .mnlive-stage {
+    gap: 16px !important;
+  }
+}
+
+/* MN LIVE VERTICAL LAYOUT END */
