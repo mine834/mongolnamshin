@@ -1571,3 +1571,104 @@ html body footer :is(
 ) svg[fill="currentColor"] {
   fill: #24358B !important;
 }
+
+
+/* MN VERIFIED FOOTER SOCIAL FIX */
+
+/* Instagram, Facebook дугуй хүрээ */
+.nm-footer-social > * {
+  color: #24358B !important;
+  border-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* SVG icon */
+.nm-footer-social svg {
+  color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* Instagram */
+.nm-footer-social svg[fill="none"] {
+  stroke: #24358B !important;
+  fill: none !important;
+}
+
+/* Facebook */
+.nm-footer-social svg[fill="currentColor"] {
+  fill: #24358B !important;
+  stroke: none !important;
+}
+
+/* MN VERIFIED FOOTER SOCIAL FIX */
+
+/* Instagram, Facebook дугуй хүрээ */
+.nm-footer-social > * {
+  color: #24358B !important;
+  border-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* SVG icon */
+.nm-footer-social svg {
+  color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* Instagram */
+.nm-footer-social svg[fill="none"] {
+  stroke: #24358B !important;
+  fill: none !important;
+}
+
+/* Facebook */
+.nm-footer-social svg[fill="currentColor"] {
+  fill: #24358B !important;
+  stroke: none !important;
+}
+
+/* MONGOL NAMSHIN — PERMANENT SOCIAL COLOR */
+
+html body footer.nm-footer .nm-footer-social a {
+  color: #24358B !important;
+  border-color: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg {
+  color: #24358B !important;
+  stroke: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg[fill="none"] {
+  fill: none !important;
+  stroke: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg:not([fill="none"]) {
+  fill: #24358B !important;
+  stroke: none !important;
+}
+
+
+/* MONGOL NAMSHIN — PERMANENT SOCIAL COLOR */
+
+html body footer.nm-footer .nm-footer-social a {
+  color: #24358B !important;
+  border-color: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg {
+  color: #24358B !important;
+  stroke: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg[fill="none"] {
+  fill: none !important;
+  stroke: #24358B !important;
+}
+
+html body footer.nm-footer .nm-footer-social a svg:not([fill="none"]) {
+  fill: #24358B !important;
+  stroke: none !important;
+}
+
