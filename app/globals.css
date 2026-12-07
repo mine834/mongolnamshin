@@ -1543,3 +1543,31 @@ svg[fill="currentColor"] {
 }
 
 /* MN SOCIAL FINAL END */
+
+/* MN FOOTER SOCIAL ICON FIX */
+html body footer a:has(svg),
+html body footer .social-icon,
+html body footer .social-links > span,
+html body footer .social-links > a {
+  color: #24358B !important;
+  border-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+html body footer :is(
+  .social-icon,
+  .social-links,
+  .nm-social
+) svg {
+  color: #24358B !important;
+  stroke: #24358B !important;
+  opacity: 1 !important;
+}
+
+html body footer :is(
+  .social-icon,
+  .social-links,
+  .nm-social
+) svg[fill="currentColor"] {
+  fill: #24358B !important;
+}
