@@ -1296,3 +1296,50 @@ html body .nm-site .nm-contact-layout button {
 }
 
 /* MN INNER PAGES FIX END */
+
+
+/* MN DIRECTOR FINAL START */
+
+/* Захирлын мэндчилгээ: цагаан дэвсгэр */
+html body .nm-site .nm-about-message {
+  color: #24358B !important;
+  align-items: start !important;
+}
+
+/* Бүх солонгос текстийг тод болгох */
+html body .nm-site .nm-about-message [lang="ko"] p,
+html body .nm-site .nm-about-message [lang="ko"] strong,
+html body .nm-site .nm-about-message [lang="ko"] div {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* Зүүн талын эхний мөрийг дээрээс эхлүүлэх */
+html body .nm-site .nm-about-message > div:first-child {
+  align-self: start !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Баруун талын зургийг мөн дээрээс эхлүүлэх */
+html body .nm-site .nm-about-message > div:last-child {
+  align-self: start !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* Зургийн дээд илүү зай */
+html body .nm-site .nm-about-message > div:last-child img {
+  display: block;
+  margin-top: 0 !important;
+}
+
+/* Зургийн доорх тайлбар */
+html body .nm-site .nm-about-message > div:last-child p {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* MN DIRECTOR FINAL END */
