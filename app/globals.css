@@ -702,3 +702,51 @@ html body .mn.mn .hero :is(h1,h2,p,.hero-brand,.eyebrow,.heroScrollArrow) {color
 html body .mn.mn .hero :is(.hero-dot,.eyebrow) {color:#238b73!important;}
 html body .mn.mn :is(.footer-contact-icon,.social-icon) {color:#238b73!important;}
 /* END MN LIGHT LOGO BRAND 2026 */
+
+/* BEGIN MN LIGHT HEADER RAIL CONTRAST 20261207 */
+/* Homepage header: light surface must have readable logo, links and menu text. */
+html body .mn.mn .navbox {
+  background:#fff !important;
+  color:#203183 !important;
+  border-bottom:1px solid #e5eaf1 !important;
+}
+html body .mn.mn .navrow .brand,
+html body .mn.mn .navrow .brand :is(span,strong,em),
+html body .mn.mn .navlinks > a,
+html body .mn.mn .navlinks .mn-about-dropdown > summary,
+html body .mn.mn .navlinks .mn-about-dropdown > summary *,
+html body .mn.mn .navlinks > button {
+  color:#203183 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  text-shadow:none !important;
+}
+html body .mn.mn .navrow .brand em { color:#38ad90 !important; }
+html body .mn.mn .navlinks a:hover,
+html body .mn.mn .navlinks summary:hover {color:#238b73 !important;}
+html body .mn.mn .mn-about-submenu {
+ background:#fff !important;
+ border:1px solid #e2e9f3 !important;
+}
+html body .mn.mn .mn-about-submenu a {color:#203183 !important;}
+html body .mn.mn .navlinks.open {background:#fff !important;}
+html body .mn.mn .mobileMenu {color:#203183 !important;border-color:#c9d5e8 !important;}
+html body .mn.mn .lang {background:#f3f7fc !important;border-color:#d0dce9 !important;}
+html body .mn.mn .lang button {color:#203183 !important;}
+html body .mn.mn .lang button.selected {background:#203183 !important;color:#fff !important;}
+
+/* Company/service brand rail: remove the old black background and copper label. */
+html body .mn.mn .mn-brand-rail {
+  background:#f4f8fd !important;
+  color:#203183 !important;
+  border-block:1px solid #dee7f2 !important;
+}
+html body .mn.mn .mn-brand-rail-label {color:#238b73 !important;}
+html body .mn.mn .mn-brand-rail-set span,
+html body .mn.mn .mn-brand-rail :is(a,strong) {
+  color:#203183 !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+/* Keep edge fade and motion; do not alter marquee functionality. */
+/* END MN LIGHT HEADER RAIL CONTRAST 20261207 */
