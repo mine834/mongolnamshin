@@ -1438,3 +1438,52 @@ html body .nm-site .nm-cta a {
 }
 
 /* MN SERVICES EXACT FIX END */
+
+
+/* MN CONTACT DIVIDERS V2 START */
+
+/* Утас, имэйл, байршлын хоорондох зураас */
+html body .nm-site .nm-contact-layout .nm-contact-detail {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Хэрэв зураас pseudo-element-ээр хийгдсэн бол */
+html body .nm-site .nm-contact-layout .nm-contact-detail::before,
+html body .nm-site .nm-contact-layout .nm-contact-detail::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* MN CONTACT DIVIDERS V2 END */
+
+
+/* MN CONTACT CLEANUP START */
+
+/* Зөвхөн Contact хуудасны мэдээллийн зураас */
+html body .nm-site .nm-contact-layout .nm-contact-detail {
+  border: none !important;
+  border-block: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* Pseudo-element зураас */
+html body .nm-site .nm-contact-layout .nm-contact-detail::before,
+html body .nm-site .nm-contact-layout .nm-contact-detail::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Утас, имэйлийн холбоосыг Regular болгох */
+html body .nm-site .nm-contact-layout
+.nm-contact-detail a {
+  font-weight: 400 !important;
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+/* MN CONTACT CLEANUP END */
