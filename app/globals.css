@@ -903,3 +903,35 @@ html body .mn.mn .why-float .why-icon svg * {
 }
 
 /* MN DETAIL COLORS END */
+
+
+/* MN FOOTER COLOR FIX START */
+
+/* Footer-ийн цагаан background */
+html body .mn.mn .footer {
+  background: #ffffff !important;
+  color: #14264B !important;
+  border-color: #dbe4ed !important;
+}
+
+/* Footer доторх бүх үндсэн бичиг */
+html body .mn.mn .footer p,
+html body .mn.mn .footer a,
+html body .mn.mn .footer li,
+html body .mn.mn .footer span {
+  color: #14264B !important;
+}
+
+/* Хуудас, Холбоо барих гарчгууд */
+html body .mn.mn .footer h2,
+html body .mn.mn .footer h3,
+html body .mn.mn .footer h4 {
+  color: #087344 !important;
+}
+
+/* Footer-ийн зааг */
+html body .mn.mn .footer .footbottom {
+  border-color: #dbe4ed !important;
+}
+
+/* MN FOOTER COLOR FIX END */
