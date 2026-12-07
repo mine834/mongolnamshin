@@ -293,7 +293,7 @@ export default function LiveAdmin(){
     }catch(e){setMessage(e instanceof Error?e.message:'Алдаа');}
     finally{setSaving(false);}
   }
-  return <div className={`mnlive ${path === "/tours" ? "mn-tour-admin-mode" : ""}`}>
+  return <div className="mnlive">
     <aside className="mnlive-sidebar">
       
       <h2>MONGOL NAMSHIN</h2><p>Бодит сайтыг засах</p>
@@ -305,20 +305,7 @@ export default function LiveAdmin(){
       {!authenticated&&<div className="mnlive-login"><strong>Нэвтрэх</strong><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void login();}} placeholder="Админы нууц үг"/><button onClick={()=>void login()}>Нэвтрэх</button></div>}
       <div className="mnlive-stage"><div className="mnlive-browser"><iframe key={`${path}-${lang}-${refresh}`} ref={frame} title="MONGOL NAMSHIN бодит сайт" src={`${path}?cms-preview=1`} onLoad={attach}/></div>
         
-{/* MN_EMBEDDED_TOUR_CMS */}
-{path === "/tours" && (
-  <section className="mn-embedded-tour-cms">
-    <div className="mn-tour-cms-heading">
-      <h2>Аяллын хөтөлбөрийн удирдлага</h2>
-      <p>Аялал нэмэх, сонгох, засах, устгах, хадгалах</p>
-    </div>
-    <iframe
-      title="Аяллын хөтөлбөрийн удирдлага"
-      src="/admin/tours"
-      className="mn-tour-cms-frame"
-    />
-  </section>
-)}
+
 <div className="mnlive-edit"><h2>Засварлах</h2>
           {/* MN LIVE ITINERARY EDITOR V1 */}
           {path==="/tours"&&<MnItineraryEditor authenticated={authenticated} onSaved={()=>setRefresh(v=>v+1)}/>} 
