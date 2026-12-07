@@ -54,6 +54,113 @@ export default function TourCmsPage() {
   function update(patch: Partial<Tour>) { setTours(prev => prev.map(t => t.id === selected ? { ...t, ...patch } : t)); }
   function updateDesc(index: number, text: string) { if (!active) return; const next: [string,string,string] = [...active.desc]; next[index] = text; update({ desc: next }); }
   function add() { const next = fresh(); setTours(t => [...t, next]); setSelected(next.id); setMessage('Аялал нэмэгдлээ. GitHub-д хадгалсны дараа сайт дээр гарна.'); }
+
+  // MN_SAMPLE_PROGRAMMES
+  function addSampleProgrammes() {
+    const base = Date.now();
+
+    const programmes: Tour[] = [
+      {
+        ...fresh(),
+        id: base,
+        cat: 'education',
+        mn: 'Сөүл, Кёнгид мэргэжилтэй танилцах аялал',
+        en: 'Seoul & Gyeonggi Career Exploration',
+        ko: '서울·경기 진로 탐방',
+        date: '12/28–01/04 · Жишиг хуваарь',
+        duration: '8 өдөр / 7 шөнө',
+        route: 'Улаанбаатар → Инчон → Сөүл, Кёнги → Инчон',
+        price: '',
+        image: '',
+        source: 'Dream Seekers · Жишиг хөтөлбөр. Огноо, үнэ, зохион байгуулалтыг баталгаажуулах шаардлагатай.',
+        desc: [
+          'Мэргэжил сонголт, Life Design Camp, Korea JobWorld, соёлын байгууллага болон их сургуулийн орчинтой танилцах боловсролын аялал.',
+          'An example educational programme exploring careers, universities, and Korean culture.',
+          '진로 탐색, 대학 탐방 및 한국 문화 체험을 포함한 예시 교육 여행입니다.'
+        ],
+        itinerary: [
+          '1 дэх өдөр (12/28) — Улаанбаатараас хөдөлнө. Инчонд хүрэлцэн ирж, Ырванни далайн эргээр аялах, байрлах газартаа очих, танилцуулга болон багийн хуваарилалт.',
+          '2 дахь өдөр (12/29) — Life Design Camp: өглөөний танилцуулга, үдээс хойш мэргэжлүүдтэй танилцах, зорилго тодорхойлох сургалт, оройн багийн үйл ажиллагаа.',
+          '3 дахь өдөр (12/30) — Их сургуулийн кампустай танилцах, элсэлтийн мэдээлэл авах. KBS телевизтэй танилцах, Хан мөрний аяллын хөтөлбөр.',
+          '4 дэх өдөр (12/31) — COEX Starfield номын сан, Боннынса сүм. Korea JobWorld-ийн мэргэжил танилцуулах хөтөлбөр.',
+          '5 дахь өдөр (01/01) — Сувоны Хвасон цайз, Хвасон Хэнгүн ордны талбайгаар соёлын аялал хийх.',
+          '6 дахь өдөр (01/02) — HiKR Ground-д Солонгосын соёл, контенттой танилцах. Кванхвамүн талбай, Бүгчон ханок тосгоноор аялах.',
+          '7 дахь өдөр (01/03) — Солонгосын Үндэсний төв музейтэй танилцах. Худалдаа, соёлын аялал болон хаалтын үйл ажиллагаа.',
+          '8 дахь өдөр (01/04) — Байрлах газраас гарах, Инчоны нисэх буудал руу шилжих, буцах нислэг.'
+        ]
+      },
+      {
+        ...fresh(),
+        id: base + 1,
+        cat: 'education',
+        mn: 'Life Design Camp — Кэмпийн үйл ажиллагаа',
+        en: 'Life Design Camp Programme',
+        ko: '라이프 디자인 캠프',
+        date: '2026.01.28–02.01 · Жишиг хуваарь',
+        duration: '5 өдөр',
+        route: 'Инчон → Сөүл → Инчон',
+        price: '',
+        image: '',
+        source: 'Dream Seekers · Кэмпийн жишиг хуваарь. 2026 оны огноо нь өнгөрсөн хөтөлбөрийн мэдээлэл.',
+        desc: [
+          'Life Design сургалт, Korea JobWorld, их сургуулийн кампус, соёлын аяллыг хослуулсан 5 өдрийн жишиг хөтөлбөр.',
+          'A five-day example programme combining life design, career education and cultural visits.',
+          '라이프 디자인 교육, 직업 체험 및 문화 탐방을 포함한 5일 예시 프로그램입니다.'
+        ],
+        itinerary: [
+          '1 дэх өдөр (01/28) — 12:05 Инчоны нисэх буудалд ирэх. 13:00–14:00 автобусаар зорчих. 14:00–15:20 өдрийн хоол. 15:20–16:20 HiKR Ground, 17:00–18:00 Үндэсний Ассамблейн ордонтой танилцах. Оройн хоол, байрлах газарт очих.',
+          '2 дахь өдөр (01/29) — 09:00–10:00 танилцуулга. 10:00–12:00 Life Design лекц. 13:30–17:30 Life Design сургалтын үргэлжлэл. Оройн хоол, нийтийн тээврээр хоттой танилцах.',
+          '3 дахь өдөр (01/30) — 09:30–12:00 Korea JobWorld мэргэжил танилцуулах хөтөлбөр. 13:00–15:30 үргэлжлэл. Орой COEX аквариум, Starfield номын сангаар зочлох.',
+          '4 дэх өдөр (01/31) — 10:00–12:00 Сөүлийн Үндэсний Их Сургуулийн кампустай танилцах. Үдээс хойш ажиглалтын цамхаг, Бангмэори далайн эргийн аялал. Орой хооллох, супермаркетаар үйлчлүүлэх.',
+          '5 дахь өдөр (02/01) — 09:00–09:30 хаалтын ёслол. 09:30–10:30 нисэх буудал руу зорчих. Буцах нислэгийн бэлтгэл. 13:20 OM302 нислэгээр буцах.'
+        ]
+      },
+      {
+        ...fresh(),
+        id: base + 2,
+        cat: 'education',
+        mn: 'Их сургуулийн кампустай танилцах аялал',
+        en: 'University Campus Exploration',
+        ko: '대학교 캠퍼스 탐방',
+        date: '12/28–01/04 · Жишиг хуваарь',
+        duration: '8 өдөр / 7 шөнө',
+        route: 'Улаанбаатар → Инчон → Сөүл → Инчон',
+        price: '',
+        image: '',
+        source: 'Dream Seekers · Их сургуулийн жишиг хөтөлбөр. Огноо, үнэ, зохион байгуулалтыг баталгаажуулах шаардлагатай.',
+        desc: [
+          'Солонгосын их сургуулийн кампус, оюутны амьдрал, Life Design Camp, K-pop болон мэргэжил танилцуулах үйл ажиллагаа.',
+          'An example university exploration programme combining campus experiences, career activities and Korean culture.',
+          '대학 캠퍼스, 진로 체험, K-pop 및 한국 문화 활동을 포함한 예시 프로그램입니다.'
+        ],
+        itinerary: [
+          '1 дэх өдөр (12/28) — Улаанбаатараас хөдлөх, Инчонд ирэх. Ырванни далайн эргээр аялах, байрлах газартаа очиж багийн хуваарилалт хийх.',
+          '2 дахь өдөр (12/29) — Life Design Camp өглөөний танилцуулга. Үдээс хойш мэргэжил, хувь хүний зорилго тодорхойлох сургалт.',
+          '3 дахь өдөр (12/30) — Их сургуулийн кампус, музейтэй танилцах. Элсэлт, гадаадад суралцах талаарх мэдээлэл авах.',
+          '4 дэх өдөр (12/31) — K-pop бүжгийн хичээл. Оюутнуудтай хамт кампусын амьдралтай танилцах, номын сан, дотуур байр үзэх.',
+          '5 дахь өдөр (01/01) — Нийтийн тээврээр хоттой танилцах. Кванхвамүн талбай болон Бүгчон ханок тосгоноор аялах.',
+          '6 дахь өдөр (01/02) — COEX Starfield номын сан, Боннынса сүм. Korea JobWorld мэргэжил танилцуулах хөтөлбөр.',
+          '7 дахь өдөр (01/03) — Солонгосын Үндэсний төв музейтэй танилцах. Соёл, худалдааны аялал, хаалтын үйл ажиллагаа.',
+          '8 дахь өдөр (01/04) — Байрлах газраас гарах, Инчоны нисэх буудалд очих, буцах нислэг.'
+        ]
+      }
+    ];
+
+    const existing = new Set(tours.map(t => t.mn));
+    const additions = programmes.filter(t => !existing.has(t.mn));
+
+    if (!additions.length) {
+      setMessage('Эдгээр 3 хөтөлбөр аль хэдийн жагсаалтад байна.');
+      return;
+    }
+
+    setTours(previous => [...previous, ...additions]);
+    setSelected(additions[0].id);
+    setMessage(
+      `${additions.length} жишиг хөтөлбөр нэмэгдлээ. Мэдээллээ шалгаад GitHub-д хадгална уу.`
+    );
+  }
+
   function remove() { if (!active || !confirm(`“${active.mn || 'Шинэ аялал'}” аяллыг устгах уу?`)) return; setTours(t => t.filter(x => x.id !== active.id)); setSelected(tours.find(t => t.id !== active.id)?.id ?? null); }
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]; if (!file || !active) return;
@@ -82,7 +189,21 @@ export default function TourCmsPage() {
   return <main style={styles.shell}>
     <header style={styles.header}><div><a href="/admin" style={styles.back}>← Админ руу буцах</a><p style={styles.eyebrow}>MONGOL NAMSHIN / CMS</p><h1 style={styles.h1}>Аяллын удирдлага</h1><p style={styles.muted}>Аялал нэмэх, үнэ, зураг, хөтөлбөр, MN / EN / KO тайлбар засах</p></div><div style={styles.actions}><a href="/tours" target="_blank" style={styles.link}>Сайт дээр харах ↗</a><button style={styles.button} disabled={busy || !loaded} onClick={save}>{busy ? 'Ажиллаж байна…' : 'GitHub-д хадгалах'}</button></div></header>
     {error && <p role="alert" style={styles.error}>{error}</p>}{message && <p role="status" style={styles.success}>{message}</p>}
-    <div style={styles.layout}><aside style={styles.list}><div style={styles.listHead}><strong>Аяллууд ({tours.length})</strong><button style={styles.smallBtn} onClick={add} disabled={!loaded}>+ Нэмэх</button></div>{tours.map((t, index) => <button key={t.id} style={{...styles.item, ...(selected===t.id ? styles.active : {})}} onClick={() => setSelected(t.id)}><span style={styles.index}>{String(index+1).padStart(2, '0')}</span><span>{t.mn || 'Нэргүй аялал'}<small style={styles.muted}>{t.date || 'Огноо оруулаагүй'}</small></span></button>)}{!loaded && <p style={styles.muted}>Ачаалж байна…</p>}</aside>
+    <div style={styles.layout}><aside style={styles.list}><div style={styles.listHead}><strong>Аяллууд ({tours.length})</strong><button style={styles.smallBtn} onClick={add} disabled={!loaded}>+ Нэмэх</button></div>
+      <button
+        type="button"
+        style={{
+          ...styles.smallBtn,
+          width: '100%',
+          marginBottom: 12,
+          background: '#24358B'
+        }}
+        onClick={addSampleProgrammes}
+        disabled={!loaded || busy}
+      >
+        ＋ 3 жишиг хөтөлбөр оруулах
+      </button>
+      {tours.map((t, index) => <button key={t.id} style={{...styles.item, ...(selected===t.id ? styles.active : {})}} onClick={() => setSelected(t.id)}><span style={styles.index}>{String(index+1).padStart(2, '0')}</span><span>{t.mn || 'Нэргүй аялал'}<small style={styles.muted}>{t.date || 'Огноо оруулаагүй'}</small></span></button>)}{!loaded && <p style={styles.muted}>Ачаалж байна…</p>}</aside>
       <section style={styles.editor}>{active ? <><div style={styles.sectionHead}><h2 style={styles.h2}>Аяллын мэдээлэл</h2><button style={styles.delete} onClick={remove}>Аялал устгах</button></div><div style={styles.grid}>{field('Аяллын нэр · Монгол', 'mn')}{field('Tour name · English', 'en')}{field('여행 이름 · 한국어', 'ko')}<label style={styles.field}>Ангилал<select style={styles.input} value={active.cat} onChange={e => update({ cat: e.target.value as Tour['cat'] })}><option value="education">Боловсрол</option><option value="travel">Аялал</option></select></label>{field('Огноо', 'date')}{field('Хугацаа', 'duration')}{field('Маршрут', 'route')}{field('Үнэ (баталгаатай үед)', 'price')}</div>
         <h3 style={styles.h3}>Тайлбар</h3><div style={styles.grid}><label style={styles.field}>Монгол тайлбар<textarea style={styles.input} rows={3} value={active.desc?.[0] || ''} onChange={e => updateDesc(0,e.target.value)} /></label><label style={styles.field}>English description<textarea style={styles.input} rows={3} value={active.desc?.[1] || ''} onChange={e => updateDesc(1,e.target.value)} /></label><label style={styles.field}>한국어 설명<textarea style={styles.input} rows={3} value={active.desc?.[2] || ''} onChange={e => updateDesc(2,e.target.value)} /></label>{field('Эх сурвалж / тэмдэглэл', 'source', true)}</div>
         <h3 style={styles.h3}>Зураг</h3><div style={styles.picture}>{active.image ? <img src={active.image} alt={active.mn} style={styles.img} /> : <div style={styles.placeholder}>Зураг сонгоогүй</div>}<div style={{flex:1}}>{field('Зургийн URL эсвэл /uploads/ зам', 'image')}<label style={styles.field}>Компьютероос зураг оруулах (3MB хүртэл)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label></div></div>
