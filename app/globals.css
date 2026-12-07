@@ -1508,3 +1508,38 @@ html body .nm-site .nm-contact-layout
 }
 
 /* MN TOUR CARD ALIGNMENT END */
+
+
+/* MN SOCIAL FINAL START */
+
+/* Бүх хуудасны Footer social icons */
+html body :is(.mn, .nm-site) footer
+:is(.social-icon, .social-links a, .nm-social a) {
+  color: #24358B !important;
+  border-color: #24358B !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+/* Instagram болон Facebook SVG */
+html body :is(.mn, .nm-site) footer
+:is(.social-icon, .social-links a, .nm-social a) svg {
+  color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* Instagram-ийн шугам */
+html body :is(.mn, .nm-site) footer
+:is(.social-icon, .social-links a, .nm-social a)
+svg[fill="none"] {
+  stroke: #24358B !important;
+}
+
+/* Facebook-ийн дүүргэлт */
+html body :is(.mn, .nm-site) footer
+:is(.social-icon, .social-links a, .nm-social a)
+svg[fill="currentColor"] {
+  fill: #24358B !important;
+}
+
+/* MN SOCIAL FINAL END */
