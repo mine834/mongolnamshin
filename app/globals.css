@@ -1389,3 +1389,52 @@ html body .nm-site .nm-info-grid .nm-btn {
 }
 
 /* MN ABOUT OVERVIEW LAYOUT END */
+
+
+/* MN SERVICES EXACT FIX START */
+
+/* Үйлчилгээний дөрвөн карт */
+html body .nm-site .nm-service-row {
+  background: #f4f8fd !important;
+  border-color: #d8e4f2 !important;
+}
+
+/* Картын том гарчиг */
+html body .nm-site .nm-service-row h2 {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+/* Картын тайлбар */
+html body .nm-site .nm-service-row p {
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+  opacity: 1 !important;
+}
+
+/* Жижиг ногоон гарчиг */
+html body .nm-site .nm-service-row .nm-eyebrow {
+  color: #238B73 !important;
+}
+
+/* Доод CTA хэсэг */
+html body .nm-site .nm-cta {
+  background: #f4f8fd !important;
+  border-color: #d8e4f2 !important;
+}
+
+/* Үйлчилгээний талаар лавлах уу? */
+html body .nm-site .nm-cta h2 {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+/* Холбоо барих товч */
+html body .nm-site .nm-cta a {
+  background: #24358B !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* MN SERVICES EXACT FIX END */
