@@ -14,7 +14,23 @@ export async function GET() {
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28'
     }, cache: 'no-store' });
-    if (!result.ok) return NextResponse.json({ ok: false, error: `CMS read failed (${result.status})` }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+    if (!result.ok) {
+      console.error('GitHub CMS request failed', {
+        status: result.status,
+        owner,
+        repo,
+        branch,
+        githubRequestId: result.headers.get('x-github-request-id'),
+        githubAuthError: result.headers.get('x-github-sso')
+          ? 'SSO authorization may be required'
+          : null,
+      });
+
+      return NextResponse.json(
+        { ok: false, error: `CMS read failed (${result.status})` },
+        { status: 502, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const file = await result.json();
     const decoded = Buffer.from(String(file.content || '').replace(/\s/g, ''), 'base64').toString('utf8');
     const tours: unknown = JSON.parse(decoded);
