@@ -1487,3 +1487,24 @@ html body .nm-site .nm-contact-layout
 }
 
 /* MN CONTACT CLEANUP END */
+
+
+/* MN TOUR CARD ALIGNMENT START */
+
+/* Аяллын картуудыг зүүн тийш зэрэгцүүлэх */
+.nm-site .nm-expedition-grid,
+.nm-site .nm-expedition-cards,
+.nm-site .nm-tour-grid {
+  justify-content: flex-start !important;
+  justify-items: start !important;
+}
+
+/* Картын төвлөрүүлэлтийг арилгах */
+.nm-site .nm-expedition-card,
+.nm-site .nm-tour-card {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-self: start !important;
+}
+
+/* MN TOUR CARD ALIGNMENT END */
