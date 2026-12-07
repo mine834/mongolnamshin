@@ -1067,3 +1067,232 @@ html body .nm-site footer .footbottom {
 }
 
 /* MN SHARED HEADER FOOTER END */
+
+
+/* MN INNER PAGES FIX START */
+
+/* =========================================================
+   1. ABOUT PAGE — MONGOL NAMSHIN LLC хэсгийн текстийг
+      гарчгийн яг доор ойртуулна
+   ========================================================= */
+html body .nm-site .nm-about-company,
+html body .nm-site .nm-about-overview,
+html body .nm-site .nm-about-intro,
+html body .nm-site .nm-company-intro {
+  align-items: start !important;
+}
+
+html body .nm-site .nm-about-company > div,
+html body .nm-site .nm-about-overview > div,
+html body .nm-site .nm-about-intro > div,
+html body .nm-site .nm-company-intro > div {
+  align-self: start !important;
+}
+
+html body .nm-site .nm-about-company p,
+html body .nm-site .nm-about-overview p,
+html body .nm-site .nm-about-intro p,
+html body .nm-site .nm-company-intro p {
+  margin-top: 14px !important;
+}
+
+html body .nm-site .nm-about-company .eyebrow,
+html body .nm-site .nm-about-overview .eyebrow,
+html body .nm-site .nm-about-intro .eyebrow,
+html body .nm-site .nm-company-intro .eyebrow {
+  margin-bottom: 10px !important;
+}
+
+html body .nm-site .nm-about-company h2,
+html body .nm-site .nm-about-overview h2,
+html body .nm-site .nm-about-intro h2,
+html body .nm-site .nm-company-intro h2,
+html body .nm-site .nm-about-company h3,
+html body .nm-site .nm-about-overview h3,
+html body .nm-site .nm-about-intro h3,
+html body .nm-site .nm-company-intro h3 {
+  margin-bottom: 12px !important;
+}
+
+/* =========================================================
+   2. HISTORY PAGE — dark background → light background
+   ========================================================= */
+html body .nm-site .mnh-corporate,
+html body .nm-site .mnh-history,
+html body .nm-site .history,
+html body .nm-site .history-shell {
+  background: #f4f8fd !important;
+  background-image: none !important;
+  color: #24358B !important;
+}
+
+html body .nm-site .mnh-corporate *,
+html body .nm-site .mnh-history *,
+html body .nm-site .history *,
+html body .nm-site .history-shell * {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+html body .nm-site .mnh-corporate .eyebrow,
+html body .nm-site .mnh-history .eyebrow,
+html body .nm-site .history .eyebrow,
+html body .nm-site .history-shell .eyebrow {
+  color: #238B73 !important;
+}
+
+html body .nm-site .mnh-unit,
+html body .nm-site .mnh-history-card,
+html body .nm-site .mnh-history .mnh-unit,
+html body .nm-site .history-card,
+html body .nm-site .history-highlight {
+  background: #ffffff !important;
+  border-color: #d8e4f2 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   3. SERVICES PAGE — картуудын бичиг өнгө
+   ========================================================= */
+html body .nm-site .service-card,
+html body .nm-site .group-card,
+html body .nm-site .service-list article,
+html body .nm-site .nm-service-card {
+  background: #f4f8fd !important;
+  border-color: #d8e4f2 !important;
+  box-shadow: none !important;
+}
+
+html body .nm-site .service-card h2,
+html body .nm-site .service-card h3,
+html body .nm-site .service-card strong,
+html body .nm-site .group-card h2,
+html body .nm-site .group-card h3,
+html body .nm-site .group-card strong,
+html body .nm-site .service-list article h2,
+html body .nm-site .service-list article h3,
+html body .nm-site .service-list article strong,
+html body .nm-site .nm-service-card h2,
+html body .nm-site .nm-service-card h3,
+html body .nm-site .nm-service-card strong {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+html body .nm-site .service-card p,
+html body .nm-site .group-card p,
+html body .nm-site .service-list article p,
+html body .nm-site .nm-service-card p {
+  color: #4f627d !important;
+  -webkit-text-fill-color: #4f627d !important;
+  opacity: 1 !important;
+}
+
+html body .nm-site .service-card .eyebrow,
+html body .nm-site .group-card .eyebrow,
+html body .nm-site .service-list article .eyebrow,
+html body .nm-site .nm-service-card .eyebrow,
+html body .nm-site .service-card small,
+html body .nm-site .group-card small {
+  color: #238B73 !important;
+  -webkit-text-fill-color: #238B73 !important;
+}
+
+/* Доод CTA box */
+html body .nm-site .service-cta,
+html body .nm-site .services-cta,
+html body .nm-site .nm-service-cta {
+  background: #f4f8fd !important;
+  border-color: #d8e4f2 !important;
+}
+
+html body .nm-site .service-cta h2,
+html body .nm-site .services-cta h2,
+html body .nm-site .nm-service-cta h2,
+html body .nm-site .service-cta p,
+html body .nm-site .services-cta p,
+html body .nm-site .nm-service-cta p {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+}
+
+/* =========================================================
+   4. CONTACT PAGE — зүүн талын бичиг + form-ийн хар background
+   ========================================================= */
+html body .nm-site .nm-contact-section,
+html body .nm-site .contact-section,
+html body .nm-site .nm-contact-layout {
+  background: #ffffff !important;
+}
+
+html body .nm-site .nm-contact-section .eyebrow,
+html body .nm-site .contact-section .eyebrow,
+html body .nm-site .nm-contact-layout .eyebrow {
+  color: #238B73 !important;
+  -webkit-text-fill-color: #238B73 !important;
+}
+
+html body .nm-site .nm-contact-section .contact-card,
+html body .nm-site .contact-section .contact-card,
+html body .nm-site .nm-contact-layout .contact-card,
+html body .nm-site .nm-contact-section form,
+html body .nm-site .contact-section form,
+html body .nm-site .nm-contact-layout form,
+html body .nm-site .nm-contact-section .form-card,
+html body .nm-site .contact-section .form-card,
+html body .nm-site .nm-contact-layout .form-card {
+  background: #f4f8fd !important;
+  border: 1px solid #d8e4f2 !important;
+  color: #24358B !important;
+  box-shadow: none !important;
+}
+
+html body .nm-site .nm-contact-section h2,
+html body .nm-site .contact-section h2,
+html body .nm-site .nm-contact-layout h2,
+html body .nm-site .nm-contact-section h3,
+html body .nm-site .contact-section h3,
+html body .nm-site .nm-contact-layout h3,
+html body .nm-site .nm-contact-section p,
+html body .nm-site .contact-section p,
+html body .nm-site .nm-contact-layout p,
+html body .nm-site .nm-contact-section label,
+html body .nm-site .contact-section label,
+html body .nm-site .nm-contact-layout label,
+html body .nm-site .nm-contact-section strong,
+html body .nm-site .contact-section strong,
+html body .nm-site .nm-contact-layout strong,
+html body .nm-site .nm-contact-section a,
+html body .nm-site .contact-section a,
+html body .nm-site .nm-contact-layout a,
+html body .nm-site .nm-contact-section span,
+html body .nm-site .contact-section span,
+html body .nm-site .nm-contact-layout span {
+  color: #24358B !important;
+  -webkit-text-fill-color: #24358B !important;
+  opacity: 1 !important;
+}
+
+html body .nm-site .nm-contact-section input,
+html body .nm-site .nm-contact-section textarea,
+html body .nm-site .nm-contact-section select,
+html body .nm-site .contact-section input,
+html body .nm-site .contact-section textarea,
+html body .nm-site .contact-section select,
+html body .nm-site .nm-contact-layout input,
+html body .nm-site .nm-contact-layout textarea,
+html body .nm-site .nm-contact-layout select {
+  background: #ffffff !important;
+  color: #24358B !important;
+  border: 1px solid #c9d8ea !important;
+}
+
+html body .nm-site .nm-contact-section button,
+html body .nm-site .contact-section button,
+html body .nm-site .nm-contact-layout button {
+  background: #24358B !important;
+  color: #ffffff !important;
+  border-color: #24358B !important;
+}
+
+/* MN INNER PAGES FIX END */
