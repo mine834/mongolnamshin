@@ -963,3 +963,22 @@ html body .mn.mn .footer a:hover {
 }
 
 /* MN FOOTER FINAL CONTRAST END */
+
+
+/* MN FEATURE ICON FIX START */
+
+/* Дөрвөн тэмдэглэгээний арын өнгө */
+html body .mn.mn .why-float .why-icon {
+  background: #24358B !important;
+  border-color: #24358B !important;
+  color: #ffffff !important;
+}
+
+/* Доторх дүрсүүдийг цагаан болгох */
+html body .mn.mn .why-float .why-icon svg,
+html body .mn.mn .why-float .why-icon svg * {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* MN FEATURE ICON FIX END */
