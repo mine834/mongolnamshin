@@ -835,3 +835,51 @@ main section:not(.dark):not(.dark-section)
 }
 
 /* MN CONTRAST FIX END */
+
+
+/* MN LIGHT CONTRAST START */
+
+/* Үйл ажиллагааны хэсэг */
+html body .mn.mn .services-showcase {
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+
+html body .mn.mn .services-showcase .heading {
+  color: #14264b !important;
+}
+
+html body .mn.mn .services-showcase .business-intro {
+  color: #334155 !important;
+}
+
+html body .mn.mn .services-showcase .eyebrow {
+  color: #087344 !important;
+}
+
+/* Яагаад Mongol Namshin хэсэг */
+html body .mn.mn .why-scene {
+  background: #f3f7fc !important;
+  color: #334155 !important;
+}
+
+html body .mn.mn .why-intro h2 {
+  color: #14264b !important;
+}
+
+html body .mn.mn .why-intro p {
+  color: #334155 !important;
+}
+
+html body .mn.mn .why-float strong,
+html body .mn.mn .why-float .why-large {
+  color: #087344 !important;
+}
+
+/* Картын тайлбар */
+html body .mn.mn .why-float p,
+html body .mn.mn .why-float span {
+  color: #475569 !important;
+}
+
+/* MN LIGHT CONTRAST END */
