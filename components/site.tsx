@@ -21,6 +21,9 @@ export function useLang():[Lang,(x:Lang)=>void] {
  const change=(l:Lang)=>{setLang(l);try{localStorage.setItem("mn-lang",l)}catch{}};
  useEffect(()=>{
    document.documentElement.lang = lang;
+   if (document.documentElement.dataset.mnLangPending === lang) {
+     delete document.documentElement.dataset.mnLangPending;
+   }
  },[lang]);
  return [lang,change];
 }

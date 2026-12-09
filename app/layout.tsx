@@ -55,9 +55,17 @@ async function CmsReadyContent({ children }: { children: ReactNode }) {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
+      suppressHydrationWarning
       lang="mn"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* MN_LANGUAGE_FLASH_FIX */}
+        <script dangerouslySetInnerHTML={{ __html:
+          "try{var l=localStorage.getItem('mn-lang');if(l==='en'||l==='ko'){document.documentElement.dataset.mnLangPending=l}}catch(e){}"
+        }} />
+        <style>{`html[data-mn-lang-pending] body { visibility: hidden; }`}</style>
+      </head>
       <body className="min-h-full flex flex-col">
         <CmsReadyContent>{children}</CmsReadyContent>
       </body>

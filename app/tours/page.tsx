@@ -196,9 +196,9 @@ export default function ToursPage() {
                   <h3>{name(t,lang)}</h3>
                   <div className="nm-tour-feature-tags" aria-label={pick(lang,"Аяллын мэдээлэл","Tour details","여행 정보")}>
                     {tags.map((tag,i) => <span className="nm-tour-feature-tag" key={`${t.id}-tag-${i}`}>{tag}</span>)}
-                    {t.duration && <span className="nm-tour-feature-tag">{tourMeta(t.duration, lang)}</span>}
-                    {t.route && <span className="nm-tour-feature-tag">{tourMeta(t.route, lang)}</span>}
-                    {t.date && <span className="nm-tour-feature-tag">{tourMeta(t.date, lang)}</span>}
+                    {t.duration && <span data-cms-ignore className="nm-tour-feature-tag">{tourMeta(t.duration, lang)}</span>}
+                    {t.route && <span data-cms-ignore className="nm-tour-feature-tag">{tourMeta(t.route, lang)}</span>}
+                    {t.date && <span data-cms-ignore className="nm-tour-feature-tag">{tourMeta(t.date, lang)}</span>}
                     {t.price && <span className="nm-tour-feature-tag">{t.price}</span>}
                   </div>
                   <p className="nm-tour-feature-description">{description(t,lang)}</p>
