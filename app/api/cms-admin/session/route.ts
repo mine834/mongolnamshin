@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { adminIdentity, authConfigured, clearSession, fail, googleConfigured, ok, passwordLoginEnabled, readJson, sameOrigin, setSession } from '../../../../lib/admin-auth';
+import { adminIdentity, authConfigured, clearSession, fail, ok, readJson, sameOrigin, setSession } from '../../../../lib/admin-auth';
 import { completeReset, requestReset, resetConfigured, siteBase, verifyAdminPassword } from '../../../../lib/admin-password';
 import { githubReady, supabaseReady } from '../../../../lib/cms-server';
 
@@ -8,8 +8,8 @@ const slow = () => new Promise(r => setTimeout(r, 700)); // slow down guessing
 export async function GET(req: NextRequest) {
   const who = adminIdentity(req);
   return ok({
-    authenticated: Boolean(who), user: who ? { method: who.method, email: who.email || null, expires: who.expires } : null,
-    configured: { auth: authConfigured(), password: passwordLoginEnabled(), google: googleConfigured(), supabase: supabaseReady(), github: githubReady(), reset: passwordLoginEnabled() && resetConfigured() },
+    authenticated: Boolean(who), user: who ? { expires: who.expires } : null,
+    configured: { auth: authConfigured(), supabase: supabaseReady(), github: githubReady(), reset: authConfigured() && resetConfigured() },
   });
 }
 
@@ -18,9 +18,7 @@ export async function POST(req: NextRequest) {
   const body = await readJson(req, 10_000);
   if (!body) return fail('JSON буруу байна.');
   if (body.action === 'logout') return clearSession(ok());
-  if (!authConfigured()) return fail('Админы нэвтрэлтийн тохиргоо дутуу байна (MN_ADMIN_SESSION_SECRET ба Google эсвэл нууц үг).', 503);
-  // Password login, reset and the reset email are a temporary fallback (MN_ADMIN_PASSWORD_LOGIN=off disables them).
-  if (['login', 'forgot', 'reset'].includes(String(body.action)) && !passwordLoginEnabled()) return fail('Нууц үгээр нэвтрэх боломжийг хаасан. Google-ээр нэвтэрнэ үү.', 403);
+  if (!authConfigured()) return fail('Админы тохиргоо дутуу байна: MN_ADMIN_PASSWORD (16+) ба MN_ADMIN_SESSION_SECRET (32+).', 503);
 
   try {
     if (body.action === 'login') {

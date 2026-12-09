@@ -18,7 +18,7 @@ function config() {
   return { owner, repo, branch, token, secret };
 }
 function ready(){ const c=config(); return Boolean(c.token && c.secret.length >= 32); }
-// Session and origin checks are shared with the rest of the dashboard (password or allowlisted Google account).
+// Session and origin checks are shared with the rest of the dashboard (MN_ADMIN_PASSWORD session).
 const authenticated = (req: NextRequest) => isAdmin(req);
 const safeOrigin = (req: NextRequest) => sameOrigin(req);
 function failure(message:string,status=400){return NextResponse.json({ok:false,error:message},{status,headers:{'Cache-Control':'no-store'}});}

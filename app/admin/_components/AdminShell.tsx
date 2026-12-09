@@ -7,7 +7,7 @@ import { Icon, Notice, Spinner } from './ui';
 import './admin.css';
 
 type Toast = { id: number; kind: 'ok' | 'bad' | 'warn' | 'info'; text: string };
-type Session = { authenticated: boolean; user?: { method: 'password' | 'google'; email: string | null; expires: number } | null; configured: { auth: boolean; password?: boolean; google?: boolean; supabase: boolean; github: boolean; reset?: boolean } };
+type Session = { authenticated: boolean; user?: { expires: number } | null; configured: { auth: boolean; supabase: boolean; github: boolean; reset?: boolean } };
 type AdminState = {
   session: Session;
   notify: (kind: Toast['kind'], text: string) => void;
@@ -39,21 +39,6 @@ export const NAV = [
 ];
 const FLUSH = ['/admin/pages', '/admin/navigation', '/admin/design', '/admin/footer'];
 
-const AUTH_ERRORS: Record<string, string> = {
-  not_allowed: 'Энэ Google бүртгэл админы жагсаалтад байхгүй. Зөвшөөрөгдсөн Gmail хаягаар нэвтэрнэ үү.',
-  unverified: 'Google бүртгэлийн имэйл баталгаажаагүй байна.',
-  denied: 'Google-ээр нэвтрэхийг цуцаллаа.',
-  state: 'Нэвтрэх хүсэлтийн хугацаа дууссан эсвэл буруу байна. Дахин оролдоно уу.',
-  exchange: 'Google-тэй холбогдож чадсангүй. Дахин оролдоно уу.',
-  token: 'Google-ийн хариу баталгаажсангүй. Дахин оролдоно уу.',
-  google_off: 'Google-ээр нэвтрэх тохиргоо хийгдээгүй байна.',
-  host: 'Энэ хаягаас Google-ээр нэвтрэх боломжгүй (redirect хаяг бүртгэгдээгүй).',
-};
-function readAuthError() {
-  if (typeof window === 'undefined') return '';
-  return AUTH_ERRORS[new URLSearchParams(window.location.search).get('auth_error') || ''] || '';
-}
-
 function readResetToken() {
   if (typeof window === 'undefined') return '';
   const t = new URLSearchParams(window.location.search).get('reset') || '';
@@ -62,7 +47,6 @@ function readResetToken() {
 
 function Login({ configured, onDone, expired = false }: { configured: Session['configured']; onDone: () => void; expired?: boolean }) {
   const [token] = useState(readResetToken);
-  const [authError] = useState(readAuthError);
   const [mode, setMode] = useState<'login' | 'forgot' | 'reset'>(token ? 'reset' : 'login');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -70,7 +54,7 @@ function Login({ configured, onDone, expired = false }: { configured: Session['c
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   // Keep the one-time token out of the address bar / history once it has been read.
-  useEffect(() => { if (token || authError) window.history.replaceState(null, '', window.location.pathname); }, [token, authError]);
+  useEffect(() => { if (token) window.history.replaceState(null, '', window.location.pathname); }, [token]);
   const go = (m: typeof mode) => { setMode(m); setError(''); setInfo(''); setPassword(''); setConfirm(''); };
 
   async function submit(e: FormEvent) {
@@ -90,21 +74,13 @@ function Login({ configured, onDone, expired = false }: { configured: Session['c
     <form onSubmit={submit} aria-label={title}>
       <div className="mna-brand" style={{ padding: 0, border: 0 }}><span className="mna-brand-mark">MN</span><div><strong>MONGOL NAMSHIN</strong><small>CMS удирдлага</small></div></div>
       <h1 style={{ fontSize: 19 }}>{title}</h1>
-      {!configured.auth && <Notice kind="warn">Сервер дээр MN_ADMIN_SESSION_SECRET (32+) болон Google эсвэл нууц үгийн тохиргоо дутуу байна.</Notice>}
+      {!configured.auth && <Notice kind="warn">Сервер дээр MN_ADMIN_PASSWORD (16+) ба MN_ADMIN_SESSION_SECRET (32+) тохиргоо дутуу байна.</Notice>}
       {mode === 'login' && <>
         {expired && <Notice kind="warn">Нэвтрэлтийн хугацаа дууссан. Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү.</Notice>}
-        {authError && <Notice kind="bad">{authError}</Notice>}
-        {configured.google && <a className="mna-btn mna-google" href="/api/cms-admin/google/start" onClick={e => { if (expired && !window.confirm('Google руу шилжихэд энэ дэлгэцийн хадгалаагүй өөрчлөлт алга болно. Үргэлжлүүлэх үү?')) e.preventDefault(); }}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>
-          Google-ээр нэвтрэх</a>}
-        {configured.google && configured.password && <div className="mna-or"><span>эсвэл нууц үгээр (түр)</span></div>}
-        {!configured.password ? null : <>
-        <label className="mna-field">Админы нууц үг<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} autoFocus={!configured.google} required /></label>
+        <label className="mna-field">Админы нууц үг<input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} autoFocus required /></label>
         {error && <Notice kind="bad">{error}</Notice>}
         <button className="mna-btn primary" type="submit" disabled={busy || !password}>{busy ? 'Шалгаж байна…' : 'Нэвтрэх'}</button>
         <button className="mna-linkbtn" type="button" onClick={() => go('forgot')}>Нууц үгээ мартсан уу?</button>
-        </>}
-        {!configured.google && !configured.password && <Notice kind="warn">Нэвтрэх арга тохируулаагүй байна: MN_GOOGLE_CLIENT_ID, MN_GOOGLE_CLIENT_SECRET, MN_ADMIN_EMAILS эсвэл MN_ADMIN_PASSWORD.</Notice>}
       </>}
       {mode === 'forgot' && <>
         <p className="mna-muted mna-small" style={{ margin: 0 }}>Сайтын админы бүртгэлтэй имэйл рүү нууц үг шинэчлэх холбоос илгээнэ. Холбоос 30 минут хүчинтэй.</p>
@@ -193,7 +169,6 @@ export default function AdminShell({ children }: { children: ReactNode }) {
           </Link>)}
         </nav>
         <div className="mna-side-foot">
-          {session.user && <span className="mna-user" title={session.user.method === 'google' ? 'Google бүртгэл' : 'Нууц үгээр нэвтэрсэн (түр арга)'}>{session.user.method === 'google' ? session.user.email : 'Нууц үгээр (түр)'}</span>}
           <a href="/" target="_blank" rel="noreferrer">Сайтыг нээх ↗</a>
           <button type="button" onClick={() => void logout()}>Гарах</button>
         </div>
