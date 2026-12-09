@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
+import { clearSession, isAdmin, sameOrigin } from '../../../lib/admin-auth';
 import { isSafeImage } from '../../../lib/cms-shared';
 
 
 // CMS data files only. Source code (TSX/CSS) can no longer be edited from the browser.
 const FILES = ['data/tours.json', 'data/news.json'] as const;
-const COOKIE = 'mn_admin_session';
 const MAX_TEXT = 700_000;
 const MAX_IMAGE = 3_000_000;
 
@@ -14,34 +14,13 @@ function config() {
   const repo = process.env.MN_GITHUB_REPO || 'mongolnamshin';
   const branch = process.env.MN_GITHUB_BRANCH || 'main';
   const token = process.env.MN_GITHUB_TOKEN || '';
-  const password = process.env.MN_ADMIN_PASSWORD || '';
   const secret = process.env.MN_ADMIN_SESSION_SECRET || '';
-  return { owner, repo, branch, token, password, secret };
+  return { owner, repo, branch, token, secret };
 }
-function ready(){ const c=config(); return Boolean(c.token && c.password.length >= 16 && c.secret.length >= 32); }
-function digest(s: string){return createHash('sha256').update(s).digest();}
-function constantEq(a:string,b:string){return timingSafeEqual(digest(a), digest(b));}
-function sign(payload:string, secret:string) {return createHmac('sha256', secret).update(payload).digest('hex');}
-function makeSession(secret:string){
-  const expires = Date.now() + 8 * 60 * 60 * 1000;
-  const payload = `${expires}.${randomBytes(16).toString('hex')}`;
-  return `${payload}.${sign(payload,secret)}`;
-}
-function authenticated(req:NextRequest){
-  const cookie=req.cookies.get(COOKIE)?.value;
-  const { secret }=config();
-  if(!cookie||!secret)return false;
-  const bits=cookie.split('.');
-  if(bits.length!==3)return false;
-  const payload=`${bits[0]}.${bits[1]}`;
-  if(!/^\d+$/.test(bits[0]) || Number(bits[0])<Date.now())return false;
-  return constantEq(bits[2],sign(payload,secret));
-}
-function safeOrigin(req:NextRequest){
-  const origin=req.headers.get('origin');
-  if(!origin)return true; // non-browser clients must still have valid cookie
-  try {return new URL(origin).host===new URL(req.url).host;}catch{return false;}
-}
+function ready(){ const c=config(); return Boolean(c.token && c.secret.length >= 32); }
+// Session and origin checks are shared with the rest of the dashboard (password or allowlisted Google account).
+const authenticated = (req: NextRequest) => isAdmin(req);
+const safeOrigin = (req: NextRequest) => sameOrigin(req);
 function failure(message:string,status=400){return NextResponse.json({ok:false,error:message},{status,headers:{'Cache-Control':'no-store'}});}
 function success(data:Record<string,unknown>={}) {return NextResponse.json({ok:true,...data},{headers:{'Cache-Control':'no-store'}});}
 function githubUrl(path:string){const c=config();return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;}
@@ -82,14 +61,10 @@ export async function POST(req:NextRequest){
   let body:Record<string,unknown>;
   try{body=await req.json();}catch{return failure('JSON буруу байна.');}
   const action=body.action;
-  if(action==='login'){
-    if(typeof body.password!=='string'||!constantEq(body.password,config().password))return failure('Нууц үг буруу байна.',401);
-    const response=success({message:'Нэвтэрлээ.'});
-    response.cookies.set(COOKIE,makeSession(config().secret),{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:8*60*60});
-    return response;
-  }
+  // Login now goes through /api/cms-admin/session (supports password reset); the cookie is shared.
+  if(action==='login')return failure('Энэ нэвтрэлт хуучирсан. /admin хуудсаар нэвтэрнэ үү.',410);
   if(action==='logout'){
-    const response=success();response.cookies.set(COOKIE,'',{maxAge:0,httpOnly:true,sameSite:'strict',path:'/'});return response;
+    return clearSession(success());
   }
   if(!authenticated(req))return failure('Нэвтэрнэ үү.',401);
   if(action==='save'){

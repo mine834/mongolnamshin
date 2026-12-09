@@ -13,9 +13,9 @@ type News = { id: string; published: boolean };
 
 const scopeLabel = (scope: string) => {
   if (scope.startsWith('page:')) return `Хуудас ${PAGES.find(p => p.path === scope.slice(5))?.label || scope.slice(5)}`;
-  if (scope === 'site:navigation') return 'Цэс ба Footer';
+  if (scope === 'site:navigation') return 'Толгой цэс';
   if (scope === 'site:design') return 'Дизайны тохиргоо';
-  if (scope === 'site:settings') return 'Сайтын тохиргоо';
+  if (scope === 'site:settings') return 'Сайтын тохиргоо · Footer';
   if (scope === 'tours:itinerary') return 'Аяллын өдрийн хөтөлбөр';
   return describeSource(scope);
 };

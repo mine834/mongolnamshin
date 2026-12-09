@@ -73,7 +73,7 @@ export async function putJson(path: string, data: unknown) {
   const res = await sb(`/storage/v1/object/${ADMIN_BUCKET}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-cache' }, body: JSON.stringify(data) });
   if (!res.ok) throw new Error(`Ноорог хадгалахад алдаа (${res.status}): ${await errorText(res)}`);
 }
-async function removeJson(path: string) {
+export async function removeJson(path: string) {
   await ensureAdminBucket();
   await sb(`/storage/v1/object/${ADMIN_BUCKET}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) });
 }

@@ -96,6 +96,13 @@ function htmlToValue(el: HTMLElement) {
 function RichEditor({ initial, resetKey, onChange }: { initial: string; resetKey: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (ref.current) ref.current.innerHTML = valueToHtml(initial); }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Follow outside changes (preview reloaded in another language, undo, discard) unless the user is typing here.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || el === document.activeElement || el.contains(document.activeElement)) return;
+    const html = valueToHtml(initial);
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }, [initial]);
   const cmd = (c: string) => {
     ref.current?.focus();
     if (c === 'createLink') { const url = window.prompt('Холбоос (https://...)'); if (!url || !/^https:\/\//i.test(url)) return; document.execCommand(c, false, url); }

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { DEFAULT_SITE, LOGO_TEXT, SITE, sanitizeSite, type SiteSettings } from '../../../../lib/cms-shared';
 import { useAdmin } from '../AdminShell';
@@ -8,15 +9,6 @@ import { Field, Notice, PageHead, Spinner } from '../ui';
 
 const SITE_REF = { route: '/' as const, lang: 'mn' as const, kind: 'text' as const, source: SITE };
 const LOGO_TEXT_REF = { route: '/' as const, lang: 'mn' as const, kind: 'text' as const, source: LOGO_TEXT };
-const FIELDS: [keyof SiteSettings, string, string][] = [
-  ['email', 'И-мэйл', 'Footer, Холбоо барих хуудас'],
-  ['phone', 'Утас', 'Footer, Холбоо барих хуудас'],
-  ['kakao', 'KakaoTalk холбоос', 'https://open.kakao.com/… — хоосон бол дүрс зөвхөн харагдана'],
-  ['instagram', 'Instagram холбоос', 'https://instagram.com/…'],
-  ['facebook', 'Facebook холбоос', 'https://facebook.com/…'],
-  ['copyright', 'Copyright бичвэр', 'Footer-ийн доод мөр'],
-];
-
 export default function SettingsAdmin() {
   const { session, notify } = useAdmin();
   const draft = useCmsDraft('site:settings');
@@ -36,7 +28,6 @@ export default function SettingsAdmin() {
     const next = sanitizeSite(raw);
     draft.set(SITE_REF, JSON.stringify(next) === JSON.stringify(DEFAULT_SITE) ? null : JSON.stringify(next));
   };
-  const invalid = (key: keyof SiteSettings) => Boolean(form && form[key].trim() && form[key].trim() !== site[key]);
 
   return <div className="mna-stack">
     <PageHead title="Сайтын тохиргоо" description="Лого, холбоо барих мэдээлэл, сошиал холбоос болон нийтлэлтийн түүх.">
@@ -58,12 +49,17 @@ export default function SettingsAdmin() {
           </div>
         </div>
         <Field label="Компанийн нэр (лого дэргэдэх)" hint="Хоосон бол “MONGOL NAMSHIN”. Бүх хэл дээр ижил."><input value={logoText || ''} maxLength={60} onChange={e => draft.set(LOGO_TEXT_REF, e.target.value.trim() ? e.target.value : null)} /></Field>
-        <p className="mna-small mna-muted">Цэсний бусад бичвэрийг “Цэс ба Footer” хэсгээс хэл тус бүрээр засна.</p>
+        <p className="mna-small mna-muted">Толгой цэсний бичвэрийг “Толгой цэс” хэсгээс хэл тус бүрээр засна.</p>
       </section>
       <section className="mna-card mna-card-pad mna-stack">
         <h2 style={{ fontSize: 15 }}>Холбоо барих ба сошиал</h2>
-        {FIELDS.map(([key, label, hint]) => <Field key={key} label={label} hint={invalid(key) ? `⚠ Буруу утга — хадгалахгүй (${site[key] || 'хоосон'} хэвээр).` : hint}><input value={form ? form[key] : site[key]} placeholder={DEFAULT_SITE[key]} maxLength={300} aria-invalid={invalid(key)} onChange={e => setSite({ [key]: e.target.value })} /></Field>)}
-        <p className="mna-small mna-muted">Холбоос зөвхөн https:// хаягаар хадгалагдана. Буруу хаягийг сервер хүлээж авахгүй.</p>
+        <p className="mna-small mna-muted">И-мэйл, утас, хаяг, KakaoTalk, Instagram, Facebook, copyright болон footer-ийн бичвэрийг “Footer & Social Links” хэсгээс засна.</p>
+        <dl className="mna-small" style={{ margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px' }}>
+          <dt className="mna-muted">И-мэйл</dt><dd style={{ margin: 0 }}>{site.email}</dd>
+          <dt className="mna-muted">Утас</dt><dd style={{ margin: 0 }}>{site.phone}</dd>
+          <dt className="mna-muted">Сошиал</dt><dd style={{ margin: 0 }}>{[site.instagram && 'Instagram', site.facebook && 'Facebook', site.kakao && 'KakaoTalk'].filter(Boolean).join(', ') || 'Тохируулаагүй'}</dd>
+        </dl>
+        <Link className="mna-btn" href="/admin/footer" style={{ alignSelf: 'flex-start' }}>Footer & Social Links засах →</Link>
       </section>
       <section className="mna-card mna-card-pad mna-stack">
         <h2 style={{ fontSize: 15 }}>Системийн төлөв</h2>

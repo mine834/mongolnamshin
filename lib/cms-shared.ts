@@ -229,6 +229,28 @@ export function designCss(design: DesignSettings): { css: string; fonts: string[
   return { css: rules.join('\n'), fonts: [...new Set(fonts)] };
 }
 
+// ---------- social / contact URLs (footer) ----------
+const HOSTS = {
+  instagram: ['instagram.com', 'www.instagram.com', 'instagr.am'],
+  facebook: ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'fb.com', 'www.fb.com', 'fb.me'],
+  kakao: ['open.kakao.com', 'pf.kakao.com', 'qr.kakao.com'],
+} as const;
+export type SocialKind = keyof typeof HOSTS;
+export const SOCIAL_HOST_HINT: Record<SocialKind, string> = {
+  instagram: 'https://www.instagram.com/…',
+  facebook: 'https://www.facebook.com/…',
+  kakao: 'https://open.kakao.com/… эсвэл https://pf.kakao.com/…',
+};
+/** A usable social URL: https, the network's own domain, and a path (not just the home page). */
+export function validSocialUrl(kind: SocialKind, value: string): boolean {
+  if (!value || value.length > 300 || /[\s"'<>`\\]/.test(value)) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
+      (HOSTS[kind] as readonly string[]).includes(u.hostname.toLowerCase()) && u.pathname.replace(/\/+$/, '').length > 1;
+  } catch { return false; }
+}
+
 // ---------- site settings ----------
 export type SiteSettings = { email: string; phone: string; kakao: string; instagram: string; facebook: string; copyright: string; logo: string };
 export const DEFAULT_SITE: SiteSettings = { email: 'namshinmgl@gmail.com', phone: '+976 9462-0000', kakao: '', instagram: '', facebook: '', copyright: '© 2026 MONGOL NAMSHIN', logo: '' };
@@ -236,7 +258,8 @@ export function sanitizeSite(input: unknown): SiteSettings {
   const d = input && typeof input === 'object' ? input as Record<string, unknown> : {};
   const str = (k: keyof SiteSettings, max: number) => typeof d[k] === 'string' ? (d[k] as string).trim().slice(0, max) : '';
   const email = str('email', 120), phone = str('phone', 40);
-  const url = (k: 'instagram' | 'facebook' | 'kakao') => { const v = str(k, 300); return v && isSafeHref(v) && v.startsWith('https://') ? v : ''; };
+  // Only https links on the network's own domain are kept; anything else is dropped, never guessed.
+  const url = (k: SocialKind) => { const v = str(k, 300); return v && isSafeHref(v) && validSocialUrl(k, v) ? v : ''; };
   return {
     email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : DEFAULT_SITE.email,
     phone: /^\+?[\d\s()-]{5,30}$/.test(phone) ? phone : DEFAULT_SITE.phone,

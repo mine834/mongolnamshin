@@ -2,10 +2,13 @@ import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
-// Same cookie, secret and signature format as /api/admin and /api/cms, so one
-// login works for the whole dashboard and existing sessions stay valid.
+// One signed, HttpOnly session cookie for the whole dashboard (pages, CMS, media, tours, news).
+// Format: "<expiresMs>.<identity>.<hmac>". Identity is either a password session ("pw~<rand>",
+// or a bare random id from older logins) or a Google session ("g~<base64url email>~<rand>").
+// Google sessions are re-checked against MN_ADMIN_EMAILS on every request, so removing an
+// address from the allowlist revokes its access immediately.
 export const ADMIN_COOKIE = 'mn_admin_session';
-const SESSION_MS = 8 * 60 * 60 * 1000;
+export const SESSION_MS = 8 * 60 * 60 * 1000;
 const secret = () => process.env.MN_ADMIN_SESSION_SECRET || '';
 const password = () => process.env.MN_ADMIN_PASSWORD || '';
 
@@ -13,13 +16,35 @@ const digest = (s: string) => createHash('sha256').update(s).digest();
 export const safeEqual = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('hex');
 
-export const authConfigured = () => password().length >= 16 && secret().length >= 32;
-
-export function isAdmin(req: NextRequest): boolean {
-  const parts = (req.cookies.get(ADMIN_COOKIE)?.value || '').split('.');
-  if (parts.length !== 3 || !secret() || !/^\d+$/.test(parts[0]) || Number(parts[0]) < Date.now()) return false;
-  return safeEqual(parts[2], sign(`${parts[0]}.${parts[1]}`));
+/** Allowlisted Google accounts (MN_ADMIN_EMAILS, comma/space separated). Empty = nobody. */
+export function adminEmails(): string[] {
+  return (process.env.MN_ADMIN_EMAILS || '').split(/[\s,;]+/).map(e => e.trim().toLowerCase()).filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
 }
+export const isAllowedEmail = (email: string) => adminEmails().includes(email.trim().toLowerCase());
+export const sessionSecretReady = () => secret().length >= 32;
+export const googleConfigured = () => sessionSecretReady() && Boolean(process.env.MN_GOOGLE_CLIENT_ID && process.env.MN_GOOGLE_CLIENT_SECRET) && adminEmails().length > 0;
+/** Temporary fallback: set MN_ADMIN_PASSWORD_LOGIN=off once Google sign-in works in production. */
+export const passwordLoginEnabled = () => sessionSecretReady() && password().length >= 16 && !/^(off|false|0|no)$/i.test((process.env.MN_ADMIN_PASSWORD_LOGIN || '').trim());
+// The password itself may also come from a reset (see admin-password.ts); the env value is the starting password.
+export const authConfigured = () => passwordLoginEnabled() || googleConfigured();
+
+export type AdminIdentity = { method: 'password' | 'google'; email?: string; expires: number };
+
+/** The signed-in admin, or null. Checks signature, expiry, sign-in method and the Google allowlist. */
+export function adminIdentity(req: NextRequest): AdminIdentity | null {
+  const parts = (req.cookies.get(ADMIN_COOKIE)?.value || '').split('.');
+  if (parts.length !== 3 || !sessionSecretReady() || !/^\d+$/.test(parts[0]) || Number(parts[0]) < Date.now()) return null;
+  if (!safeEqual(parts[2], sign(`${parts[0]}.${parts[1]}`))) return null;
+  const expires = Number(parts[0]);
+  if (parts[1].startsWith('g~')) {
+    const [, enc] = parts[1].split('~');
+    let email = '';
+    try { email = Buffer.from(enc || '', 'base64url').toString('utf8'); } catch { return null; }
+    return googleConfigured() && isAllowedEmail(email) ? { method: 'google', email, expires } : null;
+  }
+  return passwordLoginEnabled() ? { method: 'password', expires } : null;
+}
+export const isAdmin = (req: NextRequest) => adminIdentity(req) !== null;
 
 /** Reject cross-site browser writes. Non-browser clients still need the cookie. */
 export function sameOrigin(req: NextRequest): boolean {
@@ -32,16 +57,14 @@ export const NO_STORE = { 'Cache-Control': 'no-store' };
 export const ok = (data: Record<string, unknown> = {}) => NextResponse.json({ ok: true, ...data }, { headers: NO_STORE });
 export const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status, headers: NO_STORE });
 
-export function checkPassword(input: unknown): boolean {
-  return authConfigured() && typeof input === 'string' && input.length <= 500 && safeEqual(input, password());
-}
-export function setSession(res: NextResponse) {
-  const payload = `${Date.now() + SESSION_MS}.${randomBytes(16).toString('hex')}`;
+export function setSession(res: NextResponse, who: { google?: string } = {}) {
+  const id = who.google ? `g~${Buffer.from(who.google.toLowerCase()).toString('base64url')}~${randomBytes(12).toString('hex')}` : `pw~${randomBytes(16).toString('hex')}`;
+  const payload = `${Date.now() + SESSION_MS}.${id}`;
   res.cookies.set(ADMIN_COOKIE, `${payload}.${sign(payload)}`, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/', maxAge: SESSION_MS / 1000 });
   return res;
 }
 export function clearSession(res: NextResponse) {
-  res.cookies.set(ADMIN_COOKIE, '', { maxAge: 0, httpOnly: true, sameSite: 'strict', path: '/' });
+  res.cookies.set(ADMIN_COOKIE, '', { maxAge: 0, httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/' });
   return res;
 }
 

@@ -76,7 +76,7 @@
 .mna-toasts .mna-notice{box-shadow:0 8px 24px #10182824;background-clip:padding-box}
 .mna-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:#344054}
 .mna-field small{font-weight:400;color:var(--a-muted)}
-.mna input[type=text],.mna input[type=url],.mna input[type=email],.mna input[type=search],.mna input[type=password],.mna input[type=number],.mna input[type=date],.mna select,.mna textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;background:#fff;padding:8px 10px;font-size:13.5px;font-weight:400;color:var(--a-ink);min-height:36px}
+.mna input[type=text],.mna input[type=url],.mna input[type=email],.mna input[type=tel],.mna input[type=search],.mna input[type=password],.mna input[type=number],.mna input[type=date],.mna select,.mna textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;background:#fff;padding:8px 10px;font-size:13.5px;font-weight:400;color:var(--a-ink);min-height:36px}
 .mna textarea{resize:vertical;line-height:1.5}
 .mna input:focus,.mna select:focus,.mna textarea:focus{border-color:var(--a-brand);outline:none;box-shadow:0 0 0 3px #20347f1f}
 .mna-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -107,9 +107,15 @@
 .mna-dialog p{color:#475467}
 
 /* login */
-.mna-login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--a-bg);padding:16px}
+.mna-login{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--a-bg);padding:16px}
+.mna-google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #d0d5dd;color:#1f2937;font-weight:600;min-height:40px;text-decoration:none}
+.mna-google:hover{background:#f8fafc;border-color:#98a2b3}
+.mna-or{display:flex;align-items:center;gap:10px;color:var(--a-muted);font-size:12px}.mna-or::before,.mna-or::after{content:"";flex:1;height:1px;background:var(--a-line)}
+.mna-user{display:block;font-size:12px;color:var(--a-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.mna-linkbtn{background:none;border:0;padding:2px 0;color:var(--a-brand);font:inherit;font-size:13px;cursor:pointer;text-align:left;align-self:flex-start}
+.mna-linkbtn:hover{text-decoration:underline}
 .mna-login form{width:100%;max-width:360px;background:#fff;border:1px solid var(--a-line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:14px}
-.mna-loading{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--a-bg);color:var(--a-muted);gap:10px}
+.mna-loading{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--a-bg);color:var(--a-muted);gap:10px}
 
 /* editor layout (pages, navigation, design) */
 .mna-editor{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;height:100%;min-height:0}
@@ -171,6 +177,8 @@
 .mna-dirty::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--a-warn)}
 
 .mna-show-md{display:none!important}
+/* Grid/flex children may shrink below long single-line titles (no sideways overflow on phones). */
+.mna-grid>*,.mna-split>*,.mna-split-3>*,.mna-stack>*,.mna-main{min-width:0}
 .mna-editor.is-two{grid-template-columns:minmax(0,1fr) 360px}
 @media (max-width:1100px){.mna .mna-show-md{display:inline-flex!important}}
 @media (max-width:1280px){.mna-editor{grid-template-columns:220px minmax(0,1fr) 310px}.mna-split-3{grid-template-columns:260px minmax(0,1fr)}.mna-split-3>.mna-hide-md{display:none}}
@@ -181,7 +189,7 @@
   .mna.menu-open .mna-side{transform:none;box-shadow:12px 0 32px #10182833}
   .mna-menu-btn{display:inline-grid;place-items:center}
   .mna-body{padding:14px}
-  .mna-grid-2,.mna-grid-3,.mna-split,.mna-split-3{grid-template-columns:1fr}
+  .mna-grid-2,.mna-grid-3,.mna-split,.mna-split-3{grid-template-columns:minmax(0,1fr)}
   .mna-editor{grid-template-columns:1fr;grid-template-rows:minmax(360px,55vh) auto;overflow:auto;height:auto}
   .mna-body.is-flush{overflow:auto}
   .mna-editor-right{border-left:0;border-top:1px solid var(--a-line)}
