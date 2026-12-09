@@ -1,4 +1,5 @@
 "use client";
+import { useSiteLanguage } from "../components/SiteLanguage";
 import MnUnifiedFooter from "../components/MnUnifiedFooter";
 import "./mn-numbers-khayah.css";
 import MnFooterQuickLinks from "../components/MnFooterQuickLinks";
@@ -154,7 +155,7 @@ const detailedHistory = [
 ];
 
 export default function Home() {
-  const [lang, setLang] = useState<Lang>("mn");
+  const [lang, setLang] = useSiteLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   // MN_REACT_HYDRATED_GATE_V1: CMS DOM edits must wait for React hydration.
   useEffect(() => {
@@ -194,15 +195,10 @@ export default function Home() {
           { label: "브랜드", value: "EZ-VISA · Good Morning Tour" },
         ];
 
-  useEffect(() => {
-    try { const saved = localStorage.getItem("mn-lang"); if (saved === "mn" || saved === "en" || saved === "ko") setLang(saved); } catch {}
-  }, []);
+
 
   useEffect(() => {
     document.documentElement.lang = lang;
-   if (document.documentElement.dataset.mnLangPending === lang) {
-     delete document.documentElement.dataset.mnLangPending;
-   }
   }, [lang]);
 
   useEffect(() => {

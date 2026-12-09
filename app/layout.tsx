@@ -1,3 +1,5 @@
+import { SiteLanguageProvider, type SiteLang } from "../components/SiteLanguage";
+import { cookies } from "next/headers";
 import { CmsDataProvider } from "../components/MnCmsRender";
 import { MnCmsSnapshotProvider } from "../components/MnCmsSnapshot";
 import { loadCmsInitial } from "./cms-initial";
@@ -52,22 +54,23 @@ async function CmsReadyContent({ children }: { children: ReactNode }) {
   );
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children
+}: LayoutProps<"/">) {
+  const store = await cookies();
+  const saved = store.get("mn-lang")?.value;
+  const initialLang: SiteLang =
+    saved === "en" || saved === "ko" ? saved : "mn";
   return (
     <html
-      suppressHydrationWarning
-      lang="mn"
+      lang={initialLang}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* MN_LANGUAGE_FLASH_FIX */}
-        <script dangerouslySetInnerHTML={{ __html:
-          "try{var l=localStorage.getItem('mn-lang');if(l==='en'||l==='ko'){document.documentElement.dataset.mnLangPending=l}}catch(e){}"
-        }} />
-        <style>{`html[data-mn-lang-pending] body { visibility: hidden; }`}</style>
-      </head>
+
       <body className="min-h-full flex flex-col">
-        <CmsReadyContent>{children}</CmsReadyContent>
+        <SiteLanguageProvider initialLang={initialLang}>
+          <CmsReadyContent>{children}</CmsReadyContent>
+        </SiteLanguageProvider>
       </body>
     </html>
   );

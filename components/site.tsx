@@ -1,4 +1,5 @@
 "use client";
+import { useSiteLanguage } from "./SiteLanguage";
 import MnUnifiedFooter from "./MnUnifiedFooter";
 import MnFooterQuickLinks from "./MnFooterQuickLinks";
 import { useEffect, useState, type ReactNode } from "react";
@@ -15,18 +16,19 @@ export const NAV: Record<Lang,string[]> = {
  ko:["여행 상품","회사 소개","사업 분야","연혁","문의"],
 };
 const paths=["/tours","/about","/services","/history","/contact"];
-export function useLang():[Lang,(x:Lang)=>void] {
- const [lang,setLang]=useState<Lang>("mn");
- useEffect(()=>{try{const l=localStorage.getItem("mn-lang");if(l==="mn"||l==="en"||l==="ko")setLang(l);}catch{}},[]);
- const change=(l:Lang)=>{setLang(l);try{localStorage.setItem("mn-lang",l)}catch{}};
- useEffect(()=>{
-   document.documentElement.lang = lang;
-   if (document.documentElement.dataset.mnLangPending === lang) {
-     delete document.documentElement.dataset.mnLangPending;
-   }
- },[lang]);
- return [lang,change];
+export function useLang(): [
+  Lang,
+  (x: Lang) => void
+] {
+  const [lang, change] = useSiteLanguage();
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  return [lang, change];
 }
+
 export const pick=<T,>(lang:Lang, mn:T,en:T,ko:T):T=>({mn,en,ko}[lang]);
 export const EMAIL="namshinmgl@gmail.com";
 export const PHONE="+976 9462-0000";
