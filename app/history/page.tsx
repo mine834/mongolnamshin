@@ -1,6 +1,14 @@
 "use client";
 
+import "./mn-history-year-fixed.css";
+
+import { CmsTree } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 import { Shell, SubHero, useLang, pick, type Lang } from "../../components/site";
+import "./mn-history-reference.css";
+import PageNav from "../../components/PageNav";
+
+import AboutSectionNav from "../../components/AboutSectionNav";
+
 import "./history.css";
 
 type Trilingual = { mn: string; en: string; ko: string };
@@ -61,52 +69,52 @@ const milestones: { year: string; title: Trilingual; detail: Trilingual }[] = [
   { year: "2026", title: {mn:"Олон улсын хамтын ажиллагаа",en:"International collaboration",ko:"국제 협력"}, detail: {mn:"Эрүүл мэнд, бизнес, байгууллагын олон улсын хамтын ажиллагааны арга хэмжээнд оролцов.",en:"Participated in international health, business and institutional activities.",ko:"의료·비즈니스·기관 교류 관련 국제 행사에 참여했습니다."}},
 ];
 
+
+// Preserve the supplied company history, grouping entries by their actual year labels.
+const timelineGroups = Object.values(milestones.reduce<Record<string, {year:string;events:typeof milestones}>>((acc, item) => {
+  (acc[item.year] ??= {year:item.year,events:[]}).events.push(item);
+  return acc;
+}, {})).sort((a,b) => Number(b.year.slice(0,4))-Number(a.year.slice(0,4)));
+
 export default function HistoryPage() {
   const [lang, setLang] = useLang();
   return (
-    <Shell lang={lang} setLang={setLang} active={3}>
+    <CmsTree route="/history" lang={lang}><Shell lang={lang} setLang={setLang} active={3}>
       <SubHero
         label="MONGOL NAMSHIN · SINCE 2005"
         title={pick(lang, "Түүхэн замнал", "Our history", "회사 연혁")}
         description={pick(lang, "Өчигдөр эхэлсэн зам. Маргаашийн боломж.", "A journey of experience, a future of opportunity.", "경험으로 이어온 길, 가능성으로 열어갈 내일.")}
         photo="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2200&q=85"
       />
+ <PageNav lang={lang} /> {/* MN_ALL_PAGE_TABS_INTEGRATION_20261208 */}
 
-      <section className="mnh-corporate" aria-labelledby="mnh-corporate-title">
-        <div className="nm-container">
-          <div className="mnh-intro">
-            <h2 id="mnh-corporate-title">MONGOL NAMSHIN GROUP</h2>
-          </div>
-          <div className="mnh-unit-grid">
-            {units.map((unit) => (
-              <article className="mnh-unit" key={unit.name}>
-                <div className="mnh-unit-emblem" aria-hidden="true"><span>{unit.short}</span></div>
-                <p className="mnh-unit-category">{t(lang, unit.category)}</p>
-                <h3>{unit.name}</h3>
-                <p className="mnh-unit-description">{t(lang, unit.description)}</p>
-              </article>
+
+      <section className="mn-year-timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}> {/* MN_YEAR_TIMELINE_20261208 */}
+        <div className="nm-container mn-year-timeline__container">
+          <p className="mn-year-timeline__intro">{pick(lang,
+            "2005 оноос өнөөдрийг хүртэлх Монгол Намшины үйл ажиллагааны гол үе шатууд.",
+            "Key stages of Mongol Namshin’s activities since 2005.",
+            "2005년부터 이어온 몽골남신의 주요 활동 기록입니다.")}</p>
+          <div className="mn-year-timeline__groups">
+            {timelineGroups.map(group => (
+              <section className="mn-year-timeline__group" key={group.year}>
+                <div className="mn-year-timeline__year">{group.year}</div>
+                <div className="mn-year-timeline__events">
+                  {group.events.map((event, i) => (
+                    <article className="mn-year-timeline__event" key={`${group.year}-${i}`}>
+                      <span className="mn-year-timeline__dot" aria-hidden="true" />
+                      <div className="mn-year-timeline__copy">
+                        <strong>{t(lang, event.title)}</strong>
+                        <p>{t(lang, event.detail)}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </div>
       </section>
-
-      <section className="mnh-history" aria-labelledby="mnh-history-title">
-        <div className="nm-container mnh-history-inner">
-          <div className="mnh-history-top">
-            <p className="mnh-kicker">HISTORY · 2005—2026</p>
-            <h2 id="mnh-history-title">{pick(lang,"Өчигдөр эхэлсэн зам.\nМаргаашийн боломж.","A journey from yesterday.\nPossibilities for tomorrow.","어제 시작된 여정.\n내일의 가능성.")}</h2>
-          </div>
-          <div className="mnh-milestones">
-            {milestones.map((m, i) => (
-              <article className="mnh-milestone" key={`${m.year}-${i}`}>
-                <span className="mnh-milestone-index">{String(i + 1).padStart(2,"0")}</span>
-                <time className="mnh-milestone-year">{m.year}</time>
-                <div className="mnh-milestone-copy"><h3>{t(lang, m.title)}</h3><p>{t(lang, m.detail)}</p></div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    </Shell>
+    </Shell></CmsTree>
   );
 }

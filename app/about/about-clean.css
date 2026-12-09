@@ -1,0 +1,24 @@
+/* MN ABOUT SPLIT V1 — company/about and director message share all 3 languages */
+.nm-about-principles{background:#fff!important}
+.nm-about-principles .nm-section-title{color:#1f315c!important;font-size:clamp(26px,3vw,40px)}
+.nm-about-principles-lead{max-width:760px;margin:0 0 40px!important;line-height:1.8}
+.nm-about-principles-list{max-width:960px}
+.nm-about-principle{display:grid;grid-template-columns:52px minmax(0,1fr);gap:22px;padding:28px 0;border-bottom:1px solid #e2e6e9}
+.nm-about-principle-num{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:#21367f;color:#fff;font-size:14px;font-weight:800}
+.nm-about-principle h3{font-size:clamp(18px,1.9vw,22px);font-weight:800;margin:0 0 11px;color:#1f315c}
+.nm-about-principle p{margin:0;line-height:1.75;color:#647280}
+.nm-about-message-link{display:inline-flex;align-items:center;gap:10px;margin-top:36px;padding:13px 24px;border-radius:6px;background:#20347f;color:#fff!important;font-weight:750;text-decoration:none}
+.nm-about-message-link:hover{background:#168f75}
+.nm-director-greeting{padding-top:80px;padding-bottom:86px;background:#fff!important}
+.nm-director-greeting .nm-director-preview{grid-template-columns:minmax(0,1fr) minmax(250px,.9fr);gap:clamp(35px,7vw,120px);align-items:center}
+.nm-director-greeting .nm-director-preview h2{font-size:clamp(32px,3vw,50px);font-weight:800;color:#20347f;line-height:1.26}
+.nm-director-greeting .nm-director-preview p:not(.nm-eyebrow){color:#566276}
+.nm-director-rule{height:1px;background:#d6dce3;max-width:420px;margin:30px 0 18px}
+.nm-director-role{font-weight:750;color:#1e3053}
+.nm-director-photo-wrap{position:relative;width:min(100%,420px);margin:auto}
+.nm-director-photo-wrap img{display:block;width:100%;height:440px;max-height:none;object-fit:contain;background:#f6f5f0;border-radius:10px}
+.nm-director-photo-quote{position:absolute;top:-16px;right:-15px;width:48px;height:48px;border-radius:50%;background:#168f75;color:white;display:grid;place-items:center;font:700 28px Georgia,serif}
+.nm-director-quote-band{background:#f7f6f0!important;text-align:center;padding:76px 24px}
+.nm-director-quote-band p{max-width:870px;color:#20314b}
+.nm-director-greeting-body .nm-director-text{max-width:780px;font-size:16px;line-height:2.05;color:#394954}
+@media(max-width:800px){.nm-director-greeting .nm-director-preview{grid-template-columns:1fr}.nm-director-photo-wrap img{height:auto;max-height:480px}.nm-about-principle{grid-template-columns:42px 1fr;gap:15px}}

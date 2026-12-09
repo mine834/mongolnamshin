@@ -1,6 +1,9 @@
 "use client";
 
+import { CmsTree } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 import { useEffect, useMemo, useState } from "react";
+import PageNav from "../../components/PageNav";
+
 import { Shell, SubHero, useLang, pick, type Lang } from "../../components/site";
 
 const photos = [
@@ -26,6 +29,8 @@ type Tour = {
   image?: string;
   price?: string;
   itinerary?: string[];
+  tags?: string[];
+  published?: boolean;
 };
 
 const fallbackTours: Tour[] = [
@@ -79,6 +84,47 @@ function ToursFullwidthHero({ lang }: { lang: Lang }) {
   </section>;
 }
 
+
+// Language-specific tour labels; original CMS values remain unchanged.
+function tourMeta(value: string, lang: Lang): string {
+  if (lang === "mn") return value;
+
+  const translations: Record<string, [string, string]> = {
+    "8 өдөр · 7 шөнө": ["8 days · 7 nights", "8일 · 7박"],
+    "Сөүл · Кампус": ["Seoul · Campus", "서울 · 캠퍼스"],
+    "Сөүл · Кёнги": ["Seoul · Gyeonggi", "서울 · 경기"],
+  };
+
+  const known = translations[value.trim()];
+  if (known) return known[lang === "en" ? 0 : 1];
+
+  let result = value
+    .replace(/(\d+)\s*өдөр/g, (_, n) =>
+      lang === "en" ? `${n} days` : `${n}일`)
+    .replace(/(\d+)\s*шөнө/g, (_, n) =>
+      lang === "en" ? `${n} nights` : `${n}박`)
+    .replace(/\(жишиг\)/g,
+      lang === "en" ? "(sample)" : "(예시)")
+    .replace(/\(эх сурвалж\)/g,
+      lang === "en" ? "(source)" : "(출처)");
+
+  const places: Record<string, [string, string]> = {
+    "Сөүл": ["Seoul", "서울"],
+    "Инчон": ["Incheon", "인천"],
+    "Кампус": ["Campus", "캠퍼스"],
+    "Кёнги": ["Gyeonggi", "경기"],
+    "Каннын": ["Gangneung", "강릉"],
+    "Сэжон": ["Sejong", "세종"],
+  };
+
+  result = result.replace(
+    /Сөүл|Инчон|Кампус|Кёнги|Каннын|Сэжон/g,
+    place => places[place][lang === "en" ? 0 : 1]
+  );
+
+  return result;
+}
+
 export default function ToursPage() {
   const [lang, setLang] = useLang();
   const [tours, setTours] = useState<Tour[]>(fallbackTours);
@@ -105,73 +151,81 @@ export default function ToursPage() {
     });
     return()=>{cancelled=true;};
   }, []);
-  const [activeId, setActiveId] = useState(1);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [openId, setOpenId] = useState<number | null>(null);
 
-  // Only the confirmed public programme is currently shown. All six stay in CMS.
-  const filtered = useMemo(() => tours.filter(t => t.id === 2), [tours]);
+  // Existing sample tours remain unpublished; editors can explicitly publish them.
+  // The previously public Dream Seekers tour remains visible without migration.
+  const filtered = useMemo(
+    () => tours.filter(t => t.published === true || (t.published === undefined && t.id === 2)),
+    [tours]
+  );
 
-  const activeIndex = Math.max(0, filtered.findIndex(t => t.id === activeId));
-  const active = filtered[activeIndex];
-
-  useEffect(() => {
-    if (filtered.length && !filtered.some(t => t.id === activeId)) {
-      setActiveId(filtered[0].id);
-      setDetailsOpen(false);
-    }
-  }, [filtered, activeId]);
-
-  function select(id: number) { setActiveId(id); setDetailsOpen(false); }
-
-  return <Shell lang={lang} setLang={setLang} active={0}>
+  return <CmsTree route="/tours" lang={lang}><Shell lang={lang} setLang={setLang} active={0}>
     <ToursFullwidthHero lang={lang} />
+ <PageNav lang={lang} /> {/* MN_ALL_PAGE_TABS_INTEGRATION_20261208 */}
 
     <section className="nm-section nm-night nm-expedition-section" id="programmes">
       <div className="nm-container">
         <div className="nm-section-header nm-expedition-heading">
-          <div><div className="nm-eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div><h2 className="nm-section-title">{pick(lang, "Хөтөлбөрүүд", "Travel programmes", "여행 프로그램")}</h2></div>
+          <div>
+            <div className="nm-eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div>
+            <h2 className="nm-section-title">{pick(lang, "Аялал бүр шинэ боломж", "Every journey opens new possibilities", "모든 여행이 새로운 가능성을 엽니다")}</h2>
+            <p className="nm-reference-intro">{pick(lang,
+              "Их сургуулийн танилцах аялал, боловсрол, соёлын хөтөлбөрүүдтэй танилцаарай.",
+              "Explore university visits, educational journeys and cultural travel programmes.",
+              "대학 탐방과 교육·문화 여행 프로그램을 소개합니다.")}</p>
+          </div>
         </div>
 
-        {filtered.length ? <>
-          <div className="nm-expedition-deck" aria-label={pick(lang,"Аяллын зураг сонгох","Select a tour","여행 선택")}>
-            {filtered.map((t,index) => {
-              const expanded = active?.id === t.id;
-              return <button key={t.id} type="button" className={`nm-expedition-panel ${expanded?"is-active":""}`} onClick={()=>select(t.id)} aria-pressed={expanded} aria-label={name(t,lang)}>
-                <img src={t.image || photos[(t.id-1) % photos.length]} alt="" loading={index>2?"lazy":"eager"} onError={e=>{const image=e.currentTarget;if(!image.dataset.fallback){image.dataset.fallback="true";image.src=photos[0];}}}/>
-                <span className="nm-expedition-shade" aria-hidden="true"/>
-                <span className="nm-expedition-number">{String(t.id).padStart(2,"0")}</span>
-                <span className="nm-expedition-mini">{name(t,lang)}</span>
-                {expanded && <span className="nm-expedition-feature">
-                  <span className="nm-expedition-kicker">{t.cat==="education"?"EDUCATIONAL TRAVEL":"TRAVEL"}</span>
-                  <strong>{name(t,lang)}</strong>
-                  <small>{t.date} · {t.duration}</small>
-                </span>}
-              </button>;
-            })}
-          </div>
-          {active && <div className="nm-expedition-detail nm-programme-card" key={active.id}>
-            <div className="nm-expedition-detailtext">
-              <div className="nm-eyebrow nm-programme-label">{active.cat==="education"?"EDUCATIONAL TRAVEL":"TRAVEL"} · {String(active.id).padStart(2,"0")}</div>
-              <h3>{name(active,lang)}</h3>
-              <p>{description(active,lang)}</p>
-              <div className="nm-expedition-meta"><span>{active.date}</span><span>{active.duration}</span><span>{active.route}</span>{active.price && <span>{active.price}</span>}</div>
-            </div>
-            <button className="nm-btn nm-expedition-detailbutton" type="button" onClick={()=>setDetailsOpen(v=>!v)} aria-expanded={detailsOpen} aria-controls={`nm-programme-itinerary-${active.id}`}>
-              {pick(lang,"Хөтөлбөр үзэх","View programme","일정 보기")} {detailsOpen?"−":"↗"}
-            </button>
-            {detailsOpen && <div className="nm-programme-itinerary" id={`nm-programme-itinerary-${active.id}`}>
-              <h4>{pick(lang,"Өдрийн хөтөлбөр","Day-by-day programme","일자별 일정")}</h4>
-              {active.itinerary?.some(day=>day.trim()) ? (
-                <ol className="nm-programme-days">
-                  {active.itinerary.filter(day=>day.trim()).map((day,i)=><li key={`${active.id}-${i}`}><span className="nm-programme-day-number">{String(i+1).padStart(2,"0")}</span><span>{day}</span></li>)}
-                </ol>
-              ) : <p>{pick(lang,"Энэ аяллын өдрийн дэлгэрэнгүй хөтөлбөр хараахан нийтлэгдээгүй байна.","The detailed day-by-day itinerary has not been published yet.","상세 일정은 아직 게시되지 않았습니다.")}</p>}
-            </div>}
-          </div>}
-        </> : <p className="nm-expedition-empty">{pick(lang,"Илэрц олдсонгүй.","No programmes found.","검색 결과가 없습니다.")}</p>}
+        {filtered.length ? <div className="nm-tour-features">
+          {filtered.map((t, index) => {
+            const expanded = openId === t.id;
+            const itinerary = (t.itinerary || []).filter(day => typeof day === "string" && day.trim());
+            const tags = t.tags?.filter(tag => tag.trim()) || [];
+            return <article className="nm-tour-feature" key={t.id}>
+              <div className="nm-tour-feature-layout">
+                <div className="nm-tour-feature-media">
+                  <img
+                    data-cms-ignore src="https://wteewpjlvjfyfjwvqjhe.supabase.co/storage/v1/object/public/mn-cms-media/1796371706475-ccdfe518aaef.jpeg"
+                    alt={name(t,lang)}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    onError={e => { const image=e.currentTarget; if (!image.dataset.fallback) { image.dataset.fallback="true"; image.src=photos[0]; } }}
+                  />
+                </div>
+                <div className="nm-tour-feature-copy">
+                  <h3>{name(t,lang)}</h3>
+                  <div className="nm-tour-feature-tags" aria-label={pick(lang,"Аяллын мэдээлэл","Tour details","여행 정보")}>
+                    {tags.map((tag,i) => <span className="nm-tour-feature-tag" key={`${t.id}-tag-${i}`}>{tag}</span>)}
+                    {t.duration && <span className="nm-tour-feature-tag">{tourMeta(t.duration, lang)}</span>}
+                    {t.route && <span className="nm-tour-feature-tag">{tourMeta(t.route, lang)}</span>}
+                    {t.date && <span className="nm-tour-feature-tag">{tourMeta(t.date, lang)}</span>}
+                    {t.price && <span className="nm-tour-feature-tag">{t.price}</span>}
+                  </div>
+                  <p className="nm-tour-feature-description">{description(t,lang)}</p>
+                  <button
+                    type="button"
+                    className="nm-tour-feature-action"
+                    onClick={() => setOpenId(expanded ? null : t.id)}
+                    aria-expanded={expanded}
+                    aria-controls={`nm-programme-itinerary-${t.id}`}
+                  >{pick(lang,"Дэлгэрэнгүй хөтөлбөр","Detailed itinerary","상세 일정")} <span aria-hidden="true">{expanded ? "−" : "↗"}</span></button>
+                </div>
+              </div>
+              {expanded && <div className="nm-tour-feature-itinerary" id={`nm-programme-itinerary-${t.id}`}>
+                <h4>{pick(lang,"Өдрийн дэлгэрэнгүй хөтөлбөр","Day-by-day itinerary","일자별 상세 일정")}</h4>
+                {itinerary.length ? <ol>
+                  {itinerary.map((day,i) => <li key={`${t.id}-day-${i}`}>
+                    <span className="nm-tour-feature-day-number">{String(i+1).padStart(2,"0")}</span>
+                    <p>{day}</p>
+                  </li>)}
+                </ol> : <p>{pick(lang,"Энэ аяллын өдрийн дэлгэрэнгүй хөтөлбөр хараахан нийтлэгдээгүй байна.","The detailed day-by-day itinerary has not been published yet.","상세 일정은 아직 게시되지 않았습니다.")}</p>}
+              </div>}
+            </article>;
+          })}
+        </div> : <p className="nm-expedition-empty">{pick(lang,"Илэрц олдсонгүй.","No programmes found.","검색 결과가 없습니다.")}</p>}
       </div>
     </section>
 
-    <section className="nm-section nm-cream"><div className="nm-container nm-cta"><h2>{pick(lang,"Танд тохирсон аялал төлөвлөе.","Plan a journey that fits you.","원하는 여행을 함께 기획해요.")}</h2><a href="/contact">{pick(lang,"Холбоо барих","Contact us","문의하기")} ↗</a></div></section>
-  </Shell>;
+
+  </Shell></CmsTree>;
 }

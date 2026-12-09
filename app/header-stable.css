@@ -1,0 +1,55 @@
+/* MN_HEADER_STABLE_V1: all locales, first paint and after hydration */
+@media (min-width: 951px) {
+  html body .nm-site .nm-nav-inner,
+  html body .mn .navrow {
+    display:flex !important;
+    justify-content:space-between !important;
+    align-items:center !important;
+    gap:18px !important;
+    min-height:70px !important;
+  }
+  html body .nm-site .nm-menu,
+  html body .mn .navlinks {
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:clamp(18px,2.2vw,32px) !important;
+    min-width:0 !important;
+    width:max-content !important;
+    max-width:none !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    transform:none !important;
+    animation:none !important;
+    transition:none !important;
+  }
+  html body .nm-site .nm-menu > a,
+  html body .nm-site .nm-nav-dropdown > summary,
+  html body .mn .navlinks > a,
+  html body .mn .mn-about-dropdown > summary {
+    display:inline-flex !important;
+    align-items:center !important;
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    transform:none !important;
+    transition:none !important;
+    animation:none !important;
+    font-size:clamp(12px,1.0vw,15px) !important;
+  }
+  html body .nm-site .nm-menu > a[href="/contact"],
+  html body .mn .navlinks > a[href="/contact"] {
+    display:inline-flex !important;
+    opacity:1 !important;
+    visibility:visible !important;
+  }
+  html body .nm-site .nm-nav-dropdown > summary.active,
+  html body .nm-site .nm-menu > a.active,
+  html body .mn .mn-about-dropdown > summary.active {
+    border-bottom:2px solid #16967f !important;
+  }
+}
+/* Do not force desktop navigation onto narrow screens. */

@@ -1,0 +1,40 @@
+/* KHAYAH-inspired programmes composition, scoped strictly to /services. */
+.mn-programs{background:#fff;color:#1c2c4e;font-family:Arial,"Noto Sans KR",sans-serif}
+.mn-programs *{box-sizing:border-box}
+.mn-programs-container{width:min(1120px,calc(100% - 48px));margin:0 auto}
+.mn-programs-hero{min-height:205px;display:flex;align-items:center;background:linear-gradient(110deg,rgba(14,28,47,.95),rgba(15,32,50,.82)),url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=75') center/cover;color:white}
+.mn-programs-hero .mn-programs-container{padding:34px 0}
+.mn-programs-crumb{font-size:12px;color:#e3e9f0;display:flex;gap:11px;align-items:center}
+.mn-programs-crumb a{color:inherit}
+.mn-programs-kicker,.mn-programs-eyebrow{color:#178b73;font-size:11px;letter-spacing:.13em;font-weight:800;margin:0 0 7px;text-transform:uppercase}
+.mn-programs-kicker{margin-top:22px;color:#55c5a7}
+.mn-programs-hero h1{font-size:clamp(30px,3.4vw,45px);font-weight:800;line-height:1.2;margin:0;color:#fff}
+.mn-programs-subnav{border-bottom:1px solid #e4e9ed;background:white}
+.mn-programs-subnav-inner{display:flex;gap:32px;overflow-x:auto;scrollbar-width:thin}
+.mn-programs-subnav a{display:block;white-space:nowrap;padding:17px 0;color:#33445b;font-size:13px;text-decoration:none;border-bottom:2px solid transparent}
+.mn-programs-subnav a[aria-current="page"]{font-weight:750;color:#1b3575;border-bottom-color:#17967d}
+.mn-programs-main{padding-top:64px;padding-bottom:100px}
+.mn-programs-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin:0 0 47px}
+.mn-programs-head h2{color:#172b50;font-size:clamp(26px,2.8vw,34px);font-weight:800;letter-spacing:-.03em;margin:0}
+.mn-programs-filters{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;max-width:720px}
+.mn-programs-filters button{appearance:none;border:1px solid #dbe0e9;border-radius:999px;background:#fff;color:#253650;padding:9px 15px;cursor:pointer;line-height:1.3;font-size:12px;font-weight:600;white-space:nowrap}
+.mn-programs-filters button:hover,.mn-programs-filters button.is-active{background:#1b315d;border-color:#1b315d;color:#fff}
+.mn-programs-group-heading{border-bottom:2px solid #233d6d;margin-bottom:0;padding-bottom:15px}
+.mn-programs-group-heading h3{font-size:23px;line-height:1.3;color:#1d3154;font-weight:800;margin:0}
+.mn-programs-item{padding:45px 0 52px;border-bottom:1px solid #dce3eb}
+.mn-programs-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.mn-programs-copy{min-width:0;padding-top:11px}
+.mn-programs-copy h4{font-size:clamp(23px,2.4vw,29px);letter-spacing:-.02em;font-weight:800;line-height:1.3;color:#192b50;margin:6px 0 12px}
+.mn-programs-meta{color:#748096;font-size:12px;line-height:1.5;margin:0 0 16px}
+.mn-programs-description{color:#465573;font-size:15px;line-height:1.95;max-width:490px;margin:0 0 16px}
+.mn-programs-tags{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.mn-programs-tags span{background:#f0f3f6;color:#4a5b71;font-size:12px;padding:6px 9px;border-radius:3px}
+.mn-programs-link{display:inline-flex;gap:12px;align-items:center;font-size:13px;color:#183871!important;font-weight:800;border-bottom:1px solid #183871;padding:7px 0;text-decoration:none}
+.mn-programs-photo{width:100%;aspect-ratio:1.52;overflow:hidden;border-radius:9px;background:#eff2f5}
+.mn-programs-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.mn-programs-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:25px}
+.mn-programs-step{min-height:90px;border:1px solid #dce3ec;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;text-align:center;gap:9px}
+.mn-programs-step span{font-size:11px;font-weight:800;letter-spacing:.11em;color:#178e74}
+.mn-programs-step strong{font-size:14px;line-height:1.5;font-weight:750;color:#1e3150}
+@media(max-width:900px){.mn-programs-head{display:block}.mn-programs-filters{justify-content:flex-start;margin-top:22px}.mn-programs-row{gap:26px}.mn-programs-container{width:min(100% - 36px,1120px)}}
+@media(max-width:680px){.mn-programs-main{padding-top:44px}.mn-programs-row{grid-template-columns:1fr}.mn-programs-photo{grid-row:1}.mn-programs-steps{grid-template-columns:1fr}.mn-programs-step{min-height:65px}.mn-programs-item{padding:33px 0}.mn-programs-subnav-inner{gap:24px}}

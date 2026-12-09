@@ -32,3 +32,71 @@
 @media(max-width:750px){.nm-site .mnh-corporate,.nm-site .mnh-history{padding:72px 0}.nm-site .mnh-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nm-site .mnh-intro{margin-bottom:40px}.nm-site .mnh-milestone{grid-template-columns:40px 1fr;gap:8px 16px}.nm-site .mnh-milestone-year{grid-column:2}.nm-site .mnh-milestone-copy{grid-column:2}.nm-site .mnh-milestone-copy h3{font-size:16px}}
 @media(max-width:480px){.nm-site .mnh-unit-grid{grid-template-columns:1fr}.nm-site .mnh-unit{min-height:0}.nm-site .mnh-history-outro{flex-direction:column;align-items:start}.nm-site .mnh-milestone{grid-template-columns:28px 1fr}.nm-site .mnh-intro>p:last-child,.nm-site .mnh-history-top>p:last-child{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.nm-site .mnh-unit{transition:none}.nm-site .mnh-unit:hover{transform:none}}
+
+
+/* MN HISTORY YEAR OVERFLOW FIX START */
+.nm-site .mnh-milestone-year {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* MN HISTORY YEAR OVERFLOW FIX END */
+
+
+/* MN HISTORY SPACING V2 START */
+
+/* Desktop: дугаар | он | тайлбар */
+.nm-site .mnh-milestone {
+  display: grid;
+  grid-template-columns: 38px 180px minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: start;
+}
+
+.nm-site .mnh-milestone-year {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.nm-site .mnh-milestone-copy {
+  min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .nm-site .mnh-milestone {
+    grid-template-columns: 30px 155px minmax(0, 1fr);
+    column-gap: 22px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .nm-site .mnh-milestone {
+    grid-template-columns: 25px minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+
+  .nm-site .mnh-milestone-index {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .nm-site .mnh-milestone-year {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .nm-site .mnh-milestone-copy {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* MN HISTORY SPACING V2 END */

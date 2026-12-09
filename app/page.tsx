@@ -1,5 +1,10 @@
 "use client";
+import MnUnifiedFooter from "../components/MnUnifiedFooter";
+import "./mn-numbers-khayah.css";
+import MnFooterQuickLinks from "../components/MnFooterQuickLinks";
 import {CmsSavedAddress} from "../components/CmsSavedFields";
+import MnUnifiedHeader from "../components/MnUnifiedHeader";
+import { CmsTree } from "../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 
 import { useEffect, useState } from "react";
 import toursData from "../data/tours.json";
@@ -47,7 +52,7 @@ const data = {
       {year:"2016",text:"ASEM-ийн үеийн зохион байгуулалт, зочны үйлчилгээтэй холбоотой туршлага."},
       {year:"2022–2026",text:"Үзэсгэлэн, бизнес арга хэмжээ, Монгол–БНСУ-ын хамтарсан үйл ажиллагаанд оролцсон тухай танилцуулгад тэмдэглэсэн."},
     ],
-    leadershipOverline:"05 / УДИРДЛАГА", leadershipTitle:"Хүмүүсийн төлөөх түншлэл.", leadershipText:"Компанийн танилцуулгад төлөөлөн удирдах удирдлагын мэндчилгээ, Монгол ба Солонгосын хооронд тогтвортой түншлэл, хүний нөөцийн хөгжилд анхаарах зорилгыг онцолсон.", leader:"Пак Мин Гю (박민규)", leaderRole:"Танилцуулгад дурдсан компанийн төлөөлөгч", 
+    leadershipOverline:"05 / УДИРДЛАГА", leadershipTitle:"Хүмүүсийн төлөөх түншлэл.", leadershipText:"Компанийн танилцуулгад төлөөлөн удирдах удирдлагын мэндчилгээ, Монгол ба Солонгосын хооронд тогтвортой түншлэл, хүний нөөцийн хөгжилд анхаарах зорилгыг онцолсон.", leader:"Пак Мин Гю (박민규)", leaderRole:"Танилцуулгад дурдсан компанийн төлөөлөгч",
     contactOverline:"06 / ХОЛБОО БАРИХ", contactTitle:"Дараагийн алхмаа хамт эхлүүлье.", contactText:"Аялал, бизнесийн хамтын ажиллагаа болон үйлчилгээний талаар лавлана уу.", email:"Имэйл", phone:"Утас", companyDetails:"Холбоо барих мэдээлэл нь таны илгээсэн компанийн танилцуулгаас авагдсан.",
     footer: ["Аяллууд", "Компани", "Мэдээлэл"], footerDesc:"Travel · Culture · Business · Connection", rights:"Компанийн танилцуулгад үндэслэсэн веб загвар", note:"Аяллын үнэ, хугацаа нь гуравдагч эх сурвалжийн жишиг мэдээлэл бөгөөд өөрчлөгдөж болно.",
   },
@@ -151,6 +156,12 @@ const detailedHistory = [
 export default function Home() {
   const [lang, setLang] = useState<Lang>("mn");
   const [menuOpen, setMenuOpen] = useState(false);
+  // MN_REACT_HYDRATED_GATE_V1: CMS DOM edits must wait for React hydration.
+  useEffect(() => {
+    document.documentElement.dataset.mnReactReady = location.pathname;
+    window.dispatchEvent(new Event('mn:react-ready'));
+    return () => { delete document.documentElement.dataset.mnReactReady; };
+  }, []);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
@@ -184,9 +195,12 @@ export default function Home() {
         ];
 
   useEffect(() => {
-    document.documentElement.lang = lang;
     try { const saved = localStorage.getItem("mn-lang"); if (saved === "mn" || saved === "en" || saved === "ko") setLang(saved); } catch {}
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     if (paused || modal !== null) return;
@@ -199,7 +213,7 @@ export default function Home() {
   }, [paused, modal]);
 
   return (
-    <main className="mn" id="top">
+    <CmsTree route="/" lang={lang}><main className="mn" id="top">
       <style>{`
         .mn{--ink:#000d10;--muted:#6c7276;--line:#d8dcdd;--clay:#bc7155;--navy:#0f0f1c;font-family:Arial,"Noto Sans",sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
         .mn *{box-sizing:border-box}.mn a{color:inherit;text-decoration:none}.mn button{font:inherit;cursor:pointer}.mn .wrap{width:min(1200px,calc(100% - 72px));margin:auto}
@@ -341,46 +355,51 @@ export default function Home() {
 .mn .mn-about-submenu a:hover{background:#f0f3f4;text-decoration:none}
 @media(max-width:850px){.mn .mn-about-submenu{position:static;box-shadow:none;border:none;padding:8px 0 5px 15px;background:transparent}}
 
+
+        /* MN_HOME_NAV_FIVE_STABLE_20261208: stable initial top navigation, all languages */
+        .mn .navrow{gap:14px!important;min-width:0!important}
+        .mn .navlinks.mn-home-nav5{display:flex;flex:1 1 auto;min-width:0;justify-content:center;align-items:center;gap:clamp(10px,1.65vw,26px)!important;white-space:nowrap}
+        .mn .navlinks.mn-home-nav5>a,.mn .navlinks.mn-home-nav5>details>summary{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:clamp(11px,1vw,14px);font-weight:700;white-space:nowrap;color:#20347f!important;text-decoration:none!important;cursor:pointer}
+        .mn .navlinks.mn-home-nav5>.mn-home-nav5-active{border-bottom:2px solid #22977b;padding-bottom:12px;margin-bottom:-14px}
+        .mn .navlinks.mn-home-nav5>details{position:relative;flex:none}
+        .mn .navlinks.mn-home-nav5>details>summary{list-style:none}
+        .mn .navlinks.mn-home-nav5>details>summary::-webkit-details-marker{display:none}
+        .mn .navlinks.mn-home-nav5>details:not([open])>.mn-about-submenu{display:none}
+        .mn .navlinks.mn-home-nav5>details[open]>.mn-about-submenu{display:flex}
+        @media(max-width:1100px) and (min-width:851px){.mn .navlinks.mn-home-nav5{gap:10px!important}.mn .navlinks.mn-home-nav5>a,.mn .navlinks.mn-home-nav5>details>summary{font-size:11px}}
+        @media(max-width:850px){
+          .mn .navlinks.mn-home-nav5{display:none!important;position:absolute;left:18px;right:18px;top:78px;flex-direction:column;align-items:stretch;justify-content:flex-start;background:white;white-space:normal;gap:6px!important;padding:20px!important;width:auto}
+          .mn .navlinks.mn-home-nav5.open{display:flex!important}
+          .mn .navlinks.mn-home-nav5>.mn-home-nav5-active{margin:0;padding-bottom:10px}
+          .mn .navlinks.mn-home-nav5>details,.mn .navlinks.mn-home-nav5>a{width:100%}
+          .mn .navlinks.mn-home-nav5>details>summary{width:100%}
+          .mn .navlinks.mn-home-nav5>details>.mn-about-submenu{position:static!important;box-shadow:none!important;border:none!important;padding:6px 0 6px 14px!important;background:transparent!important}
+        }
+
+/* MN_HOME_TOP_FIVE_FINAL_20261208 */
+.mn .navrow{gap:12px!important;min-width:0!important}
+.mn .navlinks{display:flex;justify-content:center;align-items:center;flex:1 1 auto;gap:clamp(9px,1.5vw,22px)!important;min-width:0!important;white-space:nowrap}
+.mn .navlinks>a,.mn .navlinks>details>summary{font-size:clamp(11px,.9vw,14px)!important;flex-shrink:0;white-space:nowrap;color:#20347f!important}
+.mn .navlinks>details{flex-shrink:0;position:relative}
+.mn .navlinks>details summary{cursor:pointer}
+@media(max-width:950px){.mn .navlinks{display:none!important;position:absolute;left:16px;right:16px;top:78px;background:white;flex-direction:column;align-items:flex-start;white-space:normal;padding:20px;box-shadow:0 12px 25px #0002}.mn .navlinks.open{display:flex!important}.mn .mobileMenu{display:block!important}}
       `}
-        
+
       </style>
 
-      <header className="navbox">
-        <div className="wrap navrow">
-          <a href="/" className="brand" onClick={() => setMenuOpen(false)}>MONGOL NAMSHIN<em>.</em></a>
-          <nav className={`navlinks${menuOpen ? " open" : ""}`} aria-label="Main navigation">
-            <a href="/" onClick={() => setMenuOpen(false)}>{lang === "mn" ? "Нүүр" : lang === "en" ? "Home" : "홈"}</a>
-            <a href="/tours" onClick={() => setMenuOpen(false)}>{d.nav[0]}</a>
-            <details className="mn-about-dropdown">
-              <summary>{d.nav[1]} <span aria-hidden="true">⌄</span></summary>
-              <div className="mn-about-submenu">
-                <a href="/about" onClick={() => setMenuOpen(false)}>{d.nav[1]}</a>
-                <a href="/history" onClick={() => setMenuOpen(false)}>{d.nav[3]}</a>
-              </div>
-            </details>
-            <a href="/services" onClick={() => setMenuOpen(false)}>{d.nav[2]}</a>
-            <a href="/contact" onClick={() => setMenuOpen(false)}>{d.nav[4]}</a>
-          </nav>
-          <div style={{display:"flex",alignItems:"center",gap:12}}>
-            <div className="lang" role="group" aria-label="Language">
-              {LANGS.map((l) => <button key={l} type="button" className={lang===l?"selected":""} onClick={() => {setLang(l); try{localStorage.setItem("mn-lang",l)}catch{}}} aria-pressed={lang===l}>{l === "mn" ? "MN" : l === "en" ? "EN" : "한국어"}</button>)}
-            </div>
-            <button className="mobileMenu" type="button" aria-expanded={menuOpen} aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen?"×":"☰"}</button>
-          </div>
-        </div>
-      </header>
+      <MnUnifiedHeader lang={lang} setLang={setLang} /> {/* MN_SHARED_HEADER_COMPONENT_20261208 */}
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="wrap hero-inner mn-editorial-hero-inner">
           <div className="mn-editorial-hero-copy">
             <div className="eyebrow">{d.heroTop}</div>
-            <h1 id="hero-title" className="text-[#14264B] mn-editorial-hero-title">Mongol Namshin</h1>
+            <h1 id="hero-title" className="text-[#14264B] mn-editorial-hero-title" style={{ fontFamily: '"Montserrat", Arial, sans-serif', fontWeight: 500, fontSize: "clamp(58px, 6vw, 100px)", lineHeight: 1.08 }}>Mongol Namshin</h1>
             <p className="mn-editorial-hero-description">{d.heroText}</p>
           </div>
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
-        
-      
+
+
       <a href="#home-next" className="heroScrollArrow"
          aria-label="Доош гүйлгэх">
         <svg viewBox="0 0 24 24" fill="none"
@@ -391,29 +410,21 @@ export default function Home() {
       </a>
 </section>
 
-{/* MN SLASH BRAND RAIL BEGIN */}
-      <section className="mn-brand-rail" aria-label="Mongol Namshin business and service brands">
-        <div className="wrap mn-brand-rail-inner">
-          <span className="mn-brand-rail-label">{lang === "mn" ? "КОМПАНИ · ҮЙЛЧИЛГЭЭНИЙ БРЭНДҮҮД" : lang === "en" ? "COMPANIES · SERVICE BRANDS" : "회사 · 서비스 브랜드"}</span>
-          <div className="mn-brand-rail-mask"><div className="mn-brand-rail-track">
-            {Array.from({length:2}).map((_,iteration)=><div className="mn-brand-rail-set" key={iteration} aria-hidden={iteration===1}>
-              <span>MONGOL NAMSHIN</span><span>OGCT LLC</span><span>BALIDA CASUAL PUB</span><span>EZ-VISA &amp; TOUR</span><span>GOOD MORNING TOUR</span>
-            </div>)}
-          </div></div>
-        </div>
-      </section>
-{/* MN SLASH BRAND RAIL END */}
+
 
 <div id="home-next" aria-hidden="true" />
 
 
-            <section className="content mn-cinema-feature" id="tours" aria-labelledby="mn-feature-heading">
+            <section className="content mn-cinema-feature" id="tours">
         <div className="wrap mn-cinema-feature-grid">
           <div className="mn-cinema-feature-copy">
             <div className="eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
-            <h2 className="text-[#14264B] heading" id="mn-feature-heading">{lang === "mn" ? "Аяллаас илүү туршлага." : lang === "en" ? "More than a journey." : "여행 그 이상의 경험."}</h2>
             <div className="mn-cinema-feature-rule" />
-            <h3>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
+            <h3 style={{
+              fontFamily: '"Montserrat", Arial, sans-serif',
+              fontWeight: 500,
+              fontStyle: "normal"
+            }}>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
             <p>{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
             <div className="mn-cinema-facts">
               <span>{featuredTour.duration}</span><span>{featuredTour.route}</span>
@@ -458,72 +469,47 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section className="why-section" id="why-namshin" aria-labelledby="why-heading">
-        <div className="why-scene">
-          <div className="why-orbit why-orbit-one" aria-hidden="true" />
-          <div className="why-orbit why-orbit-two" aria-hidden="true" />
-          <div className="wrap why-content">
-            <div className="why-intro">
-              <div className="eyebrow">{lang === "mn" ? "ЯАГААД MONGOL NAMSHIN" : lang === "en" ? "WHY MONGOL NAMSHIN" : "몽골남신의 강점"}</div>
-              <h2 id="why-heading">{lang === "mn" ? <>Хил дамнасан хамтын ажиллагаа.<br/>Олон жилийн туршлага.</> : lang === "en" ? <>Working across borders.<br/>Experience that connects.</> : <>국경을 잇는 협력.<br/>축적된 경험.</>}</h2>
-              <p>{lang === "mn" ? "Аялал, үйлчилгээ, Монгол–Солонгосын хамтын ажиллагааг нэг дор." : lang === "en" ? "Bringing travel, services and Mongolia–Korea cooperation together." : "여행과 서비스, 한·몽 협력을 연결합니다."}</p>
+      {/* MN_NUMBERS_KHAYAH_V2 — shared layout for mn/en/ko */}
+      <section className="mn-numbers" id="why-namshin" aria-labelledby="mn-numbers-heading">
+        <div className="mn-numbers__inner">
+          <div className="mn-numbers__top">
+            <div className="mn-numbers__heading">
+              <span className="mn-numbers__eyebrow">MONGOL NAMSHIN IN NUMBERS</span>
+              <h2 id="mn-numbers-heading">{lang === "mn" ? "Хамтдаа бүтээсэн замнал" : lang === "en" ? "Our journey together" : "함께 걸어온 길"}</h2>
+              <p>{lang === "mn" ? "2005 оноос хойш Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагааг хөгжүүлж байна." : lang === "en" ? "Connecting Mongolia and Korea through travel, business and services since 2005." : "2005년부터 관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결해 왔습니다."}</p>
             </div>
-            <div className="why-floating-cards">
-              <article className="why-float why-float-one">
-                <span className="why-symbol" aria-hidden="true">✳</span>
-                <span className="why-card-label">{lang === "mn" ? "ҮЙЛ АЖИЛЛАГААНЫ ЭХЛЭЛ" : lang === "en" ? "START OF OPERATIONS" : "사업 시작"}</span>
-                <strong className="why-large">2005</strong>
-                <span className="why-card-caption">{lang === "mn" ? "оноос" : lang === "en" ? "Since" : "년부터"}</span>
-              </article>
-              <article className="why-float why-float-two">
-                <span className="why-symbol" aria-hidden="true">↗</span>
-                <span className="why-card-label">{lang === "mn" ? "ХАМТЫН АЖИЛЛАГАА" : lang === "en" ? "COOPERATION" : "협력"}</span>
-                <strong>{lang === "mn" ? "Монгол · БНСУ" : lang === "en" ? "Mongolia · Korea" : "몽골 · 한국"}</strong>
-                <span className="why-card-caption">{lang === "mn" ? "Хил дамнасан түншлэл" : lang === "en" ? "Cross-border partnerships" : "국경을 잇는 파트너십"}</span>
-              </article>
-              <article className="why-float why-float-three">
-                <span className="why-symbol" aria-hidden="true">✈</span>
-                <span className="why-card-label">{lang === "mn" ? "АЯЛЛЫН БРЭНД" : lang === "en" ? "TRAVEL BRAND" : "여행 브랜드"}</span>
-                <strong>Good Morning Tour</strong>
-                <span className="why-card-caption">{lang === "mn" ? "Аялал жуулчлал" : lang === "en" ? "Travel & tourism" : "관광 서비스"}</span>
-              </article>
-              <article className="why-float why-float-four">
-                <span className="why-symbol" aria-hidden="true">◇</span>
-                <span className="why-card-label">{lang === "mn" ? "ОХИН КОМПАНИ" : lang === "en" ? "SUBSIDIARY" : "자회사"}</span>
-                <strong>OGCT LLC</strong>
-                <span className="why-card-caption">{lang === "mn" ? "Бизнес, хүний нөөцийн үйлчилгээ" : lang === "en" ? "Business & workforce services" : "비즈니스 · 인력 서비스"}</span>
-              </article>
-            </div>
+            <a className="mn-numbers__link" href="/about">{lang === "mn" ? "Компанийн тухай" : lang === "en" ? "About the company" : "회사 소개"} <span aria-hidden="true">↗</span></a>
           </div>
+          <div className="mn-numbers__grid">
+            <article className="mn-numbers__card">
+              <p className="mn-numbers__label">{lang === "mn" ? "Үйл ажиллагаа эхэлсэн" : lang === "en" ? "Operating since" : "사업 시작"}</p>
+              <strong className="mn-numbers__value">2005</strong>
+              <p className="mn-numbers__caption">{lang === "mn" ? "Байгуулагдсан он" : lang === "en" ? "Year established" : "설립 연도"}</p>
+            </article>
+            <article className="mn-numbers__card">
+              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилласан хүмүүс" : lang === "en" ? "People we've worked with" : "함께한 사람들"}</p>
+              <strong className="mn-numbers__value">{"0"}</strong>
+
+            </article>
+            <article className="mn-numbers__card">
+              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилласан улс" : lang === "en" ? "Countries reached" : "협력 국가"}</p>
+              <strong className="mn-numbers__value">0</strong>
+
+            </article>
+            <article className="mn-numbers__card">
+              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилладаг байгууллагууд" : lang === "en" ? "Partner organizations" : "협력 기관"}</p>
+              <strong className="mn-numbers__value">{"0"}</strong>
+
+            </article>
+          </div>
+
         </div>
       </section>
 
-      
-      <footer className="footer" id="contact"><div className="wrap">
-        <div className="footer-cols">
-          <div className="footer-brand-area">
-            <div className="footer-brandline"><div className="footer-mark" aria-hidden="true">MN</div><div className="footbrand">MONGOL NAMSHIN<small>{d.footerDesc}</small></div></div>
-            <p className="footer-summary" data-mn-cms-key="shared.footer.intro" data-mn-cms-shared="1">{lang === "mn" ? "Монгол Намшин ХХК нь аялал жуулчлал, бизнесийн хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр үйл ажиллагаа явуулдаг." : lang === "en" ? "Mongol Namshin LLC works across tourism, business cooperation, import–export consulting and real estate development." : "몽골남신 유한회사는 관광, 비즈니스 협력, 수출입 컨설팅, 부동산 개발 분야에서 활동하고 있습니다."}</p>
-            
-          </div>
-          <div className="footer-col footer-pages"><strong>{lang === "mn" ? "Хуудас" : lang === "en" ? "Pages" : "바로가기"}</strong>
-            <a href="/tours">{d.nav[0]}</a>
-            <a href="/about">{d.nav[1]}</a>
-            <a href="/services">{d.nav[2]}</a>
-            <a href="/history">{d.nav[3]}</a>
-            <a href="/contact">{lang === "mn" ? "Захиалгат аялал / Холбоо барих" : lang === "en" ? "Custom travel / Contact" : "맞춤여행 / 문의"}</a>
-          </div>
-          <div className="footer-col footer-contact"><strong>{d.nav[4]}</strong>
-            <a href={`mailto:${companyEmail}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><span>{companyEmail}</span></a>
-            <a href={`tel:${companyPhone}`}><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72l.45 2.81a2 2 0 0 1-.57 1.74L8.1 11.13a16 16 0 0 0 4.77 4.77l1.86-1.86a2 2 0 0 1 1.74-.57l2.81.45A2 2 0 0 1 22 16.92Z"/></svg></span><span>+976 9462-0000</span></a>
-            <div className="footer-location" data-mn-cms-key="shared.contact.address" data-mn-cms-shared="1"><span className="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></span><CmsSavedAddress lang={lang} fallback={lang === "mn" ? "Улаанбаатар, Монгол" : lang === "en" ? "Ulaanbaatar, Mongolia" : "몽골 울란바토르"}/></div>
-          </div>
-        </div>
-        <div className="footbottom"><span>© 2026 MONGOL NAMSHIN</span><div className="social-links" aria-label="Social media profiles"><span className="social-icon" title="Instagram — link pending" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></span><span className="social-icon" title="Facebook — link pending" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.9 3.77-3.9 1.1 0 2.25.2 2.25.2v2.47H15.2c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12Z"/></svg></span></div></div>
-      </div></footer>
+
+      <MnUnifiedFooter lang={lang} /> {/* MN_UNIFIED_FOOTER_REPLACE_V1 */}
 
       {modal !== null && <div className="modal-backdrop" role="presentation" onClick={()=>setModal(null)}><div className="modal-body" role="dialog" aria-modal="true" aria-label={d.trip[modal].title} onClick={e=>e.stopPropagation()}><button className="modal-close" type="button" onClick={()=>setModal(null)} aria-label={d.close}>×</button><div className="eyebrow">{d.trip[modal].kind}</div><h3>{d.trip[modal].title}</h3><p>{d.trip[modal].detail}</p><p>{d.trip[modal].date}</p><p>{d.trip[modal].route}</p><div className="price">{tourPrices[modal]}</div><p style={{color:"#777"}}>{d.air}</p><p style={{fontSize:13}}>{d.featureDesc}</p><a href={tourLinks[modal]} target="_blank" rel="noreferrer">{d.source} ↗</a></div></div>}
-    </main>
+    </main></CmsTree>
   );
 }

@@ -1,6 +1,7 @@
 // MN-CMS-STABLE-SAVED-20261204: preserve newest Supabase records across site routes.
 'use client';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
+import type { CmsInitialData } from '../app/cms-initial';
 
 // CMS display layer. The original React content is the fallback; saved edits win.
 // Database records are NEVER deleted or rewritten by this component.
@@ -119,12 +120,18 @@ function useLatest(entries:Entry[]):Map<string,Entry>{
   return map;
 }
 
-export default function MnCmsLive(){
-  useEffect(()=>{
-    if(location.pathname.startsWith('/admin'))return;
+export default function MnCmsLive({initialData}: {initialData: CmsInitialData}){
+  useLayoutEffect(()=>{
+    if(location.pathname.startsWith('/admin')){document.documentElement.removeAttribute('data-mn-cms-pending');return;}
     let dead=false,loadingSeq=0,currentKey='',currentRecords:Entry[]=[],sharedRecords:Entry[]=[],busy=false;
     // MN_CMS_PERFORMANCE_BATCH_V1 — client-side one-language cache; refreshed on full reload.
     const pageCache=new Map<string,Entry[]>();
+    for (const language of ['mn', 'en', 'ko'] as const) {
+      const rows = initialData[language];
+      if (rows) pageCache.set(language, rows.map((r, i) => ({
+        ...r, stamp: r.updated_at ? Date.parse(r.updated_at) || i : i,
+      })));
+    }
     const pending=new Map<string,Promise<Entry[]>>();
     let observer:MutationObserver|null=null;
     const sourceNodes=new WeakMap<Text,{original:string;applied:string}>();
@@ -169,7 +176,9 @@ export default function MnCmsLive(){
         sheet.textContent='.mn .navrow a.brand.mn-cms-logo::before{display:none!important}';document.head.appendChild(sheet);
       }
     };
+    // MN_REACT_HYDRATED_GATE_V1
     function apply():void {
+      if (document.documentElement.dataset.mnReactReady !== location.pathname) return;
       if(dead||busy||!currentRecords.length&&!sharedRecords.length)return;
       const area=root();busy=true;
       observer?.disconnect(); // Do not observe DOM mutations performed by this renderer.
@@ -327,7 +336,27 @@ export default function MnCmsLive(){
         apply();
       }catch{ /* On API error, keep original page; do not erase saved database records. */ }
     }
-    void refresh();
+    // Apply preloaded edits synchronously during hydration, before the first React paint.
+    // No browser-side CMS network round-trip is required on the initial load.
+    const onReactReady = () => {
+      apply();
+      document.documentElement.removeAttribute('data-mn-cms-pending');
+    };
+    window.addEventListener('mn:react-ready', onReactReady);
+    const initialLanguage = lang();
+    const initialRows = pageCache.get(initialLanguage);
+    if (initialRows) {
+      currentKey = `${path()}|${initialLanguage}`;
+      currentRecords = initialRows.filter(r => r.route === path());
+      sharedRecords = initialRows.filter(r => r.route !== path());
+      if (!initialRows.some(r => r.kind === 'image' && r.source === LOGO) && initialLanguage !== 'mn') {
+        sharedRecords.push(...(pageCache.get('mn') || []).filter(r => r.kind === 'image' && r.source === LOGO));
+      }
+      apply();
+      if (document.documentElement.dataset.mnReactReady === location.pathname) document.documentElement.removeAttribute('data-mn-cms-pending');
+    } else {
+      void refresh().finally(() => document.documentElement.removeAttribute('data-mn-cms-pending'));
+    }
     let frame=0;
     observer=new MutationObserver(()=>{
       if(dead||busy)return;
@@ -341,7 +370,7 @@ export default function MnCmsLive(){
     const timer=window.setInterval(()=>{
       if(`${path()}|${lang()}`!==currentKey)void refresh();
     },1500);
-    return ()=>{dead=true;window.clearInterval(timer);cancelAnimationFrame(frame);observer?.disconnect();restore();};
+    return ()=>{window.removeEventListener('mn:react-ready',onReactReady);dead=true;window.clearInterval(timer);cancelAnimationFrame(frame);observer?.disconnect();restore();};
   },[]);
   return null;
 }

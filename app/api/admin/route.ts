@@ -3,7 +3,7 @@ import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypt
 
 
 const FILES = [
-  'data/tours.json', 'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
+  'data/tours.json', 'data/news.json', 'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
   'app/services/page.tsx', 'app/history/page.tsx', 'app/contact/page.tsx',
   'components/site.tsx', 'components/site.css',
   'app/globals.css', 'app/layout.tsx', 'app/history/history.css',
@@ -99,6 +99,17 @@ export async function POST(req:NextRequest){
     const path=body.file;
     if(typeof path!=='string'||!FILES.includes(path as typeof FILES[number]))return failure('Файл зөвшөөрөгдөөгүй.',403);
     if(typeof body.content!=='string'||Buffer.byteLength(body.content,'utf8')>MAX_TEXT)return failure('Файлын хэмжээ хэтэрсэн.');
+    if(path==='data/news.json') {
+      try {
+        const records: unknown = JSON.parse(body.content);
+        if (!Array.isArray(records) || records.length > 200 || records.some((r:unknown) => {
+          if (!r || typeof r !== 'object') return true;
+          const x = r as Record<string,unknown>;
+          if (typeof x.id !== 'string' || !x.id || typeof x.published !== 'boolean' || typeof x.category !== 'string' || typeof x.date !== 'string' || typeof x.image !== 'string') return true;
+          return ['title','summary','body'].some(k => {const v=x[k] as Record<string,unknown>|undefined;return !v || typeof v !== 'object' || ['mn','en','ko'].some(l=>typeof v[l]!=='string');});
+        }))return failure('Мэдээний JSON бүтэц буруу байна.');
+      }catch {return failure('Мэдээний JSON буруу байна.');}
+    }
     if(path==='data/tours.json') {
       try {
         const parsed: unknown = JSON.parse(body.content);

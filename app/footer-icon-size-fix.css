@@ -1,0 +1,22 @@
+/* Fix oversized footer icons */
+html body footer svg,
+html body footer svg.lucide {
+  display: inline-block !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 20px !important;
+  transform: none !important;
+  vertical-align: middle !important;
+}
+
+html body footer svg path,
+html body footer svg circle,
+html body footer svg line,
+html body footer svg polyline,
+html body footer svg rect {
+  vector-effect: non-scaling-stroke;
+}

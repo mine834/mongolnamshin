@@ -1,0 +1,8 @@
+/* Shared about/history subnav, same placement and layout in MN, EN and KO */
+.mn-about-strip {width:100%; background:#fff; border-bottom:1px solid #e6eaf0; position:relative; z-index:5;}
+.mn-about-strip__inner {max-width:1220px; padding:0 24px; margin:0 auto; display:flex; align-items:stretch; gap:clamp(12px,2.8vw,38px); overflow-x:auto; scrollbar-width:none;}
+.mn-about-strip__inner::-webkit-scrollbar {display:none;}
+.mn-about-strip__link {display:inline-flex; flex:none; align-items:center; justify-content:center; padding:18px 2px 16px; border-bottom:2px solid transparent; color:#475467; text-decoration:none; font-size:14px; line-height:1.3; font-weight:500; white-space:nowrap; transition:color .16s,border-color .16s;}
+.mn-about-strip__link:hover {color:#20347f;}
+.mn-about-strip__link.is-current,.mn-about-strip__link[aria-current="page"] {color:#20347f; font-weight:700; border-bottom-color:#21967b;}
+@media(max-width:640px){.mn-about-strip__inner{padding:0 16px; gap:20px}.mn-about-strip__link{font-size:13px;padding:15px 0 13px}}

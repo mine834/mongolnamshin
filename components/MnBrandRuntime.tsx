@@ -1,14 +1,16 @@
 'use client';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
+import type { PublicCmsRecord } from '../app/cms-initial';
 const IMAGE='__MN_GLOBAL_HEADER_LOGO_V1__';
 const TEXT='__MN_GLOBAL_HEADER_TEXT_V1__';
 type Row={kind:string;source:string;value:string};
-export default function MnBrandRuntime(){
-  useEffect(()=>{
+export default function MnBrandRuntime({initialRecords}: {initialRecords?: PublicCmsRecord[]}){
+  useLayoutEffect(()=>{
     let alive=true;
     let image='',name='';
+    // MN_REACT_HYDRATED_GATE_V1
     const apply=()=>{
-      if(!alive)return;
+      if(!alive || document.documentElement.dataset.mnReactReady !== location.pathname)return;
       document.querySelectorAll<HTMLAnchorElement>('.mn .navrow a.brand,.nm-site a.nm-logo').forEach(link=>{
         if(name){
           // Original headings are plain text plus optional <em>/<small>. Never erase those elements.
@@ -23,17 +25,27 @@ export default function MnBrandRuntime(){
         }
       });
     };
-    fetch('/api/cms?route=%2F&lang=mn',{cache:'no-store'})
-      .then(r=>r.json()).then(d=>{
-        if(!alive||!d.ok||!Array.isArray(d.records))return;
-        const rows=d.records as Row[];
-        name=rows.find(r=>r.kind==='text'&&r.source===TEXT)?.value||'';
-        image=rows.find(r=>r.kind==='image'&&r.source===IMAGE)?.value||'';
-        apply();
-      }).catch(()=>{});
+    if (initialRecords) {
+      const rows = initialRecords.filter(r => r.route === '/');
+      name = rows.find(r => r.kind === 'text' && r.source === TEXT)?.value || '';
+      image = rows.find(r => r.kind === 'image' && r.source === IMAGE)?.value || '';
+      apply();
+    } else {
+      fetch('/api/cms?route=%2F&lang=mn',{cache:'no-store'})
+        .then(r=>r.json()).then(d=>{
+          if(!alive||!d.ok||!Array.isArray(d.records))return;
+          const rows=d.records as Row[];
+          name=rows.find(r=>r.kind==='text'&&r.source===TEXT)?.value||'';
+          image=rows.find(r=>r.kind==='image'&&r.source===IMAGE)?.value||'';
+          apply();
+        }).catch(()=>{});
+    }
+    const onReactReady=()=>apply();
+    window.addEventListener('mn:react-ready',onReactReady);
+    apply();
     const observer=new MutationObserver(()=>apply());
     observer.observe(document.body,{childList:true,subtree:true});
-    return()=>{alive=false;observer.disconnect();};
+    return()=>{alive=false;window.removeEventListener('mn:react-ready',onReactReady);observer.disconnect();};
   },[]);
   return null;
 }

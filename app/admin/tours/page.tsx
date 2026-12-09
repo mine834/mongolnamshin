@@ -17,9 +17,11 @@ type Tour = {
   image?: string;
   price?: string;
   itinerary?: string[];
+  tags?: string[];
+  published?: boolean;
 };
 type Api = { ok: boolean; error?: string; content?: string; sha?: string; path?: string; message?: string };
-const fresh = (): Tour => ({ id: Date.now(), cat: 'travel', date: '', duration: '', route: '', mn: '', en: '', ko: '', desc: ['', '', ''], source: '', image: '', price: '', itinerary: [] });
+const fresh = (): Tour => ({ id: Date.now(), cat: 'travel', date: '', duration: '', route: '', mn: '', en: '', ko: '', desc: ['', '', ''], source: '', image: '', price: '', itinerary: [], tags: [], published: true });
 
 export default function TourCmsPage() {
   const [tours, setTours] = useState<Tour[]>([]);
@@ -52,6 +54,14 @@ export default function TourCmsPage() {
   }
   useEffect(() => { void load(); }, []);
   function update(patch: Partial<Tour>) { setTours(prev => prev.map(t => t.id === selected ? { ...t, ...patch } : t)); }
+  function updateItinerary(index: number, text: string) {
+    if (!active) return;
+    const days = [...(active.itinerary || [])];
+    days[index] = text;
+    update({ itinerary: days });
+  }
+  function addDay() { if (active) update({ itinerary: [...(active.itinerary || []), ''] }); }
+  function removeDay(index: number) { if (active) update({ itinerary: (active.itinerary || []).filter((_, i) => i !== index) }); }
   function updateDesc(index: number, text: string) { if (!active) return; const next: [string,string,string] = [...active.desc]; next[index] = text; update({ desc: next }); }
   function add() { const next = fresh(); setTours(t => [...t, next]); setSelected(next.id); setMessage('Аялал нэмэгдлээ. GitHub-д хадгалсны дараа сайт дээр гарна.'); }
 
@@ -205,9 +215,27 @@ export default function TourCmsPage() {
       </button>
       {tours.map((t, index) => <button key={t.id} style={{...styles.item, ...(selected===t.id ? styles.active : {})}} onClick={() => setSelected(t.id)}><span style={styles.index}>{String(index+1).padStart(2, '0')}</span><span>{t.mn || 'Нэргүй аялал'}<small style={styles.muted}>{t.date || 'Огноо оруулаагүй'}</small></span></button>)}{!loaded && <p style={styles.muted}>Ачаалж байна…</p>}</aside>
       <section style={styles.editor}>{active ? <><div style={styles.sectionHead}><h2 style={styles.h2}>Аяллын мэдээлэл</h2><button style={styles.delete} onClick={remove}>Аялал устгах</button></div><div style={styles.grid}>{field('Аяллын нэр · Монгол', 'mn')}{field('Tour name · English', 'en')}{field('여행 이름 · 한국어', 'ko')}<label style={styles.field}>Ангилал<select style={styles.input} value={active.cat} onChange={e => update({ cat: e.target.value as Tour['cat'] })}><option value="education">Боловсрол</option><option value="travel">Аялал</option></select></label>{field('Огноо', 'date')}{field('Хугацаа', 'duration')}{field('Маршрут', 'route')}{field('Үнэ (баталгаатай үед)', 'price')}</div>
+        <div style={{background:'#f0f6f4',border:'1px solid #cce3db',borderRadius:12,padding:'14px 16px',marginTop:18,marginBottom:10}}>
+          <label style={{display:'flex',alignItems:'center',gap:12,fontWeight:700,fontSize:14,cursor:'pointer'}}>
+            <input type="checkbox" checked={active.published ?? active.id === 2} onChange={e=>update({published:e.target.checked})} />
+            Сайт дээр нийтлэх
+          </label>
+          <p style={{...styles.muted,margin:'8px 0 0'}}>Нийтэлсэн аялал зураг + тайлбар хэлбэрээр /tours хуудсанд гарна. Хадгалсны дараа GitHub-ийн өгөгдөл шинэчлэгдэнэ.</p>
+        </div>
         <h3 style={styles.h3}>Тайлбар</h3><div style={styles.grid}><label style={styles.field}>Монгол тайлбар<textarea style={styles.input} rows={3} value={active.desc?.[0] || ''} onChange={e => updateDesc(0,e.target.value)} /></label><label style={styles.field}>English description<textarea style={styles.input} rows={3} value={active.desc?.[1] || ''} onChange={e => updateDesc(1,e.target.value)} /></label><label style={styles.field}>한국어 설명<textarea style={styles.input} rows={3} value={active.desc?.[2] || ''} onChange={e => updateDesc(2,e.target.value)} /></label>{field('Эх сурвалж / тэмдэглэл', 'source', true)}</div>
+        <h3 style={styles.h3}>Богино мэдээллийн шошго (Tags)</h3>
+        <label style={styles.field}>Таслалаар тусгаарлаж бичнэ
+          <input style={styles.input} placeholder="Сургууль, Соёлын аялал, Кампус" value={(active.tags || []).join(', ')} onChange={e => update({tags:e.target.value.split(',').map(x=>x.trim()).filter(Boolean)})} />
+        </label>
         <h3 style={styles.h3}>Зураг</h3><div style={styles.picture}>{active.image ? <img src={active.image} alt={active.mn} style={styles.img} /> : <div style={styles.placeholder}>Зураг сонгоогүй</div>}<div style={{flex:1}}>{field('Зургийн URL эсвэл /uploads/ зам', 'image')}<label style={styles.field}>Компьютероос зураг оруулах (3MB хүртэл)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={busy}/></label></div></div>
-        <h3 style={styles.h3}>Хөтөлбөр (өдөр бүр нэг мөр)</h3><textarea style={styles.input} rows={7} value={(active.itinerary || []).join('\n')} placeholder={'1 дэх өдөр — ...\n2 дахь өдөр — ...'} onChange={e => update({ itinerary: e.target.value.split('\n') })}/>
+        <div style={{...styles.sectionHead,marginTop:30,marginBottom:14}}>
+          <h3 style={{...styles.h3,margin:0}}>Өдөр бүрийн дэлгэрэнгүй хөтөлбөр</h3>
+          <button type="button" style={styles.smallBtn} onClick={addDay}>+ Өдөр нэмэх</button>
+        </div>
+        {(active.itinerary || []).length ? (active.itinerary || []).map((day,i) => <div key={`${active.id}-day-${i}`} style={{border:'1px solid #dce5e7',borderRadius:12,padding:14,marginBottom:12,background:'#fafcfb'}}>
+          <div style={{...styles.sectionHead,marginBottom:10}}><strong>{i+1}-р өдөр</strong><button type="button" style={styles.delete} onClick={()=>removeDay(i)}>Өдөр устгах</button></div>
+          <textarea style={styles.input} rows={3} placeholder={`${i+1}-р өдөр — Аяллын хөтөлбөр`} value={day} onChange={e=>updateItinerary(i,e.target.value)} />
+        </div>) : <p style={styles.muted}>Хөтөлбөр нэмээгүй байна. “+ Өдөр нэмэх” дарна уу.</p>}
         <p style={styles.muted}>Үнэ, гарах огноо баталгаагүй бол хоосон үлдээ. Хадгалах үйлдэл GitHub-д commit хийдэг; сайт шинэчлэгдэх хүртэл бага зэрэг хугацаа шаардагдаж болно.</p>
       </> : <p>Зүүн талаас аялал сонгох эсвэл “+ Нэмэх” дээр дарна уу.</p>}</section></div>
   </main>;

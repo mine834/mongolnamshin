@@ -1,0 +1,46 @@
+[
+  {
+    "id": "draft-dream-seekers-jan",
+    "category": "tour",
+    "date": "",
+    "image": "",
+    "published": false,
+    "title": {
+      "mn": "Dream Seekers — 1-р сарын хөтөлбөр",
+      "en": "Dream Seekers — January programme",
+      "ko": "Dream Seekers — 1월 프로그램"
+    },
+    "summary": {
+      "mn": "Аяллын огноо, үнэ, бүртгэлийн төлөвийг баталгаажуулж нийтэлнэ.",
+      "en": "Confirm the dates, prices and registration status before publishing.",
+      "ko": "일정, 가격, 모집 여부 확인 후 게시하세요."
+    },
+    "body": {
+      "mn": "Бүртгэлийн мэдээлэл баталгаажаагүй.",
+      "en": "Registration details have not been verified.",
+      "ko": "모집 정보 미확인."
+    }
+  },
+  {
+    "id": "draft-june-tour",
+    "category": "tour",
+    "date": "",
+    "image": "",
+    "published": false,
+    "title": {
+      "mn": "6-р сарын аяллын хөтөлбөр",
+      "en": "June travel programme",
+      "ko": "6월 여행 프로그램"
+    },
+    "summary": {
+      "mn": "Баталгаажсан хөтөлбөр, огноо, зургийг оруулсны дараа нийтэлнэ.",
+      "en": "Add verified programme details, dates and imagery before publishing.",
+      "ko": "확정된 일정, 날짜, 이미지를 등록한 후 게시하세요."
+    },
+    "body": {
+      "mn": "Ноорог мэдээлэл.",
+      "en": "Draft entry.",
+      "ko": "임시 저장."
+    }
+  }
+]

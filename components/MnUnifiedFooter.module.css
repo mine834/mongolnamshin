@@ -1,0 +1,35 @@
+/* Locally scoped, common to all languages and pages. */
+html body footer.footer.footer.footer {background:#102339 !important;color:#fff !important; margin:0 !important;padding:0 !important; border:0 !important; font-family:inherit;}
+.footer,.footer * {box-sizing:border-box;}
+.footer :is(a,p,span,div,strong,small) {color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:1 !important;visibility:visible !important;text-shadow:none !important;}
+.footer a {text-decoration:none !important;}
+.footer a:hover {text-decoration:underline !important;text-underline-offset:4px;}
+.nav {background:#102339 !important;border-bottom:1px solid rgba(255,255,255,.20);width:100%;padding:0;margin:0;}
+.navInner {max-width:1440px;min-height:48px;margin:auto;padding:9px 32px;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;}
+.navItem {display:inline-flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:550;}
+.sep {padding:0 16px;color:rgba(255,255,255,.55) !important;}
+.inner {max-width:1440px;margin:auto;padding:40px 32px 20px;}
+.columns {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:90px;padding-bottom:54px;}
+.brandName {font-size:26px;font-weight:750;letter-spacing:-.03em;display:inline-block;}
+.tagline {font-size:13px;margin-top:3px;opacity:.85;}
+.brand p {font-size:15px;line-height:1.8;max-width:520px;margin:28px 0 0;}
+.contacts {display:flex;flex-direction:column;gap:19px;padding-top:4px;font-size:15px;line-height:1.55;}
+.contacts a,.contactRow {display:flex;gap:15px;align-items:flex-start;overflow-wrap:anywhere;}
+.contacts svg {width:19px;height:19px;flex:0 0 19px;margin-top:2px;stroke:#fff !important;color:#fff !important;}
+.contactRow > span {flex:1;}
+.bottom {border-top:1px solid rgba(255,255,255,.25);min-height:68px;padding-top:22px;display:flex;align-items:start;justify-content:space-between;gap:24px;font-size:13px;}
+.social {display:flex;gap:24px;align-items:center;}
+.social span {display:inline-flex;}
+.social svg {width:22px;height:22px;color:#fff !important;stroke:#fff !important;}
+@media(max-width:700px){.navInner{justify-content:center;min-height:44px;padding:10px 8px}.navItem{font-size:11px}.sep{padding:0 7px}.inner{padding:30px 20px 18px}.columns{grid-template-columns:1fr;gap:30px;padding-bottom:36px}.brandName{font-size:22px}.brand p{margin-top:18px}.bottom{min-height:56px}}
+
+
+/* MN_FOOTER_VERIFIED_COLOR_START */
+
+:global(html body) footer.mnuf-footer,
+:global(html body) footer.mnuf-footer nav.mnuf-nav {
+  background: #102339 !important;
+  background-color: #102339 !important;
+}
+
+/* MN_FOOTER_VERIFIED_COLOR_END */

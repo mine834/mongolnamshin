@@ -1,0 +1,17 @@
+/* MN_NUMBERS_KHAYAH_V2 — no icons, shared mn/en/ko layout */
+.mn .mn-numbers {background: #ffffff!important;padding:92px 0 65px!important;color:#252b38!important;}
+.mn .mn-numbers__inner{width:min(1200px,calc(100% - 48px));margin:0 auto;}
+.mn .mn-numbers__top{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:44px;}
+.mn .mn-numbers__heading{max-width:770px;}
+.mn .mn-numbers__eyebrow{display:block;color:#147d6c;font-size:12px;font-weight:750;letter-spacing:.17em;margin-bottom:12px;}
+.mn .mn-numbers__heading h2{color:#202b43!important;font-size:clamp(27px,3.2vw,40px)!important;line-height:1.28!important;letter-spacing:-.025em!important;font-family:inherit!important;font-weight:800!important;margin:0 0 13px!important;text-align:left!important;}
+.mn .mn-numbers__heading p{color:#62636a!important;font-size:16px;line-height:1.7;margin:0;}
+.mn .mn-numbers__link{display:inline-flex;align-items:center;gap:8px;border-bottom:1px solid #20347f;color:#20347f!important;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;padding-bottom:7px;}
+.mn .mn-numbers__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
+.mn .mn-numbers__card{display:flex;flex-direction:column;justify-content:space-between;min-height:205px;padding:30px 26px 24px;background:#fff!important;border:1px solid #e2e1dc!important;border-radius:14px!important;box-shadow:none!important;}
+.mn .mn-numbers__label{font-size:14px!important;color:#51545c!important;margin:0 0 10px!important;line-height:1.5;}
+.mn .mn-numbers__value{display:block;color:#20347f!important;font-family:inherit!important;font-weight:800!important;font-size:clamp(31px,3.2vw,49px)!important;line-height:1.12!important;letter-spacing:-.04em;overflow-wrap:anywhere;}
+.mn .mn-numbers__caption{font-size:13px!important;color:#70737a!important;line-height:1.5;margin:18px 0 0!important;}
+.mn .mn-numbers__note{font-size:12px;color:#7b7c82;margin:22px 0 0;}
+@media(max-width:900px){.mn .mn-numbers__grid{grid-template-columns:repeat(2,minmax(0,1fr));}.mn .mn-numbers__top{align-items:start;flex-direction:column;}}
+@media(max-width:560px){.mn .mn-numbers{padding:54px 0!important}.mn .mn-numbers__inner{width:calc(100% - 32px)}.mn .mn-numbers__grid{gap:12px}.mn .mn-numbers__card{min-height:170px;padding:20px 16px}.mn .mn-numbers__value{font-size:30px!important}.mn .mn-numbers__label{font-size:12px!important}}

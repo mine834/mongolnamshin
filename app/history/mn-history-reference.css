@@ -1,0 +1,13 @@
+/* Chronological history grouped by year, reference-like vertical timeline. */
+.nm-site .mn-history-reference{background:#fff!important;color:#253247!important;padding:72px 0 110px!important}
+.nm-site .mn-history-reference-inner{max-width:1080px}
+.nm-site .mn-history-reference-intro{text-align:center;margin:0 auto 55px;max-width:760px;color:#68758b;font-size:16px;line-height:1.8}
+.nm-site .mn-history-reference-group{display:grid;grid-template-columns:160px 1fr;gap:36px;position:relative;padding:21px 0 32px}
+.nm-site .mn-history-reference-year{font-size:28px;font-weight:800;color:#20347f;line-height:1.3;margin:0!important;text-align:left}
+.nm-site .mn-history-reference-list{position:relative;padding:0 0 10px 32px;border-left:1px solid #dbe2e7}
+.nm-site .mn-history-reference-entry{position:relative;display:grid;grid-template-columns:1fr;gap:7px;padding:0 0 20px;line-height:1.7}
+.nm-site .mn-history-reference-entry::before{content:"";position:absolute;left:-37px;top:9px;width:9px;height:9px;border-radius:50%;background:#139b82;box-shadow:0 0 0 3px #fff}
+.nm-site .mn-history-reference-entry h3{font-size:16px!important;line-height:1.5!important;color:#253247!important;font-weight:700!important;margin:0!important}
+.nm-site .mn-history-reference-entry p{font-size:14px!important;line-height:1.8!important;color:#68758b!important;margin:0!important}
+.nm-site .mn-history-reference-group+.mn-history-reference-group{border-top:1px solid #e6e9ed}
+@media(max-width:680px){.nm-site .mn-history-reference{padding:48px 0 70px!important}.nm-site .mn-history-reference-group{grid-template-columns:1fr;gap:15px}.nm-site .mn-history-reference-list{margin-left:6px}.nm-site .mn-history-reference-year{font-size:23px}}

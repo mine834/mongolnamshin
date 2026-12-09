@@ -1,0 +1,20 @@
+/* MN_UNIFIED_PAGE_TABS_20261208 — shared three-language tabs */
+.mn-page-tabs{width:100%;background:#fff;border-bottom:1px solid #e1e5e9;position:relative;z-index:5;color:#20347f}
+.mn-page-tabs__inner{width:min(calc(100% - 64px),1320px);margin:0 auto;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(20px,3.8vw,62px);overflow-x:auto;scrollbar-width:thin}
+.mn-page-tabs__inner>a{flex-shrink:0;display:inline-flex;align-items:center;min-height:56px;color:#20347f;text-decoration:none;font-size:clamp(13px,1.1vw,17px);font-weight:650;border-bottom:3px solid transparent;white-space:nowrap;padding:0 3px}
+.mn-page-tabs__inner>a:hover,.mn-page-tabs__inner>a.is-active{color:#20347f;border-bottom-color:#189b80}
+@media(max-width:700px){.mn-page-tabs__inner{width:calc(100% - 32px);gap:20px}.mn-page-tabs__inner>a{font-size:13px;min-height:50px}}
+/* Correct previous tour section rules without changing cards, data or images */
+.nm-site .nm-tour-features{width:100%;display:flex;flex-direction:column;gap:0}
+.nm-site .nm-tour-feature{width:100%;max-width:none;margin:0;overflow:visible;display:block;padding:32px 0;border-bottom:1px solid #e3e7eb;background:transparent}
+.nm-site .nm-tour-feature-layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:clamp(24px,5vw,76px)!important;align-items:center;width:100%!important;min-width:0}
+.nm-site .nm-tour-feature-media,.nm-site .nm-tour-feature-copy{min-width:0;width:100%;max-width:100%;position:relative;float:none!important;transform:none!important}
+.nm-site .nm-tour-feature-media img{display:block;width:100%!important;height:clamp(280px,32vw,490px)!important;max-width:100%!important;object-fit:cover;border-radius:12px;position:static!important;transform:none!important}
+.nm-site .nm-tour-feature-copy{padding:20px 0!important;background:transparent!important}
+.nm-site .nm-tour-feature-copy h3{color:#20347f!important;font-size:clamp(28px,3vw,47px)!important;line-height:1.14!important;overflow-wrap:anywhere}
+.nm-site .nm-tour-feature-action{background:#20347f!important;color:#fff!important;border:0!important;border-radius:999px!important}
+.nm-site .nm-tour-feature-action span{color:#fff!important}
+.nm-site .nm-tour-feature:nth-child(even) .nm-tour-feature-media{grid-column:2;grid-row:1}
+.nm-site .nm-tour-feature:nth-child(even) .nm-tour-feature-copy{grid-column:1;grid-row:1}
+.nm-site .nm-tour-feature-itinerary{grid-column:1/-1}
+@media(max-width:800px){.nm-site .nm-tour-feature-layout{grid-template-columns:minmax(0,1fr)!important}.nm-site .nm-tour-feature:nth-child(even) .nm-tour-feature-media,.nm-site .nm-tour-feature:nth-child(even) .nm-tour-feature-copy{grid-column:1;grid-row:auto}.nm-site .nm-tour-feature-media img{height:clamp(260px,65vw,400px)!important}}

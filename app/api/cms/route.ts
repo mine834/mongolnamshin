@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
@@ -60,6 +61,7 @@ export async function POST(req:NextRequest) {
     const record={route:b.route,lang:b.lang,kind:b.kind,source:b.source,value:b.value,updated_at:new Date().toISOString()};
     const r=await fetch(`${API}/rest/v1/mn_content_overrides?on_conflict=route%2Clang%2Ckind%2Csource`,{method:'POST',headers:headers({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'}),body:JSON.stringify(record),cache:'no-store'});
     if(!r.ok)return reply({ok:false,error:`Supabase хадгалалт ${r.status}: ${(await r.text()).slice(0,250)}`},502);
+    revalidateTag('mn-cms-content', { expire: 0 });
     return reply({ok:true,message:'Мэдээллийн санд хадгаллаа. Сайт шинэчлэхэд харагдана.'});
   }
   if(b.action==='restore'){
@@ -74,6 +76,7 @@ export async function POST(req:NextRequest) {
     if(!r.ok)return reply({ok:false,error:`Сэргээж чадсангүй (${r.status}): ${(await r.text()).slice(0,150)}`},502);
     const rows=await r.json();
     if(!Array.isArray(rows)||rows.length!==1)return reply({ok:false,error:'Нуусан мэдээлэл олдсонгүй, эсвэл давхардсан байна.'},409);
+    revalidateTag('mn-cms-content', { expire: 0 });
     return reply({ok:true});
   }
   if(b.action==='upload'){

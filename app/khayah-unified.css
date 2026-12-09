@@ -1,0 +1,62 @@
+/* MONGOL NAMSHIN – unified navigation + layout across MN/EN/KO.
+   Inspired by the public visual structure of KHAYAH; no third-party assets included.
+   Imported after globals.css and applied to both home and interior pages. */
+:root {--mnu-navy:#20347f;--mnu-deep:#102b43;--mnu-green:#19947b;--mnu-line:#e6e9eb;--mnu-white:#fff;--mnu-muted:#607080;}
+html {scroll-behavior:smooth}
+html:lang(mn),html:lang(en),html:lang(ko){font-synthesis:none}
+/* Unified header regardless of the active language and the page's React component. */
+html body .nm-site .nm-nav,html body .mn .navbox{position:relative!important;top:auto!important;left:auto!important;right:auto!important;z-index:120!important;width:100%!important;background:#fff!important;border-bottom:1px solid var(--mnu-line)!important;box-shadow:none!important;color:#1b2b42!important}
+html body .nm-site .nm-nav-inner,html body .mn .navrow{height:70px!important;min-height:70px!important;max-width:1220px!important;width:calc(100% - 48px)!important;margin:0 auto!important;padding:0!important;display:flex!important;align-items:center!important;gap:24px!important}
+html body .nm-site .nm-logo,html body .mn .brand{font-family:Arial,system-ui,sans-serif!important;font-size:clamp(16px,1.55vw,21px)!important;font-weight:850!important;line-height:1.15!important;letter-spacing:-.025em!important;color:var(--mnu-navy)!important;text-decoration:none!important}
+html body .nm-site .nm-menu,html body .mn .navlinks{gap:clamp(12px,1.75vw,28px)!important;align-items:center!important}
+html body .nm-site .nm-menu>a,html body .nm-site .nm-nav-dropdown summary,html body .mn .navlinks>a,html body .mn .mn-about-dropdown summary{font-family:Arial,system-ui,sans-serif!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.45!important;color:#263345!important;text-decoration:none!important;padding:24px 0 22px!important;border:0!important;border-bottom:2px solid transparent!important;background:transparent!important;cursor:pointer!important}
+html body .nm-site .nm-menu>a:hover,html body .nm-site .nm-menu>a.active,html body .nm-site .nm-nav-dropdown summary:hover,html body .nm-site .nm-nav-dropdown summary.active,html body .mn .navlinks>a:hover,html body .mn .mn-about-dropdown summary:hover{border-bottom-color:var(--mnu-green)!important;color:var(--mnu-navy)!important;text-decoration:none!important}
+html body .nm-site .nm-about-submenu,html body .mn .mn-about-submenu{top:calc(100% - 2px)!important;border-radius:0 0 9px 9px!important;background:#fff!important;border:1px solid var(--mnu-line)!important;box-shadow:0 16px 35px rgba(13,35,61,.1)!important;min-width:210px!important;padding:10px!important;z-index:130!important}
+html body .nm-site .nm-about-submenu a,html body .mn .mn-about-submenu a{color:#243750!important;font:600 13px/1.5 Arial,system-ui,sans-serif!important;padding:10px 13px!important;border-radius:5px!important}
+html body .nm-site .nm-about-submenu a:hover,html body .mn .mn-about-submenu a:hover{color:var(--mnu-navy)!important;background:#edf5f2!important}
+/* Make mouse hover navigation behave consistently while retaining click and keyboard <details>. */
+@media(hover:hover) and (min-width:851px){
+html body .nm-site .nm-nav-dropdown:hover .nm-about-submenu,html body .mn .mn-about-dropdown:hover .mn-about-submenu{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+}
+html body .nm-site .nm-lang button,html body .mn .lang button{font:700 11px Arial,system-ui,sans-serif!important;border-radius:4px!important;color:#46556a!important;min-height:30px!important}
+html body .nm-site .nm-lang button.selected,html body .mn .lang button.selected{background:var(--mnu-navy)!important;color:#fff!important}
+/* Interior banner corresponds to KHAYAH's narrow dark image band. */
+html body .nm-site .nm-subhero{min-height:215px!important;background-color:#17283b!important;background-image:linear-gradient(90deg,rgba(13,25,41,.9),rgba(13,25,41,.72))!important;box-shadow:none!important;border-radius:0!important}
+html body .nm-site .nm-subhero::before{background:rgba(6,17,30,.22)!important}
+html body .nm-site .nm-subhero-inner{padding:40px 0 44px!important;min-height:215px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important}
+html body .nm-site .nm-subhero .nm-breadcrumb{font:500 12px/1.5 Arial,system-ui,sans-serif!important;color:#fff!important;opacity:.86!important;margin:0 0 22px!important}
+html body .nm-site .nm-subhero .nm-overline{color:#b7dbc9!important;font:800 10px/1.4 Arial,system-ui,sans-serif!important;letter-spacing:.13em!important;margin:0 0 6px!important}
+html body .nm-site .nm-subhero h1{color:#fff!important;font:800 clamp(27px,3vw,41px)/1.2 Arial,system-ui,sans-serif!important;letter-spacing:-.025em!important;margin:0!important}
+html body .nm-site .nm-subhero p{color:#e4e8ec!important;font:400 13px/1.6 Arial,system-ui,sans-serif!important;margin:7px 0 0!important}
+/* Shared typography, content width and cards; structure remains the same for each language. */
+html body .nm-site .nm-container,html body .mn .wrap{max-width:1220px!important;width:calc(100% - 48px)!important;margin-inline:auto!important}
+html body .nm-site .nm-section{padding-block:clamp(52px,6vw,90px)!important}
+html body .nm-site .nm-section-title{color:var(--mnu-deep)!important;letter-spacing:-.025em!important}
+html body .nm-site :is(.nm-eyebrow,.nm-overline,.nm-news-category),html body .mn :is(.eyebrow,.why-card-label){color:var(--mnu-green)!important}
+html body .nm-site :is(.nm-btn,.nm-news-filters .is-active),html body .mn :is(.mn-cinema-button){background:var(--mnu-navy)!important;color:#fff!important;border-color:var(--mnu-navy)!important}
+html body .nm-site .nm-news-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important}
+html body .nm-site .nm-news-card{border:1px solid #e5e8ed!important;border-radius:9px!important;overflow:hidden!important;box-shadow:0 5px 17px rgba(28,43,68,.05)!important;background:white!important}
+html body .nm-site .nm-news-card img{width:100%!important;aspect-ratio:1.35!important;object-fit:cover!important;display:block!important}
+/* Footer: same brand palette and layout for home and interior, including all three languages. */
+html body .nm-site .nm-footer,html body .mn .footer{background:var(--mnu-navy)!important;color:#fff!important;border:0!important;padding-top:49px!important;box-shadow:none!important}
+html body .nm-site .nm-footer-main,html body .mn .footer-cols{grid-template-columns:minmax(0,1.55fr) minmax(0,.9fr) minmax(0,1.25fr)!important;gap:clamp(20px,4vw,60px)!important;align-items:start!important}
+html body .nm-site .nm-footer :is(a,strong,p,span),html body .mn .footer :is(a,strong,p,span){color:#fff!important}
+html body .nm-site .nm-footer :is(.nm-footer-main p,.nm-footer-main span),html body .mn .footer :is(.footer-summary,.footer-affiliate-list){color:#dae2ef!important}
+html body .nm-site .nm-footer-bottom,html body .mn .footbottom{border-color:rgba(255,255,255,.28)!important;color:#e1e9f2!important}
+html body .nm-site .nm-footer a:hover,html body .mn .footer a:hover{color:#96dcc8!important}
+/* Non-hero photos and text should not be positioned differently for KO/EN/MN. */
+html body .nm-site :is(.nm-info-grid,.nm-director-preview){align-items:center!important}
+html body .nm-site :is(.nm-hero-image,.nm-director-preview img){object-fit:cover;max-width:100%}
+@media(max-width:950px){html body .nm-site .nm-nav-inner,html body .mn .navrow{gap:14px!important}html body .nm-site .nm-news-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:850px){
+html body .nm-site .nm-menu,html body .mn .navlinks{position:absolute!important;top:70px!important;left:0!important;right:0!important;width:100%!important;background:#fff!important;padding:18px 24px!important;box-shadow:0 15px 27px #0b26421e!important;z-index:130!important;gap:4px!important}
+html body .nm-site .nm-menu:not(.open),html body .mn .navlinks:not(.open){display:none!important}
+html body .nm-site .nm-menu>a,html body .nm-site .nm-nav-dropdown summary,html body .mn .navlinks>a,html body .mn .mn-about-dropdown summary{padding:12px 2px!important;color:#1b2b42!important}
+html body .nm-site .nm-about-submenu,html body .mn .mn-about-submenu{position:static!important;box-shadow:none!important;border:0!important;min-width:0!important}
+html body .nm-site .nm-footer-main,html body .mn .footer-cols{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:580px){html body .nm-site .nm-nav-inner,html body .mn .navrow,html body .nm-site .nm-container,html body .mn .wrap{width:calc(100% - 32px)!important}html body .nm-site .nm-news-grid{grid-template-columns:1fr!important}html body .nm-site .nm-footer-main,html body .mn .footer-cols{grid-template-columns:1fr!important}html body .nm-site .nm-subhero{min-height:180px!important}html body .nm-site .nm-subhero-inner{min-height:180px!important;padding:30px 0!important}}
+@media(prefers-reduced-motion:reduce){html body .nm-site *,html body .mn *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Preserve the brand logo set by CMS rather than the legacy circular pseudo-mark. */
+html body .mn .brand.mn-cms-logo::before,html body .mn .brand:has(img.mn-cms-logo-image)::before{display:none!important;content:none!important}
