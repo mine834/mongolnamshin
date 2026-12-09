@@ -1,5 +1,6 @@
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
+import { CMS_ROUTES } from '../lib/cms-shared';
 
 // Render-time CMS snapshot. Secrets remain server-side; only public page edits are sent to browser.
 export type PublicCmsRecord = {
@@ -34,7 +35,7 @@ async function fetchCmsFresh(): Promise<CmsInitialData> {
       const rows = raw.filter((r): r is PublicCmsRecord =>
         r !== null && typeof r === 'object' &&
         typeof r.route === 'string' &&
-        ['/', '/tours', '/about', '/services', '/history', '/contact'].includes(r.route) &&
+        (CMS_ROUTES as readonly string[]).includes(r.route) &&
         ['text', 'image', 'format'].includes(r.kind) &&
         typeof r.source === 'string' && typeof r.value === 'string'
       );

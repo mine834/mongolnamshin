@@ -1,7 +1,7 @@
 import { SiteLanguageProvider, type SiteLang } from "../components/SiteLanguage";
 import { cookies } from "next/headers";
 import { CmsDataProvider } from "../components/MnCmsRender";
-import { MnCmsSnapshotProvider } from "../components/MnCmsSnapshot";
+import MnDesignStyle from "../components/MnDesignStyle";
 import { loadCmsInitial } from "./cms-initial";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
@@ -46,9 +46,8 @@ async function CmsReadyContent({ children }: { children: ReactNode }) {
         <link key={src} rel="preload" as="image" href={src} />
       ))}
       <CmsDataProvider data={cmsInitial}>
-        <MnCmsSnapshotProvider data={cmsInitial}>
+        <MnDesignStyle />
         {children}
-        </MnCmsSnapshotProvider>
       </CmsDataProvider>
     </>
   );

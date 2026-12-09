@@ -80,7 +80,7 @@ export default function HistoryPage() {
   const [lang, setLang] = useLang();
   return (
     <CmsTree route="/history" lang={lang}><Shell lang={lang} setLang={setLang} active={3}>
-      <SubHero
+      <SubHero section="history.hero"
         label="MONGOL NAMSHIN · SINCE 2005"
         title={pick(lang, "Түүхэн замнал", "Our history", "회사 연혁")}
         description={pick(lang, "Өчигдөр эхэлсэн зам. Маргаашийн боломж.", "A journey of experience, a future of opportunity.", "경험으로 이어온 길, 가능성으로 열어갈 내일.")}
@@ -89,7 +89,7 @@ export default function HistoryPage() {
  <PageNav lang={lang} /> {/* MN_ALL_PAGE_TABS_INTEGRATION_20261208 */}
 
 
-      <section className="mn-year-timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}> {/* MN_YEAR_TIMELINE_20261208 */}
+      <section className="mn-year-timeline" data-mn-section="history.timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}> {/* MN_YEAR_TIMELINE_20261208 */}
         <div className="nm-container mn-year-timeline__container">
           <p className="mn-year-timeline__intro">{pick(lang,
             "2005 оноос өнөөдрийг хүртэлх Монгол Намшины үйл ажиллагааны гол үе шатууд.",

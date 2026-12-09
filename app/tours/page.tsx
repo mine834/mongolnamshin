@@ -1,6 +1,7 @@
 "use client";
 
-import { CmsTree } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { CmsTree, useCmsData } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { ITINERARY } from "../../lib/cms-shared";
 import { useEffect, useMemo, useState } from "react";
 import PageNav from "../../components/PageNav";
 
@@ -42,6 +43,9 @@ const fallbackTours: Tour[] = [
   { id: 6, cat: "education", date: "2027.01.11–19 (эх сурвалж)", duration: "9 өдөр", route: "Инчон → Сэжон → Инчон", mn: "Media Arts өвлийн сургалт", en: "Media Arts winter programme", ko: "미디어아트 겨울 프로그램", desc: ["Медиа урлаг, бүтээлч сургалтын аялал.", "Creative media arts educational programme.", "미디어아트 창작 교육 프로그램"], source: "K-Gate-ийн жишиг санал" },
 ];
 
+// The card photo chosen for the live site; legacy Unsplash placeholders in the data keep showing it.
+const DEFAULT_TOUR_IMAGE = "https://wteewpjlvjfyfjwvqjhe.supabase.co/storage/v1/object/public/mn-cms-media/1796371706475-ccdfe518aaef.jpeg";
+function tourImage(t: Tour) { return t.image && !/^https:\/\/images\.unsplash\.com\//.test(t.image) ? t.image : DEFAULT_TOUR_IMAGE; }
 function name(t: Tour, lang: Lang) { return lang === "mn" ? t.mn : lang === "en" ? t.en : t.ko; }
 function description(t: Tour, lang: Lang) { return t.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]; }
 
@@ -67,7 +71,7 @@ function ToursFullwidthHero({ lang }: { lang: Lang }) {
   const [index, setIndex] = useState(0);
   const current = slides[index];
   const change = (delta: number) => setIndex(i => (i + delta + slides.length) % slides.length);
-  return <section className="nm-tours-banner" aria-label={pick(lang, "Аяллын танилцуулга", "Tours banner", "여행 소개")}>
+  return <section className="nm-tours-banner" data-mn-section="tours.hero" aria-label={pick(lang, "Аяллын танилцуулга", "Tours banner", "여행 소개")}>
     <div className="nm-tours-banner-image" style={{backgroundImage: `url("${current.image}")`}} role="img" aria-label={current.title}/>
     <div className="nm-tours-banner-overlay" aria-hidden="true"/>
     <div className="nm-tours-banner-copy" aria-live="polite">
@@ -128,29 +132,37 @@ function tourMeta(value: string, lang: Lang): string {
 export default function ToursPage() {
   const [lang, setLang] = useLang();
   const [tours, setTours] = useState<Tour[]>(fallbackTours);
-  // MN LIVE ITINERARY EDITOR V1: the admin itinerary overrides tour CMS data.
+  const cms = useCmsData();
+  // Published tour list (GitHub data). In the admin preview the editor's draft list is used instead.
   useEffect(() => {
     let cancelled=false;
-    void Promise.allSettled([
-      fetch('/api/tours',{cache:'no-store'}).then(r=>r.json()),
-      fetch('/api/cms?route=%2Ftours&lang=mn',{cache:'no-store'}).then(r=>r.json())
-    ]).then(([tourResult,cmsResult])=>{
-      if(cancelled)return;
-      const published=tourResult.status==='fulfilled' && tourResult.value?.ok && Array.isArray(tourResult.value.tours)
-        ? tourResult.value.tours as Tour[] : fallbackTours;
-      const rows=cmsResult.status==='fulfilled' && cmsResult.value?.ok && Array.isArray(cmsResult.value.records)
-        ? cmsResult.value.records as Array<{kind:string;source:string;value:string}> : [];
-      const overrides=new Map<number,string[]>();
-      for(const row of rows){
-        if(row.kind!=='text'||!row.source.startsWith('__MN_TOUR_ITINERARY_V1__:'))continue;
-        const id=Number(row.source.slice('__MN_TOUR_ITINERARY_V1__:'.length));
-        if(!Number.isSafeInteger(id))continue;
-        try{const parsed:unknown=JSON.parse(row.value);if(Array.isArray(parsed)&&parsed.every(v=>typeof v==='string'))overrides.set(id,parsed as string[]);}catch{}
-      }
-      setTours(published.map(t=>overrides.has(t.id)?{...t,itinerary:overrides.get(t.id)}:t));
-    });
-    return()=>{cancelled=true;};
+    fetch('/api/tours',{cache:'no-store'}).then(r=>r.json()).then(result=>{
+      if(!cancelled && result?.ok && Array.isArray(result.tours)) setTours(result.tours as Tour[]);
+    }).catch(()=>{});
+    const preview = window.parent !== window && new URLSearchParams(location.search).has('cms-preview');
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== window.parent) return;
+      const msg = event.data as { type?: string; tours?: unknown } | null;
+      if (msg?.type === 'mn-tours-preview' && Array.isArray(msg.tours)) { cancelled = true; setTours(msg.tours as Tour[]); }
+    };
+    // The page can hydrate after the layout announced itself, so ask the editor to (re)send the draft list.
+    if (preview) { window.addEventListener('message', onMessage); window.parent.postMessage({ type: 'mn-cms-preview-ready', path: location.pathname }, location.origin); }
+    return()=>{cancelled=true; if (preview) window.removeEventListener('message', onMessage);};
   }, []);
+  // MN LIVE ITINERARY EDITOR V1: day-by-day overrides saved in the CMS, per language.
+  // A language without its own itinerary keeps showing the MN itinerary (existing behaviour).
+  const itineraries = useMemo(() => {
+    const collect = (l: Lang) => {
+      const map = new Map<number, string[]>();
+      for (const row of (cms[l] || [])) {
+        if (row.route !== '/tours' || row.kind !== 'text' || !row.source.startsWith(ITINERARY)) continue;
+        const id = Number(row.source.slice(ITINERARY.length));
+        try { const parsed: unknown = JSON.parse(row.value); if (Number.isSafeInteger(id) && Array.isArray(parsed) && parsed.every(v => typeof v === 'string')) map.set(id, parsed as string[]); } catch {}
+      }
+      return map;
+    };
+    return { own: collect(lang), mn: collect('mn') };
+  }, [cms, lang]);
   const [openId, setOpenId] = useState<number | null>(null);
 
   // Existing sample tours remain unpublished; editors can explicitly publish them.
@@ -164,13 +176,13 @@ export default function ToursPage() {
     <ToursFullwidthHero lang={lang} />
  <PageNav lang={lang} /> {/* MN_ALL_PAGE_TABS_INTEGRATION_20261208 */}
 
-    <section className="nm-section nm-night nm-expedition-section" id="programmes">
+    <section className="nm-section nm-night nm-expedition-section" id="programmes" data-mn-section="tours.programmes">
       <div className="nm-container">
         <div className="nm-section-header nm-expedition-heading">
           <div>
-            <div className="nm-eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div>
-            <h2 className="nm-section-title">{pick(lang, "Аялал бүр шинэ боломж", "Every journey opens new possibilities", "모든 여행이 새로운 가능성을 엽니다")}</h2>
-            <p className="nm-reference-intro">{pick(lang,
+            <div className="nm-eyebrow" data-mn-cms-key="tours.programmes.eyebrow">GOOD MORNING TOUR / EDUCATIONAL TRAVEL</div>
+            <h2 className="nm-section-title" data-mn-cms-key="tours.programmes.title">{pick(lang, "Аялал бүр шинэ боломж", "Every journey opens new possibilities", "모든 여행이 새로운 가능성을 엽니다")}</h2>
+            <p className="nm-reference-intro" data-mn-cms-key="tours.programmes.intro">{pick(lang,
               "Их сургуулийн танилцах аялал, боловсрол, соёлын хөтөлбөрүүдтэй танилцаарай.",
               "Explore university visits, educational journeys and cultural travel programmes.",
               "대학 탐방과 교육·문화 여행 프로그램을 소개합니다.")}</p>
@@ -180,13 +192,13 @@ export default function ToursPage() {
         {filtered.length ? <div className="nm-tour-features">
           {filtered.map((t, index) => {
             const expanded = openId === t.id;
-            const itinerary = (t.itinerary || []).filter(day => typeof day === "string" && day.trim());
+            const itinerary = (itineraries.own.get(t.id) ?? itineraries.mn.get(t.id) ?? t.itinerary ?? []).filter(day => typeof day === "string" && day.trim());
             const tags = t.tags?.filter(tag => tag.trim()) || [];
             return <article className="nm-tour-feature" key={t.id}>
               <div className="nm-tour-feature-layout">
                 <div className="nm-tour-feature-media">
                   <img
-                    data-cms-ignore src="https://wteewpjlvjfyfjwvqjhe.supabase.co/storage/v1/object/public/mn-cms-media/1796371706475-ccdfe518aaef.jpeg"
+                    data-cms-ignore src={tourImage(t)}
                     alt={name(t,lang)}
                     loading={index === 0 ? "eager" : "lazy"}
                     onError={e => { const image=e.currentTarget; if (!image.dataset.fallback) { image.dataset.fallback="true"; image.src=photos[0]; } }}

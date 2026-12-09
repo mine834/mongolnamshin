@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isSafeImage } from '../../../lib/cms-shared';
 
 
-const FILES = [
-  'data/tours.json', 'data/news.json', 'app/page.tsx', 'app/tours/page.tsx', 'app/about/page.tsx',
-  'app/services/page.tsx', 'app/history/page.tsx', 'app/contact/page.tsx',
-  'components/site.tsx', 'components/site.css',
-  'app/globals.css', 'app/layout.tsx', 'app/history/history.css',
-] as const;
+// CMS data files only. Source code (TSX/CSS) can no longer be edited from the browser.
+const FILES = ['data/tours.json', 'data/news.json'] as const;
 const COOKIE = 'mn_admin_session';
 const MAX_TEXT = 700_000;
 const MAX_IMAGE = 3_000_000;
@@ -105,7 +102,8 @@ export async function POST(req:NextRequest){
         if (!Array.isArray(records) || records.length > 200 || records.some((r:unknown) => {
           if (!r || typeof r !== 'object') return true;
           const x = r as Record<string,unknown>;
-          if (typeof x.id !== 'string' || !x.id || typeof x.published !== 'boolean' || typeof x.category !== 'string' || typeof x.date !== 'string' || typeof x.image !== 'string') return true;
+          if (typeof x.id !== 'string' || !/^[\w-]{1,80}$/.test(x.id) || typeof x.published !== 'boolean' || typeof x.category !== 'string' || typeof x.date !== 'string' || typeof x.image !== 'string') return true;
+          if (x.image !== '' && !isSafeImage(x.image)) return true;
           return ['title','summary','body'].some(k => {const v=x[k] as Record<string,unknown>|undefined;return !v || typeof v !== 'object' || ['mn','en','ko'].some(l=>typeof v[l]!=='string');});
         }))return failure('Мэдээний JSON бүтэц буруу байна.');
       }catch {return failure('Мэдээний JSON буруу байна.');}
@@ -124,7 +122,10 @@ export async function POST(req:NextRequest){
           (t.image !== undefined && typeof t.image !== 'string') ||
           (t.price !== undefined && typeof t.price !== 'string') ||
           !Array.isArray(t.desc) || t.desc.length !== 3 || t.desc.some((x:unknown) => typeof x !== 'string') ||
-          (t.itinerary !== undefined && (!Array.isArray(t.itinerary) || t.itinerary.some((x:unknown) => typeof x !== 'string')))
+          (t.itinerary !== undefined && (!Array.isArray(t.itinerary) || t.itinerary.some((x:unknown) => typeof x !== 'string'))) ||
+          (t.tags !== undefined && (!Array.isArray(t.tags) || t.tags.length > 20 || t.tags.some((x:unknown) => typeof x !== 'string' || x.length > 60))) ||
+          (t.published !== undefined && typeof t.published !== 'boolean') ||
+          (typeof t.image === 'string' && t.image !== '' && !isSafeImage(t.image))
         )) return failure('Аяллын JSON бүтэц буруу байна.');
         if (new Set(parsed.map(t => t.id)).size !== parsed.length) return failure('Аяллын ID давхардсан байна.');
       } catch { return failure('Аяллын JSON буруу байна.'); }

@@ -388,12 +388,12 @@ export default function Home() {
 
       <MnUnifiedHeader lang={lang} setLang={setLang} /> {/* MN_SHARED_HEADER_COMPONENT_20261208 */}
 
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-title" data-mn-section="home.hero">
         <div className="wrap hero-inner mn-editorial-hero-inner">
           <div className="mn-editorial-hero-copy">
-            <div className="eyebrow">{d.heroTop}</div>
-            <h1 id="hero-title" className="text-[#14264B] mn-editorial-hero-title" style={{ fontFamily: '"Montserrat", Arial, sans-serif', fontWeight: 500, fontSize: "clamp(58px, 6vw, 100px)", lineHeight: 1.08 }}>Mongol Namshin</h1>
-            <p className="mn-editorial-hero-description">{d.heroText}</p>
+            <div className="eyebrow" data-mn-cms-key="home.hero.eyebrow">{d.heroTop}</div>
+            <h1 id="hero-title" data-mn-cms-key="home.hero.title" className="text-[#14264B] mn-editorial-hero-title" style={{ fontFamily: '"Montserrat", Arial, sans-serif', fontWeight: 500, fontSize: "clamp(58px, 6vw, 100px)", lineHeight: 1.08 }}>Mongol Namshin</h1>
+            <p className="mn-editorial-hero-description" data-mn-cms-key="home.hero.description">{d.heroText}</p>
           </div>
         </div>
         <div className="hero-image" role="img" aria-label="Aircraft wing above the clouds"/>
@@ -414,17 +414,17 @@ export default function Home() {
 <div id="home-next" aria-hidden="true" />
 
 
-            <section className="content mn-cinema-feature" id="tours">
+            <section className="content mn-cinema-feature" id="tours" data-mn-section="home.featured">
         <div className="wrap mn-cinema-feature-grid">
           <div className="mn-cinema-feature-copy">
-            <div className="eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
+            <div className="eyebrow" data-mn-cms-key="home.featured.eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
             <div className="mn-cinema-feature-rule" />
-            <h3 style={{
+            <h3 data-mn-cms-key="home.featured.title" style={{
               fontFamily: '"Montserrat", Arial, sans-serif',
               fontWeight: 500,
               fontStyle: "normal"
             }}>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
-            <p>{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
+            <p data-mn-cms-key="home.featured.description">{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
             <div className="mn-cinema-facts">
               <span data-cms-ignore>{
                 lang === "mn" ? featuredTour.duration :
@@ -437,21 +437,21 @@ export default function Home() {
                 "서울 · 캠퍼스"
               }</span>
             </div>
-            <p className="mn-cinema-note">{lang === "mn" ? "Жишиг хөтөлбөр. Огноо, үнэ, бүртгэлийн нөхцөлийг тусад нь баталгаажуулна." : lang === "en" ? "Sample programme. Dates, prices and registration terms require confirmation." : "예시 프로그램이며 날짜, 가격 및 신청 조건은 확인이 필요합니다."}</p>
-            <a className="mn-cinema-button" href="/tours">{lang === "mn" ? "Хөтөлбөр үзэх" : lang === "en" ? "Explore programme" : "프로그램 보기"} <span aria-hidden="true">↗</span></a>
+            <p className="mn-cinema-note" data-mn-cms-key="home.featured.note">{lang === "mn" ? "Жишиг хөтөлбөр. Огноо, үнэ, бүртгэлийн нөхцөлийг тусад нь баталгаажуулна." : lang === "en" ? "Sample programme. Dates, prices and registration terms require confirmation." : "예시 프로그램이며 날짜, 가격 및 신청 조건은 확인이 필요합니다."}</p>
+            <a className="mn-cinema-button" href="/tours" data-mn-cms-key="home.featured.button">{lang === "mn" ? "Хөтөлбөр үзэх" : lang === "en" ? "Explore programme" : "프로그램 보기"} <span aria-hidden="true">↗</span></a>
           </div>
           <a className="mn-cinema-feature-photo" href="/tours" aria-label={featuredTour[lang]}>
             <img src={featuredTour.image} alt={featuredTour[lang]} loading="lazy" />
-            <span className="mn-cinema-photo-label">DREAM SEEKERS · EDUCATIONAL TRAVEL</span>
+            <span className="mn-cinema-photo-label" data-mn-cms-key="home.featured.photoLabel">DREAM SEEKERS · EDUCATIONAL TRAVEL</span>
           </a>
         </div>
       </section>
 
-      <section className="content services-showcase" id="services">
+      <section className="content services-showcase" id="services" data-mn-section="home.services">
         <div className="wrap services-head">
-          <div className="eyebrow">{d.servicesOverline}</div>
-          <h2 className="text-[#14264B] heading">{d.servicesTitle}</h2>
-          <p className="business-intro">{d.servicesIntro}</p>
+          <div className="eyebrow" data-mn-cms-key="home.services.eyebrow">{d.servicesOverline}</div>
+          <h2 className="text-[#14264B] heading" data-mn-cms-key="home.services.title">{d.servicesTitle}</h2>
+          <p className="business-intro" data-mn-cms-key="home.services.intro">{d.servicesIntro}</p>
         </div>
         <div className="services-marquee" aria-label={d.servicesTitle}>
           <div className="services-track">
@@ -468,8 +468,8 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="service-card-caption"><span>0{i+1} / 04</span><span>↗</span></div>
-                    <h3>{service.title}</h3>
-                    <p>{service.desc}</p>
+                    <h3 data-mn-cms-key={`home.services.item${i + 1}.title`}>{service.title}</h3>
+                    <p data-mn-cms-key={`home.services.item${i + 1}.text`}>{service.desc}</p>
                   </article>
                 ))}
               </div>
@@ -478,35 +478,35 @@ export default function Home() {
         </div>
       </section>
       {/* MN_NUMBERS_KHAYAH_V2 — shared layout for mn/en/ko */}
-      <section className="mn-numbers" id="why-namshin" aria-labelledby="mn-numbers-heading">
+      <section className="mn-numbers" id="why-namshin" aria-labelledby="mn-numbers-heading" data-mn-section="home.numbers">
         <div className="mn-numbers__inner">
           <div className="mn-numbers__top">
             <div className="mn-numbers__heading">
-              <span className="mn-numbers__eyebrow">MONGOL NAMSHIN IN NUMBERS</span>
-              <h2 id="mn-numbers-heading">{lang === "mn" ? "Хамтдаа бүтээсэн замнал" : lang === "en" ? "Our journey together" : "함께 걸어온 길"}</h2>
-              <p>{lang === "mn" ? "2005 оноос хойш Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагааг хөгжүүлж байна." : lang === "en" ? "Connecting Mongolia and Korea through travel, business and services since 2005." : "2005년부터 관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결해 왔습니다."}</p>
+              <span className="mn-numbers__eyebrow" data-mn-cms-key="home.numbers.eyebrow">MONGOL NAMSHIN IN NUMBERS</span>
+              <h2 id="mn-numbers-heading" data-mn-cms-key="home.numbers.title">{lang === "mn" ? "Хамтдаа бүтээсэн замнал" : lang === "en" ? "Our journey together" : "함께 걸어온 길"}</h2>
+              <p data-mn-cms-key="home.numbers.text">{lang === "mn" ? "2005 оноос хойш Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагааг хөгжүүлж байна." : lang === "en" ? "Connecting Mongolia and Korea through travel, business and services since 2005." : "2005년부터 관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결해 왔습니다."}</p>
             </div>
-            <a className="mn-numbers__link" href="/about">{lang === "mn" ? "Компанийн тухай" : lang === "en" ? "About the company" : "회사 소개"} <span aria-hidden="true">↗</span></a>
+            <a className="mn-numbers__link" href="/about" data-mn-cms-key="home.numbers.link">{lang === "mn" ? "Компанийн тухай" : lang === "en" ? "About the company" : "회사 소개"} <span aria-hidden="true">↗</span></a>
           </div>
           <div className="mn-numbers__grid">
             <article className="mn-numbers__card">
-              <p className="mn-numbers__label">{lang === "mn" ? "Үйл ажиллагаа эхэлсэн" : lang === "en" ? "Operating since" : "사업 시작"}</p>
-              <strong className="mn-numbers__value">2005</strong>
-              <p className="mn-numbers__caption">{lang === "mn" ? "Байгуулагдсан он" : lang === "en" ? "Year established" : "설립 연도"}</p>
+              <p className="mn-numbers__label" data-mn-cms-key="home.numbers.card1.label">{lang === "mn" ? "Үйл ажиллагаа эхэлсэн" : lang === "en" ? "Operating since" : "사업 시작"}</p>
+              <strong className="mn-numbers__value" data-mn-cms-key="home.numbers.card1.value">2005</strong>
+              <p className="mn-numbers__caption" data-mn-cms-key="home.numbers.card1.caption">{lang === "mn" ? "Байгуулагдсан он" : lang === "en" ? "Year established" : "설립 연도"}</p>
             </article>
             <article className="mn-numbers__card">
-              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилласан хүмүүс" : lang === "en" ? "People we've worked with" : "함께한 사람들"}</p>
-              <strong className="mn-numbers__value">{"0"}</strong>
+              <p className="mn-numbers__label" data-mn-cms-key="home.numbers.card2.label">{lang === "mn" ? "Хамтран ажилласан хүмүүс" : lang === "en" ? "People we've worked with" : "함께한 사람들"}</p>
+              <strong className="mn-numbers__value" data-mn-cms-key="home.numbers.card2.value">{"0"}</strong>
 
             </article>
             <article className="mn-numbers__card">
-              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилласан улс" : lang === "en" ? "Countries reached" : "협력 국가"}</p>
-              <strong className="mn-numbers__value">0</strong>
+              <p className="mn-numbers__label" data-mn-cms-key="home.numbers.card3.label">{lang === "mn" ? "Хамтран ажилласан улс" : lang === "en" ? "Countries reached" : "협력 국가"}</p>
+              <strong className="mn-numbers__value" data-mn-cms-key="home.numbers.card3.value">0</strong>
 
             </article>
             <article className="mn-numbers__card">
-              <p className="mn-numbers__label">{lang === "mn" ? "Хамтран ажилладаг байгууллагууд" : lang === "en" ? "Partner organizations" : "협력 기관"}</p>
-              <strong className="mn-numbers__value">{"0"}</strong>
+              <p className="mn-numbers__label" data-mn-cms-key="home.numbers.card4.label">{lang === "mn" ? "Хамтран ажилладаг байгууллагууд" : lang === "en" ? "Partner organizations" : "협력 기관"}</p>
+              <strong className="mn-numbers__value" data-mn-cms-key="home.numbers.card4.value">{"0"}</strong>
 
             </article>
           </div>

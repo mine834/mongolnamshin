@@ -1,0 +1,396 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  EMPTY_SECTION_STYLE, HIDDEN, LANGS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
+  isEmptyStyle, isSafeHref, isSafeImage, sanitizeElementStyle, sanitizeRich, sanitizeSectionStyle,
+  type CmsRoute, type ElementStyle, type Lang, type PageDef, type SectionStyle,
+} from '../../../lib/cms-shared';
+import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft } from './cms';
+import { MediaPicker } from './MediaPicker';
+import { ColorField, Field, Icon, LangTabs, Notice, Spinner } from './ui';
+
+type Item = {
+  uid: string; kind: 'text' | 'image'; source: string; stable: boolean; shared: boolean;
+  label: string; text: string; tag: string; href?: string; hidden: boolean;
+};
+type Section = { id: string; label: string; items: Item[]; reorder: boolean };
+const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
+const SKIP = 'script,style,noscript,svg,select,option,textarea,input,[data-cms-ignore]';
+const urlFrom = (css: string) => css.match(/url\(["']?([^"')]+)["']?\)/)?.[1] || '';
+
+function directText(el: Element) {
+  const rendered = el.querySelector(':scope > [data-mn-cms-id]');
+  if (rendered) return rendered.textContent || '';
+  return Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join(' ');
+}
+
+/** Read the editable structure of the rendered page from the preview frame. */
+function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Section[] {
+  const defs = new Map(page.sections.map(s => [s.id, s]));
+  return Array.from(doc.querySelectorAll<HTMLElement>('[data-mn-section]')).filter(el => allow(el.dataset.mnSection || '')).map(sec => {
+    const id = sec.dataset.mnSection || '';
+    const shared = id.startsWith('site.');
+    const items: Item[] = [];
+    const seen = new Set<string>();
+    const owns = (el: Element) => el.closest('[data-mn-section]') === sec;
+    for (const el of Array.from(sec.querySelectorAll<HTMLElement>('[data-mn-cms-key]'))) {
+      if (!owns(el)) continue;
+      const key = el.dataset.mnCmsKey || '';
+      if (!key || seen.has('t:' + key)) continue;
+      seen.add('t:' + key);
+      const hidden = Boolean(el.querySelector(':scope > [data-mn-cms-id][hidden]'));
+      items.push({ uid: 't:' + key, kind: 'text', source: key, stable: true, shared, label: key, text: norm(directText(el)), tag: el.tagName.toLowerCase(), href: el.tagName === 'A' ? el.getAttribute('href') || '' : undefined, hidden });
+    }
+    const images: [string, string][] = [];
+    for (const img of Array.from(sec.querySelectorAll<HTMLImageElement>('img'))) {
+      if (!owns(img) || img.classList.contains('mn-cms-logo-image')) continue;
+      images.push([img.dataset.mnCmsImage || img.getAttribute('src') || '', img.alt || 'Зураг']);
+    }
+    for (const el of [sec, ...Array.from(sec.querySelectorAll<HTMLElement>('[style*="background-image"]'))]) {
+      const raw = urlFrom(el.dataset.mnCmsBg || el.style.backgroundImage || '');
+      if (raw && owns(el)) images.push([raw, 'Дэвсгэр зураг']);
+    }
+    for (const [src, alt] of images) {
+      if (!src || src.startsWith('data:') || seen.has('i:' + src)) continue;
+      seen.add('i:' + src);
+      items.push({ uid: 'i:' + src, kind: 'image', source: src, stable: true, shared, label: alt, text: src, tag: 'img', hidden: false });
+    }
+    // Remaining copy without a stable key: edited by its original text in that language (legacy records).
+    const walker = doc.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode()) && items.length < 220) {
+      const parent = node.parentElement;
+      const text = norm(node.textContent || '');
+      if (!parent || text.length < 2 || text.length > 3000 || !/[\p{L}\d]/u.test(text)) continue;
+      if (parent.closest(SKIP) || parent.hasAttribute('data-mn-cms-key') || parent.closest('[data-mn-cms-id]') || !owns(parent)) continue;
+      const rendered = parent.closest<HTMLElement>('[data-mn-cms-rendered]');
+      const source = rendered?.dataset.mnCmsSource || text;
+      if (seen.has('t:' + source)) continue;
+      seen.add('t:' + source);
+      items.push({ uid: 't:' + source, kind: 'text', source, stable: false, shared, label: 'Бичвэр', text, tag: parent.tagName.toLowerCase(), hidden: false });
+    }
+    for (const span of Array.from(sec.querySelectorAll<HTMLElement>('span[data-mn-cms-rendered][hidden]:not([data-mn-cms-id])'))) {
+      const source = span.dataset.mnCmsSource || '';
+      if (!source || seen.has('t:' + source) || !owns(span)) continue;
+      seen.add('t:' + source);
+      items.push({ uid: 't:' + source, kind: 'text', source, stable: false, shared, label: 'Нуусан бичвэр', text: source, tag: 'span', hidden: true });
+    }
+    return { id, label: defs.get(id)?.label || (id === 'site.header' ? 'Толгой цэс' : id === 'site.footer' ? 'Footer' : id), items, reorder: Boolean(defs.get(id)?.reorder) };
+  });
+}
+
+// ---------- rich text helpers (contentEditable ⇄ stored value) ----------
+function valueToHtml(v: string) {
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (v.startsWith(RICH)) return sanitizeRich(v.slice(RICH.length));
+  return esc(v).replace(/&lt;br\s*\/?&gt;/gi, '<br>').replace(/\n/g, '<br>');
+}
+function htmlToValue(el: HTMLElement) {
+  const html = sanitizeRich(el.innerHTML.replace(/<span[^>]*font-weight:\s*(bold|[6-9]00)[^>]*>([\s\S]*?)<\/span>/gi, '<b>$2</b>'));
+  if (/<(b|strong|i|em|u|s|a|ul|ol)\b/i.test(html)) return RICH + html;
+  const tmp = el.ownerDocument.createElement('div');
+  tmp.innerHTML = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li)>/gi, '\n').replace(/<[^>]+>/g, '');
+  return (tmp.textContent || '').replace(/\n+$/, '');
+}
+
+function RichEditor({ initial, resetKey, onChange }: { initial: string; resetKey: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (ref.current) ref.current.innerHTML = valueToHtml(initial); }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cmd = (c: string) => {
+    ref.current?.focus();
+    if (c === 'createLink') { const url = window.prompt('Холбоос (https://...)'); if (!url || !/^https:\/\//i.test(url)) return; document.execCommand(c, false, url); }
+    else document.execCommand(c, false);
+    if (ref.current) onChange(htmlToValue(ref.current));
+  };
+  return <div className="mna-stack" style={{ gap: 6 }}>
+    <div className="mna-richbar" aria-label="Бичвэрийн хэрэгсэл">
+      {([['bold', <b key="b">B</b>], ['italic', <i key="i">I</i>], ['underline', <u key="u">U</u>], ['insertUnorderedList', '•'], ['createLink', '🔗']] as const).map(([c, label]) =>
+        <button key={c} type="button" title={c} onMouseDown={e => e.preventDefault()} onClick={() => cmd(c)}>{label}</button>)}
+    </div>
+    <div ref={ref} className="mna-rich" contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label="Бичвэр"
+      onInput={e => onChange(htmlToValue(e.currentTarget))}
+      onPaste={e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }} />
+  </div>;
+}
+
+function readJson<T>(raw: string | undefined, clean: (v: unknown) => T, empty: T): T {
+  if (!raw) return empty;
+  try { return clean(JSON.parse(raw)); } catch { return empty; }
+}
+
+function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft }) {
+  const route: CmsRoute = item.shared ? '/' : page.record;
+  const textRef = { route, lang, kind: item.kind, source: item.source } as const;
+  const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
+  const linkRef = { route, lang, kind: 'text' as const, source: LINK + item.source };
+  const current = draft.value(textRef);
+  const style = readJson<ElementStyle>(draft.value(styleRef), sanitizeElementStyle, sanitizeElementStyle({}));
+  const [allLangs, setAllLangs] = useState(true);
+  const [picker, setPicker] = useState(false);
+  const hidden = current === HIDDEN;
+  const langsFor = (all: boolean) => all && item.stable ? LANGS : [lang];
+
+  function setStyle(patch: Partial<ElementStyle>) {
+    const next = sanitizeElementStyle({ ...style, ...patch });
+    for (const l of langsFor(allLangs)) {
+      const ref = { ...styleRef, lang: l };
+      const own = readJson<ElementStyle>(draft.value(ref), sanitizeElementStyle, sanitizeElementStyle({}));
+      const merged = sanitizeElementStyle(l === lang ? next : { ...own, ...patch });
+      draft.set(ref, isEmptyStyle(merged) ? null : JSON.stringify(merged));
+    }
+  }
+  function setImage(url: string | null) {
+    for (const l of (allLangs ? LANGS : [lang])) draft.set({ ...textRef, lang: l }, url);
+  }
+
+  if (item.kind === 'image') {
+    const value = current && current !== HIDDEN ? current : item.source;
+    return <div className="mna-stack">
+      <img className="mna-img-preview" src={value} alt="" />
+      <Field label="Зургийн хаяг (URL)"><input type="url" value={current && current !== HIDDEN ? current : ''} placeholder={item.source} onChange={e => setImage(e.target.value.trim() || null)} /></Field>
+      {current && current !== HIDDEN && !isSafeImage(current) && <Notice kind="warn">https:// эсвэл /зураг.jpg хэлбэрийн хаяг оруулна уу.</Notice>}
+      <div className="mna-row">
+        <button type="button" className="mna-btn primary small" onClick={() => setPicker(true)}>{Icon.media}Зургийн сангаас</button>
+        <button type="button" className="mna-btn small" onClick={() => setImage(null)} disabled={!current}>Анхны зураг</button>
+        <button type="button" className="mna-btn small danger" onClick={() => setImage(hidden ? null : HIDDEN)}>{hidden ? 'Харуулах' : 'Нуух'}</button>
+      </div>
+      <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Бүх хэлэнд (MN/EN/KO) ижил зураг</label>
+      {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { setImage(url); setPicker(false); }} />}
+    </div>;
+  }
+
+  return <div className="mna-stack">
+    <div className="mna-row" style={{ justifyContent: 'space-between' }}>
+      <LangTabs value={lang} onChange={setLang} marks={{ mn: draft.isChanged({ ...textRef, lang: 'mn' }), en: draft.isChanged({ ...textRef, lang: 'en' }), ko: draft.isChanged({ ...textRef, lang: 'ko' }) }} />
+      {item.stable ? <span className="mna-pill ok" title={item.source}>Тогтмол ID</span> : <span className="mna-pill warn" title="Энэ бичвэрт тогтмол ID байхгүй тул тухайн хэлний эх бичвэрээр танигдана.">Эх бичвэрээр</span>}
+    </div>
+    {!item.stable && <p className="mna-small mna-muted">Энэ бичвэр зөвхөн {lang.toUpperCase()} хэл дээр засагдана. Бусад хэлийг тухайн хэлний preview-ээс сонгож засна.</p>}
+    {hidden ? <Notice kind="warn">Энэ хэл дээр нуугдсан.</Notice> :
+      <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
+    <div className="mna-row">
+      <button type="button" className="mna-btn small" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)} title="Кодын анхны бичвэр рүү буцаах">Анхны бичвэр</button>
+      <button type="button" className="mna-btn small danger" onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? 'Харуулах' : 'Нуух'}</button>
+    </div>
+    {item.href !== undefined && item.stable && <Field label="Холбоос (href)" hint="/хуудас, #хэсэг, https://, mailto:, tel:">
+      <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
+      {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
+    </Field>}
+    <div className="mna-sep" />
+    <h3>Хэмжээ ба өнгө</h3>
+    <div className="mna-grid mna-grid-2">
+      <Field label="Үсгийн хэмжээ (px)"><input type="number" min={0} max={150} value={style.fontSize || ''} placeholder="Одоогийн" onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} /></Field>
+      <Field label="Жин"><select value={style.fontWeight} onChange={e => setStyle({ fontWeight: Number(e.target.value) })}><option value={0}>Одоогийн</option>{[300, 400, 500, 600, 700, 800, 900].map(w => <option key={w} value={w}>{w}</option>)}</select></Field>
+      <Field label="Мөр хоорондын зай"><select value={style.lineHeight} onChange={e => setStyle({ lineHeight: Number(e.target.value) })}><option value={0}>Одоогийн</option>{[1, 1.1, 1.2, 1.35, 1.5, 1.7, 2].map(n => <option key={n} value={n}>{n}</option>)}</select></Field>
+      <Field label="Тэгшлэх"><select value={style.align} onChange={e => setStyle({ align: e.target.value as ElementStyle['align'] })}><option value="">Одоогийн</option><option value="left">Зүүн</option><option value="center">Голлох</option><option value="right">Баруун</option></select></Field>
+    </div>
+    <ColorField label="Үсгийн өнгө" value={style.color} onChange={v => setStyle({ color: /^#[0-9a-f]{6}$/i.test(v) || !v ? v : style.color })} />
+    <div className="mna-field">Байрлал (аюулгүй хязгаар ±300px)
+      <div className="mna-row">
+        <div className="mna-pad" aria-label="Байрлал зөөх">
+          <span /><button type="button" aria-label="Дээш" onClick={() => setStyle({ y: style.y - 4 })}>↑</button><span />
+          <button type="button" aria-label="Зүүн" onClick={() => setStyle({ x: style.x - 4 })}>←</button>
+          <button type="button" aria-label="Тэглэх" onClick={() => setStyle({ x: 0, y: 0 })}>⟲</button>
+          <button type="button" aria-label="Баруун" onClick={() => setStyle({ x: style.x + 4 })}>→</button>
+          <span /><button type="button" aria-label="Доош" onClick={() => setStyle({ y: style.y + 4 })}>↓</button><span />
+        </div>
+        <span className="mna-small mna-muted">X {style.x}px · Y {style.y}px</span>
+      </div>
+    </div>
+    {item.stable && <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Хэмжээ/өнгийг бүх хэлэнд хэрэглэх</label>}
+    <button type="button" className="mna-btn small" onClick={() => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); }}>Загварыг анхны байдалд</button>
+  </div>;
+}
+
+function SectionInspector({ section, page, draft, order, move }: { section: Section; page: PageDef; draft: CmsDraft; order: string[]; move: (dir: -1 | 1) => void }) {
+  const visRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION + section.id };
+  const styleRef = { route: page.record, lang: 'mn' as const, kind: 'format' as const, source: SECTION_STYLE + section.id };
+  const hidden = draft.value(visRef) === HIDDEN || draft.value(visRef) === '__MN_SECTION_REMOVED_V1__';
+  const st = readJson<SectionStyle>(draft.value(styleRef), sanitizeSectionStyle, EMPTY_SECTION_STYLE);
+  const setSt = (patch: Partial<SectionStyle>) => {
+    const next = sanitizeSectionStyle({ ...st, ...patch });
+    const empty = !next.bg && !next.color && next.pt === null && next.pb === null && !next.align;
+    draft.set(styleRef, empty ? null : JSON.stringify(next));
+  };
+  const at = order.indexOf(section.id);
+  const shared = section.id.startsWith('site.');
+  return <div className="mna-stack">
+    <div className="mna-row" style={{ justifyContent: 'space-between' }}>
+      <strong>{section.label}</strong>
+      {hidden ? <span className="mna-pill bad">Нуусан</span> : <span className="mna-pill ok">Харагдаж байна</span>}
+    </div>
+    <p className="mna-small mna-muted">Хэсгийн харагдах байдал, дэвсгэр, зай нь бүх хэлэнд нэг адил үйлчилнэ.</p>
+    <div className="mna-row">
+      {!shared && <button type="button" className={`mna-btn small ${hidden ? 'primary' : 'danger'}`} onClick={() => draft.set(visRef, hidden ? null : HIDDEN)}>{hidden ? <>{Icon.eye}Харуулах</> : <>{Icon.eyeOff}Хэсгийг нуух</>}</button>}
+      {section.reorder && <>
+        <button type="button" className="mna-btn small" disabled={at <= 0} onClick={() => move(-1)}>{Icon.up}Дээш</button>
+        <button type="button" className="mna-btn small" disabled={at < 0 || at >= order.length - 1} onClick={() => move(1)}>{Icon.down}Доош</button>
+      </>}
+    </div>
+    <div className="mna-sep" />
+    <h3>Хэсгийн загвар</h3>
+    <ColorField label="Дэвсгэр өнгө" value={st.bg} onChange={v => setSt({ bg: v })} />
+    <ColorField label="Бичвэрийн өнгө" value={st.color} onChange={v => setSt({ color: v })} />
+    <div className="mna-grid mna-grid-2">
+      <Field label="Дээд зай (px)"><input type="number" min={0} max={240} value={st.pt ?? ''} placeholder="Одоогийн" onChange={e => setSt({ pt: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+      <Field label="Доод зай (px)"><input type="number" min={0} max={240} value={st.pb ?? ''} placeholder="Одоогийн" onChange={e => setSt({ pb: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
+    </div>
+    <Field label="Бичвэр тэгшлэх"><select value={st.align} onChange={e => setSt({ align: e.target.value as SectionStyle['align'] })}><option value="">Одоогийн</option><option value="left">Зүүн</option><option value="center">Голлох</option><option value="right">Баруун</option></select></Field>
+    <button type="button" className="mna-btn small" onClick={() => draft.set(styleRef, null)}>Загварыг анхны байдалд</button>
+  </div>;
+}
+
+export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { pages: PageDef[]; scopeFor: (p: PageDef) => string; allow: (sectionId: string) => boolean; emptyHint?: string }) {
+  const [pagePath, setPagePath] = useState(() => {
+    // Deep link from the dashboard: /admin/pages?path=/about (the admin renders only on the client, after the session check)
+    const wanted = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('path');
+    return wanted && pages.some(p => p.path === wanted) ? wanted : pages[0].path;
+  });
+  const page = pages.find(p => p.path === pagePath) || pages[0];
+  const scope = scopeFor(page);
+  const draft = useCmsDraft(scope);
+  const [lang, setLang] = useState<Lang>('mn');
+  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [selectMode, setSelectMode] = useState(true);
+  const [sections, setSections] = useState<Section[] | null>(null);
+  const [sel, setSel] = useState<{ section: string; item?: string }>({ section: '' });
+  const [history, setHistory] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [showLeft, setShowLeft] = useState(false);
+  const docRef = useRef<Document | null>(null);
+  const observer = useRef<MutationObserver | null>(null);
+
+  const rescan = useCallback(() => { const doc = docRef.current; if (doc?.body) setSections(scan(doc, page, allow)); }, [page, allow]);
+  const onDocument = useCallback((doc: Document | null) => {
+    docRef.current = doc; observer.current?.disconnect();
+    if (!doc?.body) { setSections([]); return; }
+    rescan();
+    let t = 0;
+    observer.current = new MutationObserver(() => { window.clearTimeout(t); t = window.setTimeout(rescan, 250); });
+    observer.current.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'src', 'style'] });
+  }, [rescan]);
+  useEffect(() => () => observer.current?.disconnect(), []);
+  const [shownPath, setShownPath] = useState(pagePath);
+  if (shownPath !== pagePath) { setShownPath(pagePath); setSections(null); setSel({ section: '' }); }
+
+  const section = sections?.find(s => s.id === sel.section);
+  const item = section?.items.find(i => i.uid === sel.item);
+
+  // highlight selection inside the preview
+  useEffect(() => {
+    const doc = docRef.current; if (!doc) return;
+    doc.querySelectorAll('[data-mna-outline]').forEach(el => { (el as HTMLElement).style.outline = ''; el.removeAttribute('data-mna-outline'); });
+    if (!sel.section) return;
+    let el: HTMLElement | null = doc.querySelector(`[data-mn-section="${CSS.escape(sel.section)}"]`);
+    if (item?.kind === 'text' && item.stable) el = doc.querySelector(`[data-mn-section="${CSS.escape(sel.section)}"] [data-mn-cms-key="${CSS.escape(item.source)}"]`) || el;
+    if (item?.kind === 'image') el = Array.from(doc.querySelectorAll<HTMLImageElement>('img')).find(i => (i.dataset.mnCmsImage || i.getAttribute('src')) === item.source) || el;
+    if (el) { el.style.outline = '2px solid #20347f'; el.setAttribute('data-mna-outline', '1'); }
+  }, [sel, item, sections]);
+
+  function scrollTo(id: string) {
+    docRef.current?.querySelector(`[data-mn-section="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  const onPick = useCallback((target: Element) => {
+    const sec = target.closest<HTMLElement>('[data-mn-section]');
+    const sid = sec?.dataset.mnSection || '';
+    if (!sec || !allow(sid)) return;
+    const keyed = target.closest<HTMLElement>('[data-mn-cms-key]');
+    let uid = '';
+    if (keyed && keyed.closest('[data-mn-section]') === sec) uid = 't:' + keyed.dataset.mnCmsKey;
+    else if (target.closest('img')) { const img = target.closest('img')!; uid = 'i:' + (img.dataset.mnCmsImage || img.getAttribute('src')); }
+    else {
+      const rendered = target.closest<HTMLElement>('[data-mn-cms-rendered]');
+      const text = rendered?.dataset.mnCmsSource || norm(Array.from(target.childNodes).find(n => n.nodeType === Node.TEXT_NODE && norm(n.textContent || ''))?.textContent || '');
+      if (text) uid = 't:' + text;
+      else { const bg = urlFrom((target as HTMLElement).dataset?.mnCmsBg || (target as HTMLElement).style?.backgroundImage || ''); if (bg) uid = 'i:' + bg; }
+    }
+    setSel({ section: sid, item: uid || undefined });
+  }, [allow]);
+
+  // section order (layout, shared across languages)
+  const orderRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION_ORDER };
+  const reorderable = page.sections.filter(s => s.reorder).map(s => s.id);
+  let savedOrder: string[] = [];
+  try { const v = draft.value(orderRef); const parsed: unknown = v ? JSON.parse(v) : []; if (Array.isArray(parsed)) savedOrder = parsed.map(String); } catch { savedOrder = []; }
+  const rank = (id: string) => { const i = savedOrder.indexOf(id); return i < 0 ? 1000 + reorderable.indexOf(id) : i; };
+  const order = [...reorderable].sort((a, b) => rank(a) - rank(b));
+  function move(id: string, dir: -1 | 1) {
+    const next = [...order]; const i = next.indexOf(id); const j = i + dir;
+    if (i < 0 || j < 0 || j >= next.length) return;
+    [next[i], next[j]] = [next[j], next[i]];
+    const others = savedOrder.filter(x => !reorderable.includes(x)); // keep other pages that share this route
+    draft.set(orderRef, JSON.stringify([...next, ...others]));
+  }
+  const ordered = (() => {
+    if (!sections) return null;
+    const list = [...sections];
+    const pos = (s: Section) => order.indexOf(s.id);
+    // Show sections in the order visitors will see after publishing.
+    const slots = list.map((s, i) => pos(s) >= 0 ? i : -1).filter(i => i >= 0);
+    const sorted = slots.map(i => list[i]).sort((a, b) => pos(a) - pos(b));
+    slots.forEach((slot, k) => { list[slot] = sorted[k]; });
+    return list;
+  })();
+
+  const isHiddenSection = (id: string) => { const v = draft.value({ route: page.record, lang: 'mn', kind: 'text', source: SECTION + id }); return v === HIDDEN || v === '__MN_SECTION_REMOVED_V1__'; };
+  const changedIn = (s: Section) => s.items.some(i => draft.isChanged({ route: i.shared ? '/' : page.record, lang, kind: i.kind, source: i.source }));
+
+  return <div className={`mna-editor${showLeft ? ' show-left' : ''}`}>
+    <aside className="mna-editor-left" aria-label="Хуудас ба хэсгүүд">
+      {pages.length > 1 && <><div className="mna-tree-label">Хуудсууд</div>
+        <div className="mna-tree">{pages.map(p => <button key={p.path} type="button" className={`mna-tree-page${p.parent ? ' is-child' : ''}${p.path === pagePath ? ' is-active' : ''}`}
+          onClick={() => { if (p.path !== pagePath && (!draft.dirty || window.confirm('Энэ хуудасны хадгалаагүй өөрчлөлт байна. Үргэлжлүүлэх үү? (Ноорог хадгалаагүй бол алдагдана)'))) { setPagePath(p.path); setShowLeft(false); } }}>
+          {p.label}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{p.path}</span></button>)}</div></>}
+      <div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
+      <div className="mna-sections">
+        {!ordered ? <Spinner label="Хуудсыг уншиж байна…" /> : !ordered.length ? <p className="mna-small mna-muted">{emptyHint || 'Засах хэсэг олдсонгүй.'}</p> :
+          ordered.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel.section === s.id ? ' is-active' : ''}${isHiddenSection(s.id) ? ' is-hidden' : ''}`} onClick={() => { setSel({ section: s.id }); scrollTo(s.id); setShowLeft(false); }}>
+            <span className="num">{i + 1}</span><span className="grow">{s.label}</span>
+            {isHiddenSection(s.id) && <span className="mna-pill bad">нуусан</span>}{changedIn(s) && <span className="mna-pill warn">●</span>}
+          </button>)}
+      </div>
+    </aside>
+    <section className="mna-editor-center">
+      <div className="mna-toolbar">
+        <button type="button" className="mna-btn small mna-show-md" onClick={() => setShowLeft(v => !v)}>☰ Хэсгүүд</button>
+        <LangTabs value={lang} onChange={setLang} marks={{ mn: draft.langChanged('mn'), en: draft.langChanged('en'), ko: draft.langChanged('ko') }} />
+        <div className="mna-tabs" aria-label="Төхөөрөмж">
+          <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')} title="Desktop">{Icon.monitor}</button>
+          <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
+        </div>
+        <label className="mna-row mna-small" title="Идэвхтэй үед preview дээр дарж элемент сонгоно"><input type="checkbox" checked={selectMode} onChange={e => setSelectMode(e.target.checked)} />Сонгох горим</label>
+        <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
+        <a className="mna-btn small ghost" href={page.path} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
+        <span className="mna-top-spacer" style={{ flex: 1 }} />
+        <PublishBar draft={draft} label={`${page.label} (${page.path})`} onHistory={() => setHistory(true)} />
+      </div>
+      {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
+      <PreviewFrame path={page.path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} onDocument={onDocument} onPick={selectMode ? onPick : undefined} reloadKey={reload} />
+    </section>
+    <aside className="mna-editor-right" aria-label="Засварлагч">
+      <div className="mna-inspector">
+        {!section ? <><h3>Засварлах</h3><p className="mna-muted">Зүүн талаас хэсэг сонгох эсвэл preview дээрх бичвэр, товч, зураг дээр дарна уу.</p>
+          <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice></> : <>
+          <div className="mna-row" style={{ justifyContent: 'space-between' }}>
+            <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
+          </div>
+          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} /> : <>
+            <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />
+            <div className="mna-sep" />
+            <h3>Элементүүд ({section.items.length})</h3>
+            <div className="mna-stack" style={{ gap: 6 }}>
+              {section.items.map(i => {
+                const changed = draft.isChanged({ route: i.shared ? '/' : page.record, lang, kind: i.kind, source: i.source }) || (i.kind === 'image' && draft.isChanged({ route: i.shared ? '/' : page.record, lang: 'mn', kind: 'image', source: i.source }));
+                return <button key={i.uid} type="button" className={`mna-el${changed ? ' changed' : ''}`} onClick={() => setSel({ section: section.id, item: i.uid })}>
+                  {i.kind === 'image' ? <img src={i.source} alt="" /> : <span className="tag">{i.tag}</span>}
+                  <span className="txt">{i.hidden ? '(нуусан) ' : ''}{i.kind === 'image' ? i.label : i.text || i.source}</span>
+                </button>;
+              })}
+              {!section.items.length && <p className="mna-small mna-muted">Энэ хэсэгт засах элемент олдсонгүй.</p>}
+            </div>
+          </>}
+        </>}
+      </div>
+    </aside>
+    {history && <HistoryDialog scope={scope} onClose={() => setHistory(false)} onRestored={() => { void draft.load(); setReload(v => v + 1); }} />}
+  </div>;
+}

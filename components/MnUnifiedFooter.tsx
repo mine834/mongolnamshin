@@ -1,6 +1,10 @@
 "use client";
+import type React from "react";
 import Link from "next/link";
 import { CmsSavedAddress } from "./CmsSavedFields";
+import { CmsSubtree } from "./MnCmsRender";
+import { useSiteSettings } from "./MnDesignStyle";
+import { telHref } from "../lib/cms-shared";
 import "./MnUnifiedFooter.css";
 
 type Lang = "mn" | "en" | "ko";
@@ -18,39 +22,44 @@ function Symbol({kind}:{kind:"mail"|"phone"|"pin"|"kakao"}) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>;
 }
 
+function SocialLink({url,title,children}:{url:string;title:string;children:React.ReactNode}){
+  return url ? <a href={url} title={title} aria-label={title} target="_blank" rel="noopener noreferrer">{children}</a> : <span title={title} aria-label={title}>{children}</span>;
+}
+
 /** Single footer used on Home and all Shell pages; all styles are locally scoped. */
 export default function MnUnifiedFooter({lang}:{lang:Lang}) {
   const t=wordings[lang];
-  return <footer className="mnuf-footer" id="contact">
+  const site=useSiteSettings();
+  return <CmsSubtree><footer className="mnuf-footer" id="contact" data-mn-section="site.footer">
     <nav className="mnuf-nav" aria-label={lang==="mn"?"Footer холбоос":lang==="en"?"Footer navigation":"하단 탐색"}>
       <div className="mnuf-nav-inner">
         {t.nav.map((name, index)=><span className="mnuf-nav-item" key={pages[index]}>
           {index>0&&<span className="mnuf-sep" aria-hidden="true">|</span>}
-          <Link href={pages[index]}>{name}</Link>
+          <Link href={pages[index]} data-mn-cms-key={`footer.nav.${index}`}>{name}</Link>
         </span>)}
       </div>
     </nav>
     <div className="mnuf-inner">
       <div className="mnuf-columns">
         <div className="mnuf-brand">
-          <Link className="mnuf-brand-name" href="/">MONGOL NAMSHIN</Link>
-          <div className="mnuf-tagline">Travel · Culture · Business · Connection</div>
+          <Link className="mnuf-brand-name" href="/" data-mn-cms-key="footer.brand">MONGOL NAMSHIN</Link>
+          <div className="mnuf-tagline" data-mn-cms-key="footer.tagline">Travel · Culture · Business · Connection</div>
           <p data-mn-cms-key="shared.footer.intro" data-mn-cms-shared="1">{t.desc}</p>
         </div>
         <div className="mnuf-contacts">
-          <a href="mailto:namshinmgl@gmail.com"><Symbol kind="mail"/><span>namshinmgl@gmail.com</span></a>
-          <a href="tel:+97694620000"><Symbol kind="phone"/><span>+976 9462-0000</span></a>
+          <a href={`mailto:${site.email}`}><Symbol kind="mail"/><span data-cms-ignore>{site.email}</span></a>
+          <a href={telHref(site.phone)}><Symbol kind="phone"/><span data-cms-ignore>{site.phone}</span></a>
           <div className="mnuf-contact-row" data-mn-cms-key="shared.contact.address" data-mn-cms-shared="1"><Symbol kind="pin"/><CmsSavedAddress lang={lang} fallback={t.address}/></div>
-          <div className="mnuf-contact-row"><Symbol kind="kakao"/><span>KakaoTalk</span></div>
+          {site.kakao?<a className="mnuf-contact-row" href={site.kakao} target="_blank" rel="noopener noreferrer"><Symbol kind="kakao"/><span>KakaoTalk</span></a>:<div className="mnuf-contact-row"><Symbol kind="kakao"/><span data-mn-cms-key="footer.kakao">KakaoTalk</span></div>}
         </div>
       </div>
       <div className="mnuf-bottom">
-        <span>© 2026 MONGOL NAMSHIN</span>
+        <span data-cms-ignore>{site.copyright}</span>
         <div className="mnuf-social" aria-label="Social media">
-          <span title="Instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></span>
-          <span title="Facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.8 21v-8.1h2.7l.4-3.2h-3.1V7.65c0-.93.26-1.56 1.6-1.56h1.69V3.23A22 22 0 0 0 14.62 3C12.19 3 10.52 4.48 10.52 7.2v2.5H7.8v3.2h2.72V21z"/></svg></span>
+          <SocialLink url={site.instagram} title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></SocialLink>
+          <SocialLink url={site.facebook} title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.8 21v-8.1h2.7l.4-3.2h-3.1V7.65c0-.93.26-1.56 1.6-1.56h1.69V3.23A22 22 0 0 0 14.62 3C12.19 3 10.52 4.48 10.52 7.2v2.5H7.8v3.2h2.72V21z"/></svg></SocialLink>
         </div>
       </div>
     </div>
-  </footer>;
+  </footer></CmsSubtree>;
 }

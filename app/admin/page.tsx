@@ -1,5 +1,8 @@
-import { redirect } from 'next/navigation';
+import Screen from './_components/screens/Dashboard';
 
-export default function AdminPage() {
-  redirect('/admin/live');
+// Client-rendered after the admin session check; navigations into the admin are not instant by design.
+export const instant = false;
+
+export default function Page() {
+  return <Screen />;
 }

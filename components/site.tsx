@@ -6,7 +6,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import MnUnifiedHeader from "./MnUnifiedHeader";
 import Link from "next/link"; // MN_ABOUT_STABLE_NAV_V1
 import "./site.css";
-import { CmsTree } from "./MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { CmsSubtree, CmsTree } from "./MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { usePathname } from "next/navigation";
+import { recordRouteFor } from "../lib/cms-shared";
 import {CmsSavedAddress} from "./CmsSavedFields";
 import {MailIcon,PhoneIcon,PinIcon} from "./site-icons";
 export type Lang = "mn" | "en" | "ko";
@@ -40,10 +42,13 @@ export function Shell({lang,setLang,active,children}:{lang:Lang,setLang:(x:Lang)
      window.dispatchEvent(new Event('mn:react-ready'));
      return ()=>{delete document.documentElement.dataset.mnReactReady;};
    },[]);
- return <CmsTree route={(["/tours","/about","/services","/history","/contact"][active] || "/")} lang={lang}><div className="nm-site" lang={lang}>
+ const pathname = usePathname() || "/";
+ // Records route: the page's own route (news → /news, director message → /about).
+ const route = active >= 0 ? (["/tours","/about","/services","/history","/contact"][active] || "/") : recordRouteFor(pathname);
+ return <CmsTree route={route} lang={lang}><div className="nm-site" lang={lang}>
   <MnUnifiedHeader lang={lang} setLang={setLang} /> {/* MN_SHARED_HEADER_COMPONENT_20261208 */}
   {children}
   <MnUnifiedFooter lang={lang} /> {/* MN_UNIFIED_FOOTER_REPLACE_V1 */}
  </div></CmsTree>
 }
-export function SubHero({label,title,description,photo}:{label:string,title:string,description:string,photo?:string}) {return <section className="nm-subhero" style={photo?{backgroundImage:`linear-gradient(90deg,rgba(3,22,40,.92),rgba(7,31,51,.65) 45%,rgba(8,31,53,.06)),url('${photo}')`}:undefined}><div className="nm-container nm-subhero-inner"><div className="nm-breadcrumb"><Link href="/">MONGOL NAMSHIN</Link><span aria-hidden="true">›</span><span>{title}</span></div><div className="nm-overline">{label}</div><h1>{title}</h1><p>{description}</p></div></section>}
+export function SubHero({label,title,description,photo,section="hero"}:{label:string,title:string,description:string,photo?:string,section?:string}) {return <CmsSubtree><section data-mn-section={section} className="nm-subhero" style={photo?{backgroundImage:`linear-gradient(90deg,rgba(3,22,40,.92),rgba(7,31,51,.65) 45%,rgba(8,31,53,.06)),url('${photo}')`}:undefined}><div className="nm-container nm-subhero-inner"><div className="nm-breadcrumb"><Link href="/">MONGOL NAMSHIN</Link><span aria-hidden="true">›</span><span>{title}</span></div><div className="nm-overline" data-mn-cms-key={`${section}.label`}>{label}</div><h1 data-mn-cms-key={`${section}.title`}>{title}</h1><p data-mn-cms-key={`${section}.description`}>{description}</p></div></section></CmsSubtree>}

@@ -44,3 +44,4 @@ html body .mnuf-footer .mnuf-bottom {
 }
 
 /* MN_FOOTER_SINGLE_NAVY_END */
+html body footer.mnuf-footer .mnuf-social a {display:inline-flex !important;color:inherit !important;}

@@ -84,11 +84,11 @@ export default function Services() {
     <CmsTree route="/services" lang={lang}>
       <Shell lang={lang} setLang={setLang} active={2}>
         <div className="mn-programs">
-          <section className="mn-programs-hero">
+          <section className="mn-programs-hero" data-mn-section="services.hero">
             <div className="mn-programs-container">
               <div className="mn-programs-crumb"><Link href="/">{pick(lang,"Нүүр","Home","홈")}</Link> <span>›</span> {pick(lang,"Үйл ажиллагаа","Business","사업 분야")}</div>
-              <p className="mn-programs-kicker">MONGOL NAMSHIN · BUSINESS</p>
-              <h1>{pick(lang,"Үйл ажиллагаа","Our business","주요 사업")}</h1>
+              <p className="mn-programs-kicker" data-mn-cms-key="services.hero.kicker">MONGOL NAMSHIN · BUSINESS</p>
+              <h1 data-mn-cms-key="services.hero.title">{pick(lang,"Үйл ажиллагаа","Our business","주요 사업")}</h1>
             </div>
           </section>
           <div className="mn-programs-subnav">
@@ -98,7 +98,7 @@ export default function Services() {
 
             </div>
           </div>
-          <main id="mn-programs-list" className="mn-programs-main mn-programs-container">
+          <main id="mn-programs-list" className="mn-programs-main mn-programs-container" data-mn-section="services.list">
             <div className="mn-programs-head">
               <div>
                 <p className="mn-programs-eyebrow">PROGRAMS · MONGOL NAMSHIN</p>

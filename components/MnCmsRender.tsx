@@ -1,28 +1,54 @@
 'use client';
 
-import React, { Children, cloneElement, createContext, isValidElement, useContext, type ReactNode } from 'react';
+import React, { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CmsInitialData, PublicCmsRecord } from '../app/cms-initial';
+import { CMS_ROUTES, HIDDEN, LINK, LOGO, LOGO_TEXT, RICH, SECTION_ORDER, STYLE, isSafeHref } from '../lib/cms-shared';
 
 type Language = 'mn' | 'en' | 'ko';
 type CmsKind = 'text' | 'image' | 'format';
 type Props = { children?: ReactNode; [key: string]: unknown };
 const DataContext = createContext<CmsInitialData>({});
-const ROUTES = new Set(['/', '/tours', '/about', '/services', '/history', '/contact']);
-const STYLE = '__MN_STYLE_V2__:';
-const HIDDEN = '__MN_CMS_HIDDEN_V1__';
-const LOGO = '__MN_GLOBAL_HEADER_LOGO_V1__';
-const LOGO_TEXT = '__MN_GLOBAL_HEADER_TEXT_V1__';
-const RICH = '__MN_RICH_HTML_V1__:';
+const ScopeContext = createContext<{ route: string; lang: Language } | null>(null);
+const ROUTES = new Set<string>(CMS_ROUTES);
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-export function CmsDataProvider({ data, children }: { data: CmsInitialData; children: ReactNode }) {
-  return <DataContext.Provider value={data}>{children}</DataContext.Provider>;
+// Accept preview payloads only from the same-origin admin window that embeds this page.
+function sanitizePreview(input: unknown): CmsInitialData | null {
+  if (!input || typeof input !== 'object') return null;
+  const out: CmsInitialData = {};
+  for (const lang of ['mn', 'en', 'ko'] as const) {
+    const rows = (input as Record<string, unknown>)[lang];
+    if (!Array.isArray(rows)) continue;
+    out[lang] = rows.filter((r): r is PublicCmsRecord => Boolean(r) && typeof r === 'object' &&
+      typeof r.route === 'string' && typeof r.source === 'string' && typeof r.value === 'string' &&
+      ['text', 'image', 'format'].includes(r.kind)).slice(0, 5000);
+  }
+  return out;
 }
+
+export function CmsDataProvider({ data, children }: { data: CmsInitialData; children: ReactNode }) {
+  const [preview, setPreview] = useState<CmsInitialData | null>(null);
+  useEffect(() => {
+    if (window.parent === window || !new URLSearchParams(location.search).has('cms-preview')) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== window.parent) return;
+      const msg = event.data as { type?: string; data?: unknown } | null;
+      if (msg?.type === 'mn-cms-preview') setPreview(sanitizePreview(msg.data));
+    };
+    window.addEventListener('message', onMessage);
+    window.parent.postMessage({ type: 'mn-cms-preview-ready', path: location.pathname }, location.origin);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+  return <DataContext.Provider value={preview ?? data}>{children}</DataContext.Provider>;
+}
+/** Current CMS rows (published, or the admin's draft while previewing). */
+export function useCmsData() { return useContext(DataContext); }
 
 function latest(rows: PublicCmsRecord[], kind: CmsKind, source: string) {
   let winner: PublicCmsRecord | undefined;
+  const wanted = norm(source);
   for (const row of rows) {
-    if (row.kind !== kind || norm(row.source) !== norm(source)) continue;
+    if (row.kind !== kind || norm(row.source) !== wanted) continue;
     if (!winner || (row.updated_at || '') >= (winner.updated_at || '')) winner = row;
   }
   return winner;
@@ -33,28 +59,34 @@ function styleFrom(raw?: string): React.CSSProperties | undefined {
   try {
     const d = JSON.parse(raw) as Record<string, unknown>;
     const result: React.CSSProperties = {};
+    // Typography goes through CSS variables: the site theme forces fonts/colours on headings with
+    // `!important`, so `[data-mn-cms-rendered]` (globals.css) applies these values or inherits the parent's look.
+    const vars: Record<string, string> = {};
     const num = (key: string, low: number, high: number): number | null =>
       typeof d[key] === 'number' && Number.isFinite(d[key]) && d[key] >= low && d[key] <= high ? d[key] as number : null;
     const x = num('x', -500, 500) || 0, y = num('y', -500, 500) || 0;
     if (x || y) { result.position = 'relative'; result.transform = `translate(${x}px, ${y}px)`; result.display = 'inline-block'; }
-    const fontSize = num('fontSize', 1, 150); if (fontSize !== null) result.fontSize = `${fontSize}px`;
-    const lineHeight = num('lineHeight', .8, 2.5); if (lineHeight !== null) result.lineHeight = lineHeight;
-    if (d.align === 'left' || d.align === 'center' || d.align === 'right') result.textAlign = d.align;
-    if (typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color)) result.color = d.color;
-    if (typeof d.fontWeight === 'number' && [400,500,600,700,800,900].includes(d.fontWeight)) result.fontWeight = d.fontWeight;
-    const fonts = ['Arial','Georgia','Verdana','Tahoma','Trebuchet MS','system-ui','serif','sans-serif'];
-    if (typeof d.fontFamily === 'string' && fonts.includes(d.fontFamily)) result.fontFamily = d.fontFamily;
+    const fontSize = num('fontSize', 1, 150); if (fontSize !== null) vars['--mn-fs'] = `${fontSize}px`;
+    const lineHeight = num('lineHeight', .8, 2.5); if (lineHeight !== null) vars['--mn-lh'] = String(lineHeight);
+    // Legacy records always stored align:'left' (a no-op on an inline span); only center/right change layout.
+    if (d.align === 'left' || d.align === 'center' || d.align === 'right') { result.textAlign = d.align; if (d.align !== 'left' && !(x || y)) result.display = 'block'; }
+    if (typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color)) vars['--mn-fc'] = d.color;
+    if (typeof d.fontWeight === 'number' && [300, 400, 500, 600, 700, 800, 900].includes(d.fontWeight)) vars['--mn-fw'] = String(d.fontWeight);
+    // Legacy per-element families stay readable for old records; the editor only offers the two global fonts.
+    const fonts = ['Arial', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS', 'system-ui', 'serif', 'sans-serif'];
+    if (typeof d.fontFamily === 'string' && fonts.includes(d.fontFamily)) vars['--mn-ff'] = d.fontFamily;
+    Object.assign(result, vars);
     return Object.keys(result).length ? result : undefined;
   } catch { return undefined; }
 }
 
-// Render plain, multiline and basic rich text safely as React nodes, without inserting DOM after hydration.
+// Render plain, multiline and basic rich text safely as React nodes (never innerHTML).
 function content(value: string): ReactNode {
   if (value.startsWith(RICH)) {
-    // Keep safe inline emphasis in React's initial HTML. Never use raw innerHTML.
     const raw = value.slice(RICH.length)
       .replace(/<br\s*\/?\s*>/gi, '\n')
-      .replace(/<\/(p|div|li)>/gi, '\n');
+      .replace(/<\/(p|div|li)>/gi, '\n')
+      .replace(/\n+$/, '');
     const tokens = raw.split(/(<\/?(?:b|strong|i|em|u|s)\s*>|<[^>]*>)/gi);
     const stack: { tag: string; items: ReactNode[] }[] = [{ tag: '', items: [] }];
     const decode = (s: string) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -64,7 +96,7 @@ function content(value: string): ReactNode {
       if (opening) stack.push({ tag: opening[1].toLowerCase(), items: [] });
       else if (closing && stack.length > 1) {
         const item = stack.pop()!;
-        stack[stack.length - 1].items.push(React.createElement(item.tag, {key:i}, ...item.items));
+        stack[stack.length - 1].items.push(React.createElement(item.tag, { key: i }, ...item.items));
       } else if (!token.startsWith('<')) stack[stack.length - 1].items.push(decode(token));
     });
     while (stack.length > 1) {
@@ -72,7 +104,7 @@ function content(value: string): ReactNode {
       stack[stack.length - 1].items.push(...item.items);
     }
     return stack[0].items.map((part, i) => typeof part === 'string' && part.includes('\n')
-      ? <React.Fragment key={i}>{part.split('\n').map((line,j) => <React.Fragment key={j}>{j > 0 && <br/>}{line}</React.Fragment>)}</React.Fragment>
+      ? <React.Fragment key={i}>{part.split('\n').map((line, j) => <React.Fragment key={j}>{j > 0 && <br />}{line}</React.Fragment>)}</React.Fragment>
       : <React.Fragment key={i}>{part}</React.Fragment>);
   }
   if (!/(\n|<br\s*\/?\s*>)/i.test(value)) return value;
@@ -89,6 +121,13 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
   const mn = data.mn || [];
   const logo = latest(mn, 'image', LOGO)?.value || latest(all, 'image', LOGO)?.value || '';
   const logoText = latest(mn, 'text', LOGO_TEXT)?.value || '';
+  // Section order is layout, so it is shared by all languages (stored with the MN rows).
+  let sectionOrder: string[] | null = null;
+  try {
+    const raw = latest(mn.filter(r => r.route === route), 'text', SECTION_ORDER)?.value;
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.every(x => typeof x === 'string')) sectionOrder = parsed;
+  } catch { sectionOrder = null; }
 
   const find = (kind: CmsKind, source: string, sharedElement: boolean) => {
     const own = latest(local, kind, source);
@@ -97,25 +136,46 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
     return !own ? global : !global ? own : (own.updated_at || '') >= (global.updated_at || '') ? own : global;
   };
 
-  function replace(node: ReactNode, inheritedShared = false, ignore = false, slot = ''): ReactNode {
-    if (typeof node === 'string') {
-      if (ignore || !norm(node)) return node;
-      const rec = (slot && find('text', slot, inheritedShared)) || find('text', node, inheritedShared);
-      const fmt = (slot && find('format', STYLE + slot, inheritedShared)) || find('format', STYLE + node, inheritedShared);
-      if (!rec && !fmt) return node;
-      const value = rec?.value ?? node;
-      if (value === HIDDEN) return <span data-mn-cms-rendered="1" hidden />;
-      return <span data-mn-cms-rendered="1" style={styleFrom(fmt?.value)}>{content(value)}</span>;
-    }
+  function rendered(value: string, fmt: PublicCmsRecord | undefined, source: string, keyed: boolean): ReactNode {
+    const attrs = { 'data-mn-cms-rendered': '1', 'data-mn-cms-source': source, ...(keyed ? { 'data-mn-cms-id': source } : {}) };
+    if (value === HIDDEN) return <span {...attrs} hidden />;
+    return <span {...attrs} style={styleFrom(fmt?.value)}>{content(value)}</span>;
+  }
+
+  // Legacy text-matched replacement (the original text in that language is the ID).
+  function replaceString(node: string, sharedElement: boolean): ReactNode {
+    const rec = find('text', node, sharedElement);
+    const fmt = find('format', STYLE + node, sharedElement);
+    if (!rec && !fmt) return node;
+    return rendered(rec?.value ?? node, fmt, norm(node), false);
+  }
+
+  function reorder(kids: ReactNode[]): ReactNode[] {
+    if (!sectionOrder) return kids;
+    const slots = kids.map((k, i) => isValidElement<Props>(k) && typeof k.props['data-mn-section'] === 'string' ? i : -1).filter(i => i >= 0);
+    if (slots.length < 2) return kids;
+    const items = slots.map(i => kids[i] as React.ReactElement<Props>);
+    const rank = (el: React.ReactElement<Props>) => { const at = sectionOrder!.indexOf(el.props['data-mn-section'] as string); return at < 0 ? 1000 + items.indexOf(el) : at; };
+    const sorted = [...items].sort((a, b) => rank(a) - rank(b));
+    const out = [...kids];
+    slots.forEach((pos, j) => { out[pos] = sorted[j]; });
+    return out;
+  }
+
+  function replace(node: ReactNode, inheritedShared = false, ignore = false): ReactNode {
+    if (typeof node === 'string') return ignore || !norm(node) ? node : replaceString(node, inheritedShared);
     if (node === null || node === undefined || typeof node === 'boolean' || typeof node === 'number') return node;
-    if (Array.isArray(node)) return node.map((item, i) => <React.Fragment key={i}>{replace(item, inheritedShared, ignore, slot)}</React.Fragment>);
+    if (Array.isArray(node)) return node.map((item, i) => <React.Fragment key={i}>{replace(item, inheritedShared, ignore)}</React.Fragment>);
     if (!isValidElement<Props>(node)) return node;
     const props = node.props;
+    if (props['data-mn-cms-rendered']) return node;
     const tag = typeof node.type === 'string' ? node.type : '';
     const cls = typeof props.className === 'string' ? props.className : '';
-    const ignored = ignore || Boolean(props['data-cms-ignore']) || Boolean(props['data-mn-cms-rendered']);
+    // data-cms-ignore blocks legacy text matching, but stable keys inside still apply.
+    const ignored = ignore || Boolean(props['data-cms-ignore']);
     const sharedElement = inheritedShared || tag === 'header' || tag === 'nav' || tag === 'footer' ||
       Boolean(props['data-mn-cms-shared']) || /\b(nm-nav|nm-footer|navrow|footer)\b/.test(cls);
+    const key = typeof props['data-mn-cms-key'] === 'string' ? props['data-mn-cms-key'] as string : '';
     const next: Props = {};
     // Keep saved CTA visibility in React's initial HTML, without a DOM mutation.
     if (tag === 'div' && /\bnm-cta\b/.test(cls)) {
@@ -131,19 +191,43 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
         next.style = { ...(typeof props.style === 'object' && props.style ? props.style as React.CSSProperties : {}), display: 'none' };
       }
     }
-    const currentSlot = typeof props['data-mn-cms-key'] === 'string' ? props['data-mn-cms-key'] as string : slot;
-    if (props.children !== undefined) next.children = Children.map(props.children, c => replace(c, sharedElement, ignored, currentSlot));
+    if (props.children !== undefined) {
+      if (key) {
+        // Stable ID: applies to this element's own text, never to nested elements.
+        const rec = find('text', key, sharedElement);
+        const fmt = find('format', STYLE + key, sharedElement);
+        let used = false;
+        next.children = Children.map(props.children, child => {
+          if (typeof child === 'string' || typeof child === 'number') {
+            const text = String(child);
+            if (!norm(text)) return child;
+            if (used) return rec ? null : (ignored ? child : replaceString(text, sharedElement));
+            used = true;
+            if (rec || fmt) return rendered(rec?.value ?? text, fmt, key, true);
+            return ignored ? child : replaceString(text, sharedElement);
+          }
+          return replace(child, sharedElement, ignored);
+        });
+      } else {
+        next.children = Children.map(props.children, c => replace(c, sharedElement, ignored));
+      }
+      if (Array.isArray(next.children)) next.children = reorder(next.children as ReactNode[]);
+    }
+    if (key && typeof props.href === 'string') {
+      const link = find('text', LINK + key, sharedElement);
+      if (link && isSafeHref(link.value)) next.href = link.value;
+    }
     // Some site sections are React components, not native tags; their props must be mapped too.
-    for (const key of ['title','description','label']) {
-      if (typeof props[key] === 'string' && !ignored) {
-        const rec = find('text', props[key] as string, sharedElement);
-        if (rec && rec.value !== HIDDEN && !rec.value.startsWith(RICH)) next[key] = rec.value;
+    for (const prop of ['title', 'description', 'label']) {
+      if (typeof props[prop] === 'string' && !ignored) {
+        const rec = find('text', props[prop] as string, sharedElement);
+        if (rec && rec.value !== HIDDEN && !rec.value.startsWith(RICH)) next[prop] = rec.value;
       }
     }
-    for (const key of ['src','photo']) {
-      if (typeof props[key] === 'string' && !ignored) {
-        const rec = find('image', props[key] as string, sharedElement);
-        if (rec && rec.value !== HIDDEN && /^https:\/\//.test(rec.value)) next[key] = rec.value;
+    for (const prop of ['src', 'photo']) {
+      if (typeof props[prop] === 'string' && !ignored) {
+        const rec = find('image', props[prop] as string, sharedElement);
+        if (rec && rec.value !== HIDDEN && /^(https:\/\/|\/)/.test(rec.value)) { next[prop] = rec.value; if (prop === 'src' && tag) next['data-mn-cms-image'] = props[prop]; }
       }
     }
     if (tag && typeof props.style === 'object' && props.style && !ignored) {
@@ -156,7 +240,7 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
             if (selected?.value && /^https:\/\//.test(selected.value)) bg = bg.replace(r.source, selected.value);
           }
         }
-        if (bg !== current.backgroundImage) next.style = { ...current, backgroundImage: bg };
+        if (bg !== current.backgroundImage) { next.style = { ...current, backgroundImage: bg }; next['data-mn-cms-bg'] = current.backgroundImage; }
       }
     }
     // Brand logo is part of React's first HTML, never inserted later by a MutationObserver.
@@ -170,11 +254,18 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
         }
         return child;
       });
-      next.children = <>{logo.startsWith('https://') && <img className="mn-cms-logo-image" src={logo} alt="MONGOL NAMSHIN logo" style={{width:36,height:36,objectFit:'contain',borderRadius:'50%',flexShrink:0,marginRight:10}} />}{brandedChildren}</>;
+      next.children = <>{logo.startsWith('https://') && <img className="mn-cms-logo-image" src={logo} alt="MONGOL NAMSHIN logo" style={{ width: 36, height: 36, objectFit: 'contain', borderRadius: '50%', flexShrink: 0, marginRight: 10 }} />}{brandedChildren}</>;
       next.className = cls + ' mn-cms-logo';
     }
     return cloneElement(node, next);
   }
-  return <>{replace(children)}</>;
+  return <ScopeContext.Provider value={{ route, lang }}>{replace(children)}</ScopeContext.Provider>;
 }
 export { RenderTree as CmsTree };
+
+/** Apply CMS edits inside a component's own output, using the surrounding page's route and language. */
+export function CmsSubtree({ children, route }: { children: ReactNode; route?: string }) {
+  const scope = useContext(ScopeContext);
+  if (!scope) return <>{children}</>;
+  return <RenderTree route={route ?? scope.route} lang={scope.lang}>{children}</RenderTree>;
+}

@@ -40,6 +40,7 @@ export default function About() {
     <CmsTree route="/about" lang={lang}>
       <Shell lang={lang} setLang={setLang} active={1}>
         <SubHero
+          section="about.hero"
           label="ABOUT US"
           title={pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개")}
           description={pick(lang, "Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагаа.", "Connecting Mongolia and Korea through travel, business and services.", "관광과 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.")}
@@ -49,11 +50,11 @@ export default function About() {
 
 
 
-        <section className="mn-overview-intro">
+        <section className="mn-overview-intro" data-mn-section="about.intro">
           <div className="nm-container mn-overview-intro__grid">
             <div className="mn-overview-intro__copy">
-              <p className="mn-overview-kicker">WHO WE ARE</p>
-              <h2>{pick(lang, "Монгол Намшин ХХК", "Mongol Namshin LLC", "몽골남신")}</h2>
+              <p className="mn-overview-kicker" data-mn-cms-key="about.intro.kicker">WHO WE ARE</p>
+              <h2 data-mn-cms-key="about.intro.title">{pick(lang, "Монгол Намшин ХХК", "Mongol Namshin LLC", "몽골남신")}</h2>
               <p>{pick(lang,
                 "Монгол Намшин ХХК нь Монгол, Солонгосын аялал жуулчлал, бизнес, үйлчилгээний хамтын ажиллагааг холбодог үндсэн компани юм.",
                 "Mongol Namshin LLC is a parent company connecting Mongolia and Korea through tourism, business and services.",
@@ -77,10 +78,10 @@ export default function About() {
           </div>
         </section>
 
-        <section className="mn-overview-identity" aria-labelledby="mn-overview-identity-heading">
+        <section className="mn-overview-identity" aria-labelledby="mn-overview-identity-heading" data-mn-section="about.identity">
           <div className="nm-container mn-overview-identity__grid">
             <div className="mn-overview-section-label">
-              <p className="mn-overview-kicker">IDENTITY · DIRECTION</p>
+              <p className="mn-overview-kicker" data-mn-cms-key="about.identity.kicker">IDENTITY · DIRECTION</p>
               <h2 id="mn-overview-identity-heading">{pick(lang, "Бидний мөн чанар,", "Our identity", "우리의 정체성과")}<br/><span>{pick(lang, "чиг баримжаа", "and direction", "지향점")}</span></h2>
             </div>
             <div className="mn-overview-identity__items">
@@ -98,10 +99,10 @@ export default function About() {
           </div>
         </section>
 
-        <section className="mn-overview-values" aria-labelledby="mn-overview-values-heading">
+        <section className="mn-overview-values" aria-labelledby="mn-overview-values-heading" data-mn-section="about.values">
           <div className="nm-container mn-overview-values__grid">
             <div className="mn-overview-section-label">
-              <p className="mn-overview-kicker">OUR APPROACH · PRINCIPLES</p>
+              <p className="mn-overview-kicker" data-mn-cms-key="about.values.kicker">OUR APPROACH · PRINCIPLES</p>
               <h2 id="mn-overview-values-heading">{pick(lang, "Бидний баримтлах", "Our guiding", "우리가 지키는")}<br/>{pick(lang, "Таван зарчим", "Five principles", "다섯 가지 원칙")}</h2>
               <p className="mn-overview-values__note">{pick(lang,
                 "Эдгээр нь компанийн үйл ажиллагааны чиглэлд тулгуурласан ерөнхий зарчмууд юм.",
@@ -122,12 +123,12 @@ export default function About() {
         </section>
 
         <div className="mn">
-<section className="mn-numbers" id="about-numbers" aria-labelledby="about-numbers-heading">
+<section className="mn-numbers" id="about-numbers" aria-labelledby="about-numbers-heading" data-mn-section="about.numbers">
         <div className="mn-numbers__inner">
           <div className="mn-numbers__top">
             <div className="mn-numbers__heading">
               <span className="mn-numbers__eyebrow">MONGOL NAMSHIN IN NUMBERS</span>
-              <h2 id="about-numbers-heading">{lang === "mn" ? "Хамтдаа бүтээсэн замнал" : lang === "en" ? "Our journey together" : "함께 걸어온 길"}</h2>
+              <h2 id="about-numbers-heading" data-mn-cms-key="about.numbers.title">{lang === "mn" ? "Хамтдаа бүтээсэн замнал" : lang === "en" ? "Our journey together" : "함께 걸어온 길"}</h2>
               <p>{lang === "mn" ? "2005 оноос хойш Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагааг хөгжүүлж байна." : lang === "en" ? "Connecting Mongolia and Korea through travel, business and services since 2005." : "2005년부터 관광, 비즈니스, 서비스를 통해 몽골과 한국을 연결해 왔습니다."}</p>
             </div>
 

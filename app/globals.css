@@ -3016,3 +3016,18 @@ html body .nm-site .mn-tours-cta-fixed .nm-cta a {
 }
 
 /* MN TOURS CTA THREE LANG FIX END */
+
+
+/* MN CMS RENDERED TEXT START
+   Text replaced by the CMS is wrapped in a span. It must look exactly like the original text node
+   (inherit from its parent) unless the editor set a value. Values arrive as CSS variables because the
+   theme above forces heading fonts and colours with !important. */
+html body [data-mn-cms-rendered]:not(#mnCmsA):not(#mnCmsB):not(#mnCmsC):not(#mnCmsD) {
+  font-family: var(--mn-ff, inherit) !important;
+  font-weight: var(--mn-fw, inherit) !important;
+  font-style: inherit !important;
+  font-size: var(--mn-fs, inherit) !important;
+  line-height: var(--mn-lh, inherit) !important;
+  color: var(--mn-fc, inherit) !important;
+}
+/* MN CMS RENDERED TEXT END */
