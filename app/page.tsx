@@ -200,6 +200,9 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+   if (document.documentElement.dataset.mnLangPending === lang) {
+     delete document.documentElement.dataset.mnLangPending;
+   }
   }, [lang]);
 
   useEffect(() => {
@@ -427,7 +430,16 @@ export default function Home() {
             }}>{featuredTour.mn && lang === "mn" ? featuredTour.mn : lang === "en" ? featuredTour.en : featuredTour.ko}</h3>
             <p>{featuredTour.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]}</p>
             <div className="mn-cinema-facts">
-              <span>{featuredTour.duration}</span><span>{featuredTour.route}</span>
+              <span data-cms-ignore>{
+                lang === "mn" ? featuredTour.duration :
+                lang === "en" ? "8 days · 7 nights" :
+                "8일 · 7박"
+              }</span>
+              <span data-cms-ignore>{
+                lang === "mn" ? featuredTour.route :
+                lang === "en" ? "Seoul · Campus" :
+                "서울 · 캠퍼스"
+              }</span>
             </div>
             <p className="mn-cinema-note">{lang === "mn" ? "Жишиг хөтөлбөр. Огноо, үнэ, бүртгэлийн нөхцөлийг тусад нь баталгаажуулна." : lang === "en" ? "Sample programme. Dates, prices and registration terms require confirmation." : "예시 프로그램이며 날짜, 가격 및 신청 조건은 확인이 필요합니다."}</p>
             <a className="mn-cinema-button" href="/tours">{lang === "mn" ? "Хөтөлбөр үзэх" : lang === "en" ? "Explore programme" : "프로그램 보기"} <span aria-hidden="true">↗</span></a>
