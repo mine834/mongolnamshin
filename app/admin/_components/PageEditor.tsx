@@ -9,6 +9,8 @@ import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft } f
 import { MediaPicker } from './MediaPicker';
 import { checkImageFile, fmtSize, uploadImage } from './api';
 import { ColorField, Field, Icon, LangTabs, Notice, Spinner } from './ui';
+import { ToursHeroEditor } from './ToursHeroEditor';
+import { HERO_GOTO_EVENT, TOURS_HERO_SECTION, TOURS_HERO_SLIDES } from '../../../lib/tours-hero';
 
 type Item = {
   uid: string; kind: 'text' | 'image'; source: string; stable: boolean; shared: boolean;
@@ -49,7 +51,7 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
     }
     for (const el of [sec, ...Array.from(sec.querySelectorAll<HTMLElement>('[style*="background-image"]'))]) {
       const raw = urlFrom(el.dataset.mnCmsBg || el.style.backgroundImage || '');
-      if (raw && owns(el)) images.push([raw, 'Дэвсгэр зураг']);
+      if (raw && owns(el) && !el.closest('[data-mn-hero-layer]')) images.push([raw, 'Дэвсгэр зураг']);
     }
     for (const [src, alt] of images) {
       if (!src || src.startsWith('data:') || seen.has('i:' + src)) continue;
@@ -129,7 +131,7 @@ function readJson<T>(raw: string | undefined, clean: (v: unknown) => T, empty: T
 // Upload straight from the computer: preview first, upload on confirm, and only then point the draft at
 // the new file, so the current image stays until the upload has succeeded. Storage and validation are the
 // protected /api/cms-admin/media endpoint (Supabase); nothing secret reaches the browser.
-function ImageUpload({ allLangs, onUploaded }: { allLangs: boolean; onUploaded: (url: string) => void }) {
+export function ImageUpload({ allLangs, onUploaded }: { allLangs: boolean; onUploaded: (url: string) => void }) {
   const [pending, setPending] = useState<{ file: File; preview: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
@@ -344,14 +346,29 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
   const docRef = useRef<Document | null>(null);
   const observer = useRef<MutationObserver | null>(null);
 
-  const rescan = useCallback(() => { const doc = docRef.current; if (doc?.body) setSections(scan(doc, page, allow)); }, [page, allow]);
+  // Tours hero: the admin chooses the slide shown in the preview; arrows clicked inside the preview are followed too.
+  const [heroSlide, setHeroSlide] = useState(0);
+  const heroWanted = useRef<number | null>(null);
+  const heroSlideRef = useRef(0);
+  useEffect(() => { heroSlideRef.current = heroSlide; }, [heroSlide]);
+  const heroGoto = useCallback((i: number) => { docRef.current?.defaultView?.dispatchEvent(new CustomEvent(HERO_GOTO_EVENT, { detail: i })); }, []);
+  const syncHero = useCallback((doc: Document) => {
+    const raw = doc.querySelector(`[data-mn-section="${TOURS_HERO_SECTION}"]`)?.getAttribute('data-active-slide');
+    if (raw == null) return;
+    const shown = Number(raw);
+    if (heroWanted.current !== null) { if (shown === heroWanted.current) heroWanted.current = null; else heroGoto(heroWanted.current); }
+    else setHeroSlide(shown);
+  }, [heroGoto]);
+  const chooseSlide = useCallback((i: number) => { const n = ((i % TOURS_HERO_SLIDES.length) + TOURS_HERO_SLIDES.length) % TOURS_HERO_SLIDES.length; setHeroSlide(n); heroWanted.current = n; heroGoto(n); }, [heroGoto]);
+  const rescan = useCallback(() => { const doc = docRef.current; if (doc?.body) { setSections(scan(doc, page, allow)); syncHero(doc); } }, [page, allow, syncHero]);
   const onDocument = useCallback((doc: Document | null) => {
     docRef.current = doc; observer.current?.disconnect();
     if (!doc?.body) { setSections([]); return; }
+    heroWanted.current = heroSlideRef.current; // keep the chosen slide after the preview reloads (language switch, refresh)
     rescan();
     let t = 0;
     observer.current = new MutationObserver(() => { window.clearTimeout(t); t = window.setTimeout(rescan, 250); });
-    observer.current.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'src', 'style'] });
+    observer.current.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'src', 'style', 'data-active-slide'] });
   }, [rescan]);
   useEffect(() => () => observer.current?.disconnect(), []);
   const [shownPath, setShownPath] = useState(pagePath);
@@ -378,6 +395,9 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
     const sec = target.closest<HTMLElement>('[data-mn-section]');
     const sid = sec?.dataset.mnSection || '';
     if (!sec || !allow(sid)) return;
+    const heroCopy = target.closest<HTMLElement>('[data-mn-hero-slide]');
+    if (heroCopy) { const i = TOURS_HERO_SLIDES.findIndex(s => s.id === heroCopy.dataset.mnHeroSlide); if (i >= 0) { setHeroSlide(i); heroWanted.current = null; } }
+    if (target.closest('[data-mn-hero-layer]')) { setSel({ section: sid }); return; }
     const keyed = target.closest<HTMLElement>('[data-mn-cms-key]');
     let uid = '';
     if (keyed && keyed.closest('[data-mn-section]') === sec) uid = 't:' + keyed.dataset.mnCmsKey;
@@ -471,6 +491,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
             <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
           </div>
           {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} /> : <>
+            {section.id === TOURS_HERO_SECTION && <><ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /><div className="mna-sep" /></>}
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />
             {layoutPanels(false)}
             <div className="mna-sep" />

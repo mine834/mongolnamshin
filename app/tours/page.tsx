@@ -1,9 +1,11 @@
 "use client";
 
-import { CmsTree, useCmsData } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
-import { ITINERARY } from "../../lib/cms-shared";
+import { CmsSubtree, CmsTree, useCmsData } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { HIDDEN, ITINERARY, isSafeImage } from "../../lib/cms-shared";
+import { HERO_GOTO_EVENT, TOURS_HERO_INTERVAL_MS, TOURS_HERO_ROUTE, TOURS_HERO_SLIDES, heroKeys } from "../../lib/tours-hero";
 import { useEffect, useMemo, useState } from "react";
 import PageNav from "../../components/PageNav";
+import type { PublicCmsRecord } from "../cms-initial";
 
 import { Shell, SubHero, useLang, pick, type Lang } from "../../components/site";
 
@@ -49,43 +51,74 @@ function tourImage(t: Tour) { return t.image && !/^https:\/\/images\.unsplash\.c
 function name(t: Tour, lang: Lang) { return lang === "mn" ? t.mn : lang === "en" ? t.en : t.ko; }
 function description(t: Tour, lang: Lang) { return t.desc[lang === "mn" ? 0 : lang === "en" ? 1 : 2]; }
 
-// MN_TOURS_FULLWIDTH_HERO_V1 — Tours hero only; CMS tour data remains untouched.
+// MN_TOURS_FULLWIDTH_HERO_V2 — three-slide hero with stable CMS IDs (lib/tours-hero.ts), fade autoplay every 5 s.
+// Autoplay stops in the admin preview, with prefers-reduced-motion, while the tab is hidden and while focus is inside.
+function heroRow(rows: PublicCmsRecord[] | undefined, kind: PublicCmsRecord["kind"], source: string) {
+  let win: PublicCmsRecord | undefined;
+  for (const r of rows || []) if (r.route === TOURS_HERO_ROUTE && r.kind === kind && r.source === source && (!win || (r.updated_at || '') >= (win.updated_at || ''))) win = r;
+  return win?.value;
+}
 function ToursFullwidthHero({ lang }: { lang: Lang }) {
-  const slides = [
-    {
-      image: "https://images.unsplash.com/photo-1535189043414-47a3c49a0bed?auto=format&fit=crop&w=2400&q=85",
-      title: pick(lang, "Аялал бүр шинэ нээлт", "Every journey, a new discovery", "모든 여행은 새로운 발견"),
-      subtitle: pick(lang, "Монгол–Солонгосын аялал, боловсрол, соёлын хөтөлбөрүүд", "Travel, education and culture between Mongolia and Korea", "몽골과 한국을 잇는 여행·교육·문화 프로그램"),
-    },
-    {
-      image: "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2400&q=85",
-      title: pick(lang, "Солонгосыг шинээр нээ", "Discover Korea", "새로운 한국을 만나다"),
-      subtitle: pick(lang, "Боловсрол, танилцах аялал, соёлын туршлага", "Educational journeys and cultural experiences", "교육 탐방과 문화 체험"),
-    },
-    {
-      image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2400&q=85",
-      title: pick(lang, "Танд тохирсон аялал", "A journey made for you", "당신에게 맞는 여행"),
-      subtitle: pick(lang, "Хөтөлбөрүүдтэй танилцаж, бидэнтэй холбогдоорой", "Explore the programmes and get in touch", "프로그램을 둘러보고 문의해 주세요"),
-    },
-  ];
+  const cms = useCmsData();
+  const rows = cms[lang];
+  const slides = TOURS_HERO_SLIDES.map(s => {
+    const keys = heroKeys(s.id);
+    const img = heroRow(rows, 'image', keys.image);
+    return { ...s, keys, src: img && img !== HIDDEN && isSafeImage(img) ? img : s.image, showButton: heroRow(rows, 'text', keys.button) !== HIDDEN };
+  });
+  const count = slides.length;
   const [index, setIndex] = useState(0);
-  const current = slides[index];
-  const change = (delta: number) => setIndex(i => (i + delta + slides.length) % slides.length);
-  return <section className="nm-tours-banner" data-mn-section="tours.hero" aria-label={pick(lang, "Аяллын танилцуулга", "Tours banner", "여행 소개")}>
-    <div className="nm-tours-banner-image" style={{backgroundImage: `url("${current.image}")`}} role="img" aria-label={current.title}/>
+  const [restart, setRestart] = useState(0);
+  const [auto, setAuto] = useState(false);      // decided after mount: same first HTML on server and client
+  const [visible, setVisible] = useState(true);
+  const [focused, setFocused] = useState(false);
+  const [loadAll, setLoadAll] = useState(false); // slide 1 image in the first HTML, the others right after hydration
+  const go = (i: number) => { setIndex(((i % count) + count) % count); setRestart(r => r + 1); };
+
+  useEffect(() => {
+    const preview = window.parent !== window && new URLSearchParams(location.search).has('cms-preview');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setAuto(!preview && !motion.matches);
+    const vis = () => setVisible(document.visibilityState !== 'hidden');
+    // The admin editor shows a chosen slide in the preview (same-origin CustomEvent).
+    const goto = (e: Event) => { const n = Number((e as CustomEvent).detail); if (Number.isInteger(n)) setIndex(((n % count) + count) % count); };
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only settings, read after hydration so the first HTML matches
+    sync(); vis(); setLoadAll(true);
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener(HERO_GOTO_EVENT, goto);
+    return () => { motion.removeEventListener('change', sync); document.removeEventListener('visibilitychange', vis); window.removeEventListener(HERO_GOTO_EVENT, goto); };
+  }, [count]);
+
+  // One timeout at a time: any slide change (auto or manual) re-arms a fresh 5-second countdown.
+  useEffect(() => {
+    if (!auto || !visible || focused || count < 2) return;
+    const t = window.setTimeout(() => setIndex(i => (i + 1) % count), TOURS_HERO_INTERVAL_MS);
+    return () => window.clearTimeout(t);
+  }, [auto, visible, focused, index, restart, count]);
+
+  const playing = auto && visible && !focused;
+  return <CmsSubtree><section className="nm-tours-banner" data-mn-section="tours.hero" data-active-slide={index}
+    aria-roledescription="carousel" aria-label={pick(lang, "Аяллын танилцуулга", "Tours banner", "여행 소개")}
+    onFocus={() => setFocused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
+    {slides.map((s, i) => <div key={s.id} className={`nm-tours-banner-image${i === index ? " is-active" : ""}`} data-mn-hero-layer={s.id} data-cms-ignore
+      style={i === 0 || loadAll ? {backgroundImage: `url("${s.src}")`} : undefined} role={i === index ? "img" : undefined} aria-label={i === index ? s.title[lang] : undefined} aria-hidden={i === index ? undefined : true}/>)}
     <div className="nm-tours-banner-overlay" aria-hidden="true"/>
-    <div className="nm-tours-banner-copy" aria-live="polite">
-      <span className="nm-tours-banner-overline">GOOD MORNING TOUR · MONGOL NAMSHIN</span>
-      <h1>{current.title}</h1>
-      <p>{current.subtitle}</p>
-      <a href="#programmes" className="nm-tours-banner-link">{pick(lang,"Аяллуудыг үзэх","Explore tours","여행 둘러보기")} <span aria-hidden="true">↗</span></a>
+    <div className="nm-tours-banner-slides" aria-live={playing ? "off" : "polite"}>
+      {slides.map((s, i) => <div key={s.id} className={`nm-tours-banner-copy${i === index ? " is-active" : ""}`} data-mn-hero-slide={s.id}
+        role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${count}`} aria-hidden={i === index ? undefined : true} inert={i !== index}>
+        <span className="nm-tours-banner-overline" data-mn-cms-key="tours.hero.overline" data-cms-ignore>GOOD MORNING TOUR · MONGOL NAMSHIN</span>
+        {i === index ? <h1 data-mn-cms-key={s.keys.title} data-cms-ignore>{s.title[lang]}</h1> : <h2 className="nm-tours-banner-title" data-mn-cms-key={s.keys.title} data-cms-ignore>{s.title[lang]}</h2>}
+        <p data-mn-cms-key={s.keys.subtitle} data-cms-ignore>{s.subtitle[lang]}</p>
+        {s.showButton && <a href={s.href} className="nm-tours-banner-link" data-mn-cms-key={s.keys.button} data-cms-ignore>{s.button[lang]} <span aria-hidden="true">↗</span></a>}
+      </div>)}
     </div>
-    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-prev" aria-label={pick(lang,"Өмнөх зураг","Previous slide","이전 이미지")} onClick={()=>change(-1)}>‹</button>
-    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-next" aria-label={pick(lang,"Дараагийн зураг","Next slide","다음 이미지")} onClick={()=>change(1)}>›</button>
-    <div className="nm-tours-banner-dots" aria-label={pick(lang,"Зургийн сонголт","Choose slide","슬라이드 선택")}>
-      {slides.map((s,i)=><button key={i} type="button" aria-label={`${i+1} / ${slides.length}`} aria-current={i===index?"true":undefined} onClick={()=>setIndex(i)}/>)}
+    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-prev" data-mn-hero-nav aria-label={pick(lang,"Өмнөх зураг","Previous slide","이전 이미지")} onClick={()=>go(index - 1)}>‹</button>
+    <button type="button" className="nm-tours-banner-arrow nm-tours-banner-next" data-mn-hero-nav aria-label={pick(lang,"Дараагийн зураг","Next slide","다음 이미지")} onClick={()=>go(index + 1)}>›</button>
+    <div className="nm-tours-banner-dots" data-mn-hero-nav aria-label={pick(lang,"Зургийн сонголт","Choose slide","슬라이드 선택")}>
+      {slides.map((s,i)=><button key={s.id} type="button" aria-label={`${i+1} / ${count}`} aria-current={i===index?"true":undefined} onClick={()=>go(i)}/>)}
     </div>
-  </section>;
+  </section></CmsSubtree>;
 }
 
 

@@ -226,6 +226,7 @@ export function PreviewFrame({ path, lang, data, extra, device, onDocument, onPi
     doc.addEventListener('click', ev => {
       const target = ev.target as Element | null;
       if (!target || !latest.current.onPick) return; // select mode off: the page stays interactive
+      if (target.closest('[data-mn-hero-nav]')) return; // banner arrows and dots keep working in select mode
       ev.preventDefault(); ev.stopPropagation();
       latest.current.onPick(target, doc);
     }, true);
