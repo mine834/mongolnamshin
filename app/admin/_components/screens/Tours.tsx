@@ -1,9 +1,9 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ITINERARY, LANG_LABEL, isSafeImage, type Lang } from '../../../../lib/cms-shared';
 import { useGithubFile } from '../api';
 import { useAdmin, useDirty } from '../AdminShell';
-import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft } from '../cms';
+import { HistoryDialog, PreviewFrame, useCmsDraft } from '../cms';
 import { MediaPicker } from '../MediaPicker';
 import { Field, Icon, LangTabs, Notice, PageHead, Spinner, Tabs, useConfirm } from '../ui';
 
@@ -46,6 +46,9 @@ export default function ToursAdmin() {
   const [picker, setPicker] = useState(false);
   const [history, setHistory] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const [status, setStatus] = useState<'' | 'saved'>('');
+  const [saveError, setSaveError] = useState('');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const { ask, dialog } = useConfirm();
 
@@ -58,8 +61,12 @@ export default function ToursAdmin() {
       if (selId === null || !normalized.some(t => t.id === selId)) setSelId(normalized[0]?.id ?? null);
     }
   }
-  const dirty = items !== null && JSON.stringify(items) !== saved;
-  useDirty('tours', dirty);
+  const toursDirty = items !== null && JSON.stringify(items) !== saved;
+  // Itinerary edits live in the CMS; they count as unsaved until "Хадгалах" publishes them.
+  const dirty = toursDirty || itin.count > 0;
+  useDirty('tours', toursDirty);
+  const [lastDirty, setLastDirty] = useState(dirty);
+  if (lastDirty !== dirty) { setLastDirty(dirty); if (dirty) setStatus(''); }
 
   const active = items?.find(t => t.id === selId) || null;
   const visible = useMemo(() => (items || []).filter(t => {
@@ -87,25 +94,42 @@ export default function ToursAdmin() {
   }
   async function remove() {
     if (!active) return;
-    if (!await ask('Аяллыг устгах уу?', <>“{active.mn || 'нэргүй'}” аяллыг жагсаалтаас хасна. “GitHub-д хадгалах” дарсны дараа сайтаас бүрмөсөн устна. Өдрийн хөтөлбөрийн CMS бичлэг хадгалагдан үлдэнэ.</>, 'Устгах', true)) return;
+    if (!await ask('Аяллыг устгах уу?', <>“{active.mn || 'нэргүй'}” аяллыг жагсаалтаас хасна. “Хадгалах” дарсны дараа сайтаас бүрмөсөн устна. Өдрийн хөтөлбөрийн бичлэг хадгалагдан үлдэнэ.</>, 'Устгах', true)) return;
     setItems(list => list && list.filter(t => t.id !== active.id)); setSelId(null);
   }
+  /** Saves tour details (title, text, dates, price, image, category, tags, status, order) and the
+   *  day-by-day itinerary together. Nothing is reported as saved before the server confirms it. */
   async function save() {
-    if (!items) return;
-    if (issues.some(i => !i.includes('сайт MN нэрийг'))) { notify('bad', 'Алдааг засна уу: ' + issues[0]); return; }
-    const changed = items.length;
-    if (!await ask('GitHub-д хадгалах уу?', <>data/tours.json файлд {changed} аялал хадгалагдана. Vercel дахин deploy хийсний дараа (ихэвчлэн 1–2 минут) сайт дээр харагдана.{issues.length > 0 && <><br /><br />Анхааруулга: {issues.join(' ')}</>}</>, 'Хадгалах')) return;
-    setSaving(true);
+    if (!items || savingRef.current || !dirty) return;
+    const blocking = issues.filter(i => !i.includes('сайт MN нэрийг'));
+    if (blocking.length) { setSaveError(`Хадгалахын өмнө засна уу: ${blocking.join(' ')}`); return; }
+    if (issues.length && !await ask('Анхааруулгатай хадгалах уу?', issues.join(' '), 'Хадгалах')) return;
+    savingRef.current = true; setSaving(true); setSaveError(''); setStatus('');
+    const parts: string[] = [];
     try {
-      const clean = items.map(t => ({ ...t, tags: (t.tags || []).map(s => s.trim()).filter(Boolean), itinerary: (t.itinerary || []).filter(s => s.trim()) }));
-      const r = await file.save(clean);
-      notify('ok', r.message || 'GitHub-д хадгаллаа. Deploy дууссаны дараа сайт шинэчлэгдэнэ.');
-    } catch (e) { notify('bad', e instanceof Error ? e.message : 'Хадгалж чадсангүй.'); }
-    finally { setSaving(false); }
+      if (toursDirty) {
+        const clean = items.map(t => ({ ...t, tags: (t.tags || []).map(x => x.trim()).filter(Boolean), itinerary: (t.itinerary || []).filter(x => x.trim()) }));
+        try { await file.save(clean); parts.push('tours'); }
+        catch (e) {
+          const msg = e instanceof Error ? e.message : 'алдаа';
+          const conflict = msg.includes('өөр газраас өөрчлөгдсөн');
+          setSaveError(`Хадгалж чадсангүй: ${msg}${conflict ? '' : ' Таны өөрчлөлт энд хадгалагдсан хэвээр байна — дахин оролдоно уу.'}`); return;
+        }
+      }
+      if (itin.count > 0) {
+        const r = await itin.publish('Аяллын өдрийн хөтөлбөр', true);
+        if (r !== true) {
+          setSaveError(`${parts.length ? 'Аяллын мэдээлэл хадгалагдсан ч ' : ''}өдрийн хөтөлбөр хадгалагдсангүй: ${r} Хөтөлбөрийн өөрчлөлт энд хэвээр байна — дахин “Хадгалах” дарна уу.`);
+          return;
+        }
+      }
+      setStatus('saved');
+      notify('ok', 'Амжилттай хадгаллаа.' + (parts.length ? ' Сайт 1–2 минутын дараа шинэчлэгдэнэ.' : ''));
+    } finally { savingRef.current = false; setSaving(false); }
   }
   async function reload() {
     if (dirty && !await ask('Дахин ачаалах уу?', 'Хадгалаагүй өөрчлөлт устна.', 'Дахин ачаалах', true)) return;
-    setItems(null); await file.load();
+    setSaveError(''); setStatus(''); setItems(null); await file.load();
   }
 
   // Day-by-day itinerary: CMS record per language; MN falls back to the GitHub itinerary.
@@ -117,17 +141,19 @@ export default function ToursAdmin() {
   const setDays = (t: Tour, l: Lang, list: string[]) => itin.set(itinRef(t.id, l), JSON.stringify(list));
   const extra = useMemo(() => items ? { type: 'mn-tours-preview', tours: items } : undefined, [items]);
 
-  if (!items) return <div className="mna-stack"><PageHead title="Аялал, хөтөлбөр" />{file.error ? <Notice kind="bad">{file.error}{!session.configured.github && ' (GitHub токен тохируулаагүй)'}</Notice> : <Spinner label="Ачааллаж байна…" />}</div>;
+  if (!items) return <div className="mna-stack"><PageHead title="Аялал, хөтөлбөр" />{file.error ? <Notice kind="bad">Аяллын мэдээллийг ачаалж чадсангүй: {file.error}{!session.configured.github && ' Хадгалах тохиргоо дутуу: Vercel-д MN_GITHUB_TOKEN тохируулна уу.'}</Notice> : <Spinner label="Ачааллаж байна…" />}</div>;
 
   const d = active ? days(active, lang) : null;
   return <div className="mna-stack">
     {dialog}
-    <PageHead title="Аялал, хөтөлбөр" description="Аяллын мэдээлэл GitHub (data/tours.json)-д, өдрийн хөтөлбөр CMS-д хадгалагдана.">
-      {dirty ? <span className="mna-dirty">Хадгалаагүй</span> : <span className="mna-pill ok">Хадгалагдсан</span>}
+    <PageHead title="Аялал, хөтөлбөр" description="Аяллын мэдээлэл болон өдрийн хөтөлбөрийг засаад “Хадгалах” дарна уу.">
+      <SaveState dirty={dirty} saving={saving} saved={status === 'saved'} />
       <button type="button" className="mna-btn" onClick={() => void reload()}>{Icon.refresh}</button>
       <button type="button" className="mna-btn" onClick={() => add()}>{Icon.plus}Шинэ аялал</button>
-      <button type="button" className="mna-btn primary" disabled={!dirty || saving || !session.configured.github} onClick={() => void save()}>{saving ? 'Хадгалж байна…' : 'GitHub-д хадгалах'}</button>
+      <button type="button" className="mna-btn primary" data-mna-save disabled={!dirty || saving || !session.configured.github} onClick={() => void save()}>{saving ? 'Хадгалж байна...' : 'Хадгалах'}</button>
     </PageHead>
+    {!session.configured.github && <Notice kind="bad">Хадгалах тохиргоо дутуу байна: Vercel → Settings → Environment Variables-д MN_GITHUB_TOKEN тохируулаад дахин deploy хийнэ үү.</Notice>}
+    {saveError && <Notice kind="bad"><span data-mna-save-error>{saveError}</span> {saveError.includes('өөр газраас өөрчлөгдсөн') ? <button type="button" className="mna-btn small" disabled={saving} onClick={() => void reload()}>Дахин ачаалах</button> : <button type="button" className="mna-btn small" disabled={saving} onClick={() => void save()}>Дахин оролдох</button>}</Notice>}
     {issues.length > 0 && <Notice kind="warn">{issues.slice(0, 4).join(' ')}{issues.length > 4 && ` (+${issues.length - 4})`}</Notice>}
     <div className="mna-split">
       <aside className="mna-card">
@@ -155,6 +181,7 @@ export default function ToursAdmin() {
             <Tabs value={view} onChange={setView} options={[['edit', 'Засах'], ['preview', 'Урьдчилан харах']]} />
             <LangTabs value={lang} onChange={setLang} marks={{ mn: itin.langChanged('mn'), en: itin.langChanged('en'), ko: itin.langChanged('ko') }} />
             <span className="mna-actions">
+              <button type="button" className="mna-btn small primary" disabled={!dirty || saving || !session.configured.github} onClick={() => void save()}>{saving ? 'Хадгалж байна...' : 'Хадгалах'}</button>
               <button type="button" className="mna-btn small" onClick={() => add(active)}>Хуулбарлах</button>
               <button type="button" className="mna-btn small danger" onClick={() => void remove()}>Устгах</button>
             </span>
@@ -197,9 +224,9 @@ export default function ToursAdmin() {
             <div className="mna-sep" />
             <div className="mna-row" style={{ justifyContent: 'space-between' }}>
               <h3 style={{ fontSize: 14, margin: 0 }}>Өдрийн хөтөлбөр · {LANG_LABEL[lang]}</h3>
-              <span className="mna-row"><PublishBar draft={itin} label="Аяллын өдрийн хөтөлбөр" onHistory={() => setHistory(true)} /></span>
+              <span className="mna-row">{itin.count > 0 && <span className="mna-dirty">Хадгалаагүй · {itin.count}</span>}<button type="button" className="mna-btn small ghost" onClick={() => setHistory(true)} title="Хувилбарын түүх">{Icon.history}Түүх</button></span>
             </div>
-            <p className="mna-small mna-muted" style={{ margin: 0 }}>Өдрийн хөтөлбөр CMS-д хэл тус бүрээр хадгалагдаж, “Нийтлэх” дармагц шууд сайт дээр гарна. {lang !== 'mn' && !d?.own && 'Энэ хэлний хөтөлбөр байхгүй тул сайт MN хөтөлбөрийг харуулна.'}</p>
+            <p className="mna-small mna-muted" style={{ margin: 0 }}>Өдрийн хөтөлбөр хэл тус бүрээр хадгалагдана. “Хадгалах” дармагц сайт дээр гарна. {lang !== 'mn' && !d?.own && 'Энэ хэлний хөтөлбөр байхгүй тул сайт MN хөтөлбөрийг харуулна.'}</p>
             {itin.error && <Notice kind="bad">{itin.error}</Notice>}
             {d && <>
               {d.list.map((day, i) => <div key={i} className="mna-row" style={{ alignItems: 'flex-start' }}>
@@ -223,4 +250,11 @@ export default function ToursAdmin() {
     {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { update({ image: url }); setPicker(false); }} />}
     {history && <HistoryDialog scope="tours:itinerary" onClose={() => setHistory(false)} onRestored={() => void itin.load()} />}
   </div>;
+}
+
+function SaveState({ dirty, saving, saved }: { dirty: boolean; saving: boolean; saved: boolean }) {
+  if (saving) return <span className="mna-pill" data-mna-save-state="saving">Хадгалж байна...</span>;
+  if (dirty) return <span className="mna-dirty" data-mna-save-state="dirty">Хадгалаагүй өөрчлөлт</span>;
+  if (saved) return <span className="mna-pill ok" data-mna-save-state="saved">Амжилттай хадгаллаа</span>;
+  return <span className="mna-pill ok" data-mna-save-state="clean">Хадгалагдсан</span>;
 }

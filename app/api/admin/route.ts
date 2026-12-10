@@ -9,6 +9,8 @@ const FILES = ['data/tours.json', 'data/news.json'] as const;
 const MAX_TEXT = 700_000;
 const MAX_IMAGE = 3_000_000;
 
+// Base URL of the GitHub REST API (overridable only for local testing).
+const GITHUB_API=()=>(process.env.MN_GITHUB_API||'https://api.github.com').replace(/\/$/,'');
 function config() {
   const owner = process.env.MN_GITHUB_OWNER || 'mine834';
   const repo = process.env.MN_GITHUB_REPO || 'mongolnamshin';
@@ -23,7 +25,7 @@ const authenticated = (req: NextRequest) => isAdmin(req);
 const safeOrigin = (req: NextRequest) => sameOrigin(req);
 function failure(message:string,status=400){return NextResponse.json({ok:false,error:message},{status,headers:{'Cache-Control':'no-store'}});}
 function success(data:Record<string,unknown>={}) {return NextResponse.json({ok:true,...data},{headers:{'Cache-Control':'no-store'}});}
-function githubUrl(path:string){const c=config();return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;}
+function githubUrl(path:string){const c=config();return `${GITHUB_API()}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;}
 async function readGithub(path:string){
   const c=config();
   const res=await fetch(githubUrl(path),{headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
@@ -35,7 +37,7 @@ async function readGithub(path:string){
 }
 async function writeGithub(path:string,contentBase64:string,sha:string|undefined,message:string){
   const c=config();
-  const url=`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+  const url=`${GITHUB_API()}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
   const res=await fetch(url,{method:'PUT',headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({message,content:contentBase64,branch:c.branch,...(sha?{sha}:{})}),cache:'no-store'});
   if(res.status===409 || res.status===422)throw new Error('GitHub-ийн файл өөрчлөгдсөн байж магадгүй. Дахин ачаалаад шалгана уу.');
   if(!res.ok){
@@ -108,9 +110,9 @@ export async function POST(req:NextRequest){
     if(typeof body.sha!=='string'||!/^[a-f0-9]{40}$/.test(body.sha))return failure('Файлын SHA буруу байна.');
     try{
       const current=await readGithub(path);
-      if(!current || current.sha!==body.sha)return failure('Өөрчлөлт давхардсан байна. Дахин ачаална уу.',409);
+      if(!current || current.sha!==body.sha)return failure('Таныг засаж байх хооронд энэ мэдээлэл өөр газраас өөрчлөгдсөн байна. Таны өөрчлөлт хадгалагдаагүй: хуулж аваад дахин ачаалж, дахин оруулна уу.',409);
       const saved=await writeGithub(path,Buffer.from(body.content,'utf8').toString('base64'),current.sha,`Update ${path} from Mongol Namshin admin`);
-      return success({message:'GitHub-д commit хийлээ. Vercel deployment-ийг шалгаарай.',...saved});
+      return success({message:'Хадгаллаа. Сайт 1–2 минутын дараа шинэчлэгдэнэ.',...saved});
     }catch(e){return failure(e instanceof Error?e.message:'Хадгалж чадсангүй.',502);}
   }
   if(action==='upload'){

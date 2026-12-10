@@ -81,14 +81,15 @@ export function useCmsDraft(scope: string) {
     catch (e) { notify('bad', e instanceof Error ? e.message : 'Ноорог хадгалж чадсангүй.'); return false; }
     finally { setBusy(''); }
   }
-  async function publish(label: string) {
+  /** Returns true on success, otherwise the error message. `quiet` leaves messaging to the caller. */
+  async function publish(label: string, quiet = false): Promise<true | string> {
     setBusy('publish');
     try {
       const d = await api('/api/cms-admin/content', { action: 'publish', scope, label, changes: [...changes.values()] });
-      notify('ok', d.message || 'Нийтлэгдлээ.');
+      if (!quiet) notify('ok', d.message || 'Нийтлэгдлээ.');
       await load();
       return true;
-    } catch (e) { notify('bad', e instanceof Error ? e.message : 'Нийтэлж чадсангүй.'); setBusy(''); return false; }
+    } catch (e) { const msg = e instanceof Error ? e.message : 'Нийтэлж чадсангүй.'; if (!quiet) notify('bad', msg); setBusy(''); return msg; }
   }
   async function discard() {
     setBusy('discard');
