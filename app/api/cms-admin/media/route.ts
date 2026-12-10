@@ -41,13 +41,13 @@ export async function POST(req: NextRequest) {
       const list = names(body.names); if (!list) return fail(`1–${MAX_DELETE} файлын нэр буруу байна.`);
       if (body.confirm !== true) return fail('Устгахыг баталгаажуулаагүй байна.');
       const report = await findUsage(list, origin);
-      if (!report.complete) return fail(`Ашиглалтыг бүрэн шалгаж чадаагүй тул юу ч устгасангүй: ${report.errors.join(' ')}`, 409);
+      if (!report.complete) return fail(`Ашиглалтыг бүрэн шалгаж чадаагүй тул юу ч устгасангүй. ${report.errors.join(' ')}`, 409);
       const blocked = Object.fromEntries(Object.entries(report.usage).filter(([, where]) => where.length));
       const allowed = list.filter(n => !blocked[n]);
-      const deleted = await deleteMedia(allowed);
+      const { deleted, errors } = await deleteMedia(allowed);
       const failed = allowed.filter(n => !deleted.includes(n));
       const parts = [deleted.length ? `${deleted.length} зураг устгагдлаа.` : '', Object.keys(blocked).length ? `${Object.keys(blocked).length} зураг ашиглагдаж байгаа тул устгасангүй.` : '', failed.length ? `${failed.length} зургийг Storage устгасныг баталгаажуулаагүй.` : ''];
-      return ok({ deleted, blocked, failed, message: parts.filter(Boolean).join(' ') || 'Өөрчлөлт алга.' });
+      return ok({ deleted, blocked, failed, errors, warnings: report.warnings, message: parts.filter(Boolean).join(' ') || 'Өөрчлөлт алга.' });
     }
 
     // Upload / replace (unchanged behaviour).

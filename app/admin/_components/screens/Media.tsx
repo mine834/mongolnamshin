@@ -28,7 +28,7 @@ export default function MediaAdmin() {
     catch (err) { setBusy(''); notify('bad', err instanceof Error ? err.message : 'Ашиглалтыг шалгаж чадсангүй.'); return; }
     setBusy('');
     if (!report.complete) {
-      await ask('Ашиглалтыг бүрэн шалгаж чадсангүй', <><p>Аюулгүй байдлын үүднээс юу ч устгахгүй. Дараа дахин оролдоно уу.</p><ul className="mna-small">{report.errors.map(e => <li key={e}>{e}</li>)}</ul></>, 'Ойлголоо');
+      await ask('Ашиглалтыг бүрэн шалгаж чадсангүй', <><p>Аюулгүй байдлын үүднээс юу ч устгахгүй. Доорх үйлчилгээг засаад дахин оролдоно уу.</p><ul className="mna-small mna-del-errors">{report.errors.map(e => <li key={e}>{e}</li>)}</ul></>, 'Ойлголоо');
       return;
     }
     const free = targets.filter(t => !report.usage[t.name]?.length);
@@ -37,6 +37,7 @@ export default function MediaAdmin() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={t.url} alt="" /><div><strong>{t.name}</strong><span>{fmtSize(t.size)}</span>{extra}</div></li>;
     const body = <div className="mna-del-list">
+      {report.warnings?.length > 0 && <div className="mna-del-note">{report.warnings.map(w => <p key={w}>{w}</p>)}</div>}
       {free.length > 0 && <><p><strong>{free.length}</strong> зураг Supabase Storage-оос <strong>бүрмөсөн устгагдана</strong>. Энэ үйлдлийг буцаах боломжгүй.</p><ul>{free.map(t => row(t))}</ul></>}
       {used.length > 0 && <><p className="mna-del-warn">{used.length} зураг сайтад ашиглагдаж байгаа тул <strong>устгахгүй</strong>:</p>
         <ul>{used.map(t => row(t, <ul className="mna-del-where">{report.usage[t.name].map(w => <li key={w}>{w}</li>)}</ul>))}</ul></>}
@@ -54,7 +55,7 @@ export default function MediaAdmin() {
         setDupes(d => d && { ...d, groups: d.groups.map(g => ({ ...g, files: g.files.filter(f => !res.deleted.includes(f.name)) })).filter(g => g.files.length > 1) });
       }
       const blocked = Object.keys(res.blocked);
-      notify(res.failed.length || blocked.length ? 'bad' : 'ok', res.message + (blocked.length ? ` Ашиглагдаж буй: ${blocked.join(', ')}.` : '') + (res.failed.length ? ` Устгагдаагүй: ${res.failed.join(', ')}.` : ''));
+      notify(res.failed.length || blocked.length ? 'bad' : 'ok', res.message + (blocked.length ? ` Ашиглагдаж буй: ${blocked.join(', ')}.` : '') + (res.failed.length ? ` Устгагдаагүй: ${res.failed.map(n => `${n} (${res.errors?.[n] || 'алдаа'})`).join(', ')}.` : ''));
     } catch (err) { notify('bad', `Юу ч устгагдсангүй: ${err instanceof Error ? err.message : 'алдаа'}`); }
     finally { setBusy(''); }
   }
@@ -149,6 +150,6 @@ export default function MediaAdmin() {
   </div>;
 }
 
-type UsageResult = ApiResult & { usage: Record<string, string[]>; complete: boolean; errors: string[] };
-type DeleteResult = ApiResult & { deleted: string[]; blocked: Record<string, string[]>; failed: string[]; message: string };
+type UsageResult = ApiResult & { usage: Record<string, string[]>; complete: boolean; errors: string[]; warnings: string[] };
+type DeleteResult = ApiResult & { deleted: string[]; blocked: Record<string, string[]>; failed: string[]; errors?: Record<string, string>; message: string };
 type DupeResult = ApiResult & { checked: number; skipped: number; groups: { hash: string; files: { name: string; url: string; size: number }[] }[] };

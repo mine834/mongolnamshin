@@ -191,12 +191,17 @@ export async function listAllMedia(max = 2000) {
   return out;
 }
 
-/** Permanently delete files. Returns only the names Storage reports as removed. */
-export async function deleteMedia(names: string[]): Promise<string[]> {
-  if (!names.length) return [];
-  const res = await sb(`/storage/v1/object/${MEDIA_BUCKET}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: names }) });
-  if (!res.ok) throw new Error(`Storage устгалт амжилтгүй (${res.status}): ${await errorText(res)}`);
-  const rows: unknown = await res.json().catch(() => []);
-  const removed = new Set(Array.isArray(rows) ? rows.map(r => (r as { name?: string }).name).filter((n): n is string => typeof n === 'string') : []);
-  return names.filter(n => removed.has(n));
+/** Permanently delete files one by one. Returns only the names Storage confirms as removed. */
+export async function deleteMedia(names: string[]): Promise<{ deleted: string[]; errors: Record<string, string> }> {
+  const deleted: string[] = []; const errors: Record<string, string> = {};
+  for (const name of names) {
+    try {
+      const res = await sb(`/storage/v1/object/${MEDIA_BUCKET}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [name] }) });
+      if (!res.ok) { errors[name] = `Storage ${res.status}: ${await errorText(res)}`; continue; }
+      const rows: unknown = await res.json().catch(() => []);
+      if (Array.isArray(rows) && rows.some(r => (r as { name?: string }).name === name)) deleted.push(name);
+      else errors[name] = 'Storage устгасныг баталгаажуулаагүй (файл олдоогүй байж магадгүй).';
+    } catch (e) { errors[name] = e instanceof Error ? e.message : 'Storage алдаа'; }
+  }
+  return { deleted, errors };
 }

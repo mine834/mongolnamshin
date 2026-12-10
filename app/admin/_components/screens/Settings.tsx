@@ -10,7 +10,7 @@ import { Field, Notice, PageHead, Spinner } from '../ui';
 const SITE_REF = { route: '/' as const, lang: 'mn' as const, kind: 'text' as const, source: SITE };
 const LOGO_TEXT_REF = { route: '/' as const, lang: 'mn' as const, kind: 'text' as const, source: LOGO_TEXT };
 export default function SettingsAdmin() {
-  const { session, notify } = useAdmin();
+  const { notify } = useAdmin();
   const draft = useCmsDraft('site:settings');
   const [picker, setPicker] = useState(false);
   const [history, setHistory] = useState<'scope' | 'all' | ''>('');
@@ -49,7 +49,6 @@ export default function SettingsAdmin() {
           </div>
         </div>
         <Field label="Компанийн нэр (лого дэргэдэх)" hint="Хоосон бол “MONGOL NAMSHIN”. Бүх хэл дээр ижил."><input value={logoText || ''} maxLength={60} onChange={e => draft.set(LOGO_TEXT_REF, e.target.value.trim() ? e.target.value : null)} /></Field>
-        <p className="mna-small mna-muted">Толгой цэсний бичвэрийг “Толгой цэс” хэсгээс хэл тус бүрээр засна.</p>
       </section>
       <section className="mna-card mna-card-pad mna-stack">
         <h2 style={{ fontSize: 15 }}>Холбоо барих ба сошиал</h2>
@@ -60,11 +59,6 @@ export default function SettingsAdmin() {
           <dt className="mna-muted">Сошиал</dt><dd style={{ margin: 0 }}>{[site.instagram && 'Instagram', site.facebook && 'Facebook', site.kakao && 'KakaoTalk'].filter(Boolean).join(', ') || 'Тохируулаагүй'}</dd>
         </dl>
         <Link className="mna-btn" href="/admin/footer" style={{ alignSelf: 'flex-start' }}>Footer & Social Links засах →</Link>
-      </section>
-      <section className="mna-card mna-card-pad mna-stack">
-        <h2 style={{ fontSize: 15 }}>Системийн төлөв</h2>
-        <div className="mna-row"><span className={`mna-pill ${session.configured.auth ? 'ok' : 'bad'}`}>Нэвтрэлт</span><span className={`mna-pill ${session.configured.supabase ? 'ok' : 'bad'}`}>Supabase CMS</span><span className={`mna-pill ${session.configured.github ? 'ok' : 'warn'}`}>GitHub (аялал, мэдээ)</span></div>
-        <p className="mna-small mna-muted">Хуудасны агуулга, дизайн, тохиргоо Supabase-д шууд нийтлэгдэнэ. Аялал, мэдээ GitHub-ийн data/*.json файлд хадгалагдаж, Vercel deploy хийгдсэний дараа сайт дээр харагдана.</p>
       </section>
       <section className="mna-card mna-card-pad mna-stack" id="history">
         <h2 style={{ fontSize: 15 }}>Нийтлэлтийн түүх</h2>
