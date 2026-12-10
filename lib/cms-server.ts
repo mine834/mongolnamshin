@@ -168,3 +168,35 @@ export async function replaceMedia(name: string, mime: string, bytes: Buffer) {
   if (!res.ok) throw new Error(`Зураг солиход алдаа (${res.status}): ${await errorText(res)}`);
   return { name, url: mediaUrl(name) };
 }
+
+// ---------- media deletion + duplicates ----------
+/** Storage file names the dashboard may touch: plain uploads in the bucket root, never `_replaced/` backups. */
+export const isMediaName = (name: unknown): name is string => typeof name === 'string' && /^[\w.-]{3,120}$/.test(name) && !name.startsWith('_');
+
+/** Drafts with their changes (for "is this image used?" checks). */
+export async function listDraftChanges(): Promise<Draft[]> {
+  const files = await listObjects(ADMIN_BUCKET, 'drafts', '', 200);
+  const drafts = await Promise.all(files.map(f => getJson<Draft>(`drafts/${f.name}`)));
+  return drafts.filter((d): d is Draft => Boolean(d && Array.isArray(d.changes)));
+}
+
+/** Every uploaded file in the media bucket root (paged). */
+export async function listAllMedia(max = 2000) {
+  const out: { name: string; url: string; size: number }[] = [];
+  for (let offset = 0; offset < max; offset += 100) {
+    const page = await listObjects(MEDIA_BUCKET, '', '', 100, offset);
+    for (const r of page) if (isMediaName(r.name)) out.push({ name: r.name, url: mediaUrl(r.name), size: r.metadata?.size ?? 0 });
+    if (page.length < 100) break;
+  }
+  return out;
+}
+
+/** Permanently delete files. Returns only the names Storage reports as removed. */
+export async function deleteMedia(names: string[]): Promise<string[]> {
+  if (!names.length) return [];
+  const res = await sb(`/storage/v1/object/${MEDIA_BUCKET}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: names }) });
+  if (!res.ok) throw new Error(`Storage устгалт амжилтгүй (${res.status}): ${await errorText(res)}`);
+  const rows: unknown = await res.json().catch(() => []);
+  const removed = new Set(Array.isArray(rows) ? rows.map(r => (r as { name?: string }).name).filter((n): n is string => typeof n === 'string') : []);
+  return names.filter(n => removed.has(n));
+}
