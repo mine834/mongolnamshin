@@ -113,7 +113,7 @@ export default function ToursAdmin() {
         catch (e) {
           const msg = e instanceof Error ? e.message : 'алдаа';
           const conflict = msg.includes('өөр газраас өөрчлөгдсөн');
-          setSaveError(`Хадгалж чадсангүй: ${msg}${conflict ? '' : ' Таны өөрчлөлт энд хадгалагдсан хэвээр байна — дахин оролдоно уу.'}`); return;
+          setSaveError(`${/чадсангүй/.test(msg) ? msg : `Хадгалж чадсангүй: ${msg}`}${conflict ? '' : ' Таны өөрчлөлт энд хадгалагдсан хэвээр байна.'}`); return;
         }
       }
       if (itin.count > 0) {

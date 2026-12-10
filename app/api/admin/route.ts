@@ -26,11 +26,24 @@ const safeOrigin = (req: NextRequest) => sameOrigin(req);
 function failure(message:string,status=400){return NextResponse.json({ok:false,error:message},{status,headers:{'Cache-Control':'no-store'}});}
 function success(data:Record<string,unknown>={}) {return NextResponse.json({ok:true,...data},{headers:{'Cache-Control':'no-store'}});}
 function githubUrl(path:string){const c=config();return `${GITHUB_API()}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;}
+const TOKEN_FIX='Засах: GitHub → Settings → Developer settings → Fine-grained tokens дээр mine834/mongolnamshin repository-д “Contents: Read and write” эрхтэй token үүсгээд Vercel → Settings → Environment Variables → MN_GITHUB_TOKEN (Production)-д оруулж, Redeploy хийнэ үү.';
+/** Plain, actionable message for a failed GitHub request (never includes the token). */
+async function githubError(res:Response,action:'read'|'save'){
+  let reason='';
+  try{const d=await res.json() as {message?:unknown};reason=typeof d.message==='string'?d.message.slice(0,200):'';}catch{}
+  const verb=action==='save'?'хадгалж':'уншиж';
+  if(res.status===401)return `Аяллын мэдээллийг ${verb} чадсангүй: MN_GITHUB_TOKEN хүчингүй байна (хугацаа дууссан эсвэл цуцлагдсан). ${TOKEN_FIX}`;
+  if(res.status===403&&/not accessible by (personal access )?token|integration/i.test(reason))return `Аяллын мэдээллийг ${verb} чадсангүй: MN_GITHUB_TOKEN-д ${action==='save'?'бичих (Contents: Read and write)':'унших (Contents: Read)'} эрх алга. ${TOKEN_FIX}`;
+  if(res.status===403&&/rate limit/i.test(reason))return `Аяллын мэдээллийг ${verb} чадсангүй: GitHub-ийн хүсэлтийн хязгаарт хүрсэн. Хэдэн минутын дараа дахин оролдоно уу.`;
+  if((res.status===409||res.status===422)&&/rule|protect/i.test(reason))return `Аяллын мэдээллийг хадгалж чадсангүй: ${config().branch} branch-ийн хамгаалалтын дүрэм шууд хадгалахыг хориглож байна (${reason}). GitHub → Settings → Rules/Branches дээр админы хадгалалтыг зөвшөөрнө үү.`;
+  if(res.status===404)return `Аяллын мэдээллийг ${verb} чадсангүй: ${config().owner}/${config().repo} (${config().branch}) олдсонгүй эсвэл token энэ repository-д хандах эрхгүй. MN_GITHUB_OWNER/REPO/BRANCH болон token-ий “Repository access”-ийг шалгана уу.`;
+  return `Аяллын мэдээллийг ${verb} чадсангүй: GitHub HTTP ${res.status}${reason?' — '+reason:''}. Түр алдаа байж магадгүй, дахин оролдоно уу.`;
+}
 async function readGithub(path:string){
   const c=config();
   const res=await fetch(githubUrl(path),{headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
   if(res.status===404)return null;
-  if(!res.ok)throw new Error(`GitHub уншихад алдаа: HTTP ${res.status}`);
+  if(!res.ok)throw new Error(await githubError(res,'read'));
   const file=await res.json();
   if(file.type!=='file'||typeof file.content!=='string')throw new Error('GitHub файл биш байна.');
   return {content:Buffer.from(file.content.replace(/\s/g,''),'base64').toString('utf8'),sha:file.sha as string};
@@ -39,12 +52,11 @@ async function writeGithub(path:string,contentBase64:string,sha:string|undefined
   const c=config();
   const url=`${GITHUB_API()}/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
   const res=await fetch(url,{method:'PUT',headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify({message,content:contentBase64,branch:c.branch,...(sha?{sha}:{})}),cache:'no-store'});
-  if(res.status===409 || res.status===422)throw new Error('GitHub-ийн файл өөрчлөгдсөн байж магадгүй. Дахин ачаалаад шалгана уу.');
   if(!res.ok){
-    let reason='';
-    try {const details=await res.json() as {message?:string}; reason=typeof details.message==='string'?details.message.slice(0,240):'';} catch {}
-    const hint=res.status===403?' Token-д Contents: Read and write эрх, зөв repository сонголт, хүчинтэй хугацаа, branch protection-ийг шалгана уу.':'';
-    throw new Error(`GitHub хадгалахад алдаа: HTTP ${res.status}${reason?' — '+reason:''}.${hint}`);
+    const msg=await githubError(res.clone(),'save');
+    // A stale sha means someone else saved in the meantime (same wording the editor recognises).
+    if((res.status===409||res.status===422)&&!/хамгаалалтын дүрэм/.test(msg))throw new Error('Таныг засаж байх хооронд энэ мэдээлэл өөр газраас өөрчлөгдсөн байна. Таны өөрчлөлт хадгалагдаагүй: хуулж аваад дахин ачаалж, дахин оруулна уу.');
+    throw new Error(msg);
   }
   const data=await res.json();return {sha:data.content?.sha as string,commit:data.commit?.sha as string};
 }
@@ -54,7 +66,7 @@ export async function GET(req:NextRequest){
   const path=req.nextUrl.searchParams.get('file');
   if(!path)return success({files:FILES,repository:`${config().owner}/${config().repo}`});
   if(!FILES.includes(path as typeof FILES[number]))return failure('Зөвшөөрөгдөөгүй файл.',403);
-  try {const file=await readGithub(path);if(!file)return failure('Файл олдсонгүй.',404);return success({file:path,...file});}
+  try {const file=await readGithub(path);if(!file)return failure(`${path} файл ${config().owner}/${config().repo} (${config().branch}) дээр олдсонгүй эсвэл token энэ repository-д хандах эрхгүй. Vercel-ийн MN_GITHUB_OWNER/REPO/BRANCH болон token-ий “Repository access”-ийг шалгана уу.`,404);return success({file:path,...file});}
   catch(e){return failure(e instanceof Error?e.message:'Алдаа',502);}
 }
 export async function POST(req:NextRequest){
