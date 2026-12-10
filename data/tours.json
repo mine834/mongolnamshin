@@ -1,24 +1,5 @@
 [
   {
-    "id": 1,
-    "cat": "education",
-    "date": "2026.01.28–02.01",
-    "duration": "5 өдөр · 4 шөнө",
-    "route": "Инчон · Сөүл",
-    "mn": "БНСУ-ын боловсрол, мэргэжлийн танилцах хөтөлбөр",
-    "en": "Korea career exploration programme",
-    "ko": "한국 교육·진로 탐방 프로그램",
-    "desc": [
-      "Life Design, Korea JobWorld, их сургуулийн орчинтой танилцах жишиг хөтөлбөр.",
-      "Sample Life Design, Korea JobWorld and campus visits.",
-      "라이프디자인, 잡월드, 대학 탐방 예시 일정"
-    ],
-    "source": "Ирүүлсэн 5 өдрийн жишиг хуваарь",
-    "image": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=85",
-    "price": "",
-    "itinerary": []
-  },
-  {
     "id": 2,
     "cat": "education",
     "date": "12.28–01.04 (жишиг)",
@@ -35,7 +16,8 @@
     "source": "Ирүүлсэн Dream Seekers жишиг хөтөлбөр",
     "image": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=1200&q=85",
     "price": "",
-    "itinerary": []
+    "itinerary": [],
+    "tags": []
   },
   {
     "id": 3,
@@ -54,7 +36,8 @@
     "source": "Ирүүлсэн Dream Seekers жишиг хөтөлбөр",
     "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85",
     "price": "",
-    "itinerary": []
+    "itinerary": [],
+    "tags": []
   },
   {
     "id": 4,
@@ -73,7 +56,8 @@
     "source": "K-Gate-ийн жишиг санал",
     "image": "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?auto=format&fit=crop&w=1200&q=85",
     "price": "",
-    "itinerary": []
+    "itinerary": [],
+    "tags": []
   },
   {
     "id": 5,
@@ -92,7 +76,8 @@
     "source": "K-Gate-ийн жишиг санал",
     "image": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=85",
     "price": "",
-    "itinerary": []
+    "itinerary": [],
+    "tags": []
   },
   {
     "id": 6,
@@ -111,6 +96,7 @@
     "source": "K-Gate-ийн жишиг санал",
     "image": "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=85",
     "price": "",
-    "itinerary": []
+    "itinerary": [],
+    "tags": []
   }
 ]
