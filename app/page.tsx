@@ -167,7 +167,12 @@ export default function Home() {
   const [paused, setPaused] = useState(false);
   const [modal, setModal] = useState<number | null>(null);
   const d = data[lang];
-  const featuredTour = toursData.find((tour) => tour.id === 2)!;
+  // Featured programme: tour #2 while it exists, otherwise the first published tour, otherwise the first tour.
+  // Tours are edited in the CMS, so any tour may be removed; never assume one exists.
+  const featuredTour: (typeof toursData)[number] | undefined =
+    toursData.find((tour) => tour.id === 2) ??
+    toursData.find((tour) => (tour as { published?: boolean }).published === true) ??
+    toursData[0];
   const navIds = ["/tours", "/about", "/services", "/history", "/contact"];
   const historyLead = lang === "mn"
     ? "2005 оноос эхэлсэн энэ замнал нь аялал жуулчлал, Монгол–БНСУ-ын бизнесийн хамтын ажиллагаа, OGCT охин компани болон үйлчилгээний брэндүүдийн өсөлтөөр үргэлжилж байна."
@@ -414,7 +419,7 @@ export default function Home() {
 <div id="home-next" aria-hidden="true" />
 
 
-            <section className="content mn-cinema-feature" id="tours" data-mn-section="home.featured">
+            {featuredTour && <section className="content mn-cinema-feature" id="tours" data-mn-section="home.featured">
         <div className="wrap mn-cinema-feature-grid">
           <div className="mn-cinema-feature-copy">
             <div className="eyebrow" data-mn-cms-key="home.featured.eyebrow">{lang === "mn" ? "01 / ОНЦЛОХ ХӨТӨЛБӨР" : lang === "en" ? "01 / FEATURED PROGRAMME" : "01 / 추천 프로그램"}</div>
@@ -445,7 +450,7 @@ export default function Home() {
             <span className="mn-cinema-photo-label" data-mn-cms-key="home.featured.photoLabel">DREAM SEEKERS · EDUCATIONAL TRAVEL</span>
           </a>
         </div>
-      </section>
+      </section>}
 
       <section className="content services-showcase" id="services" data-mn-section="home.services">
         <div className="wrap services-head">
