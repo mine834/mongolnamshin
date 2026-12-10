@@ -1,12 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  EMPTY_SECTION_STYLE, HIDDEN, LANGS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
-  isEmptyStyle, isSafeHref, isSafeImage, sanitizeElementStyle, sanitizeRich, sanitizeSectionStyle,
-  type CmsRoute, type ElementStyle, type Lang, type PageDef, type SectionStyle,
+  EMPTY_SECTION_STYLE, HIDDEN, LANGS, LAYOUT, LAYOUT_ITEMS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
+  isEmptyStyle, isSafeHref, isSafeImage, sanitizeElementStyle, sanitizeOffset, sanitizeRich, sanitizeSectionStyle,
+  type CmsRoute, type ElementStyle, type Lang, type LayoutId, type PageDef, type SectionStyle,
 } from '../../../lib/cms-shared';
 import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft } from './cms';
 import { MediaPicker } from './MediaPicker';
+import { checkImageFile, fmtSize, uploadImage } from './api';
 import { ColorField, Field, Icon, LangTabs, Notice, Spinner } from './ui';
 
 type Item = {
@@ -125,6 +126,82 @@ function readJson<T>(raw: string | undefined, clean: (v: unknown) => T, empty: T
   try { return clean(JSON.parse(raw)); } catch { return empty; }
 }
 
+// Upload straight from the computer: preview first, upload on confirm, and only then point the draft at
+// the new file, so the current image stays until the upload has succeeded. Storage and validation are the
+// protected /api/cms-admin/media endpoint (Supabase); nothing secret reaches the browser.
+function ImageUpload({ allLangs, onUploaded }: { allLangs: boolean; onUploaded: (url: string) => void }) {
+  const [pending, setPending] = useState<{ file: File; preview: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
+  useEffect(() => () => { if (pending) URL.revokeObjectURL(pending.preview); }, [pending]);
+  function choose(file: File | undefined) {
+    if (!file) return;
+    const problem = checkImageFile(file);
+    if (problem) { setMsg({ kind: 'bad', text: problem }); setPending(null); return; }
+    setMsg(null); setPending({ file, preview: URL.createObjectURL(file) });
+  }
+  async function confirm() {
+    if (!pending) return;
+    setBusy(true); setMsg(null);
+    try {
+      const r = await uploadImage(pending.file);
+      onUploaded(r.url);
+      setPending(null);
+      setMsg({ kind: 'ok', text: `Зураг байршлаа (${allLangs ? 'MN/EN/KO' : 'зөвхөн энэ хэл'}). Ноорогт орсон: “Нийтлэх” дарвал сайтад гарна.` });
+    } catch (e) { setMsg({ kind: 'bad', text: e instanceof Error ? e.message : 'Зураг байршуулж чадсангүй. Одоогийн зураг хэвээр.' }); }
+    finally { setBusy(false); }
+  }
+  return <div className="mna-stack" style={{ gap: 8 }}>
+    <label className="mna-btn small" style={{ cursor: busy ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>{Icon.media}Зураг оруулах
+      <input type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={e => { choose(e.target.files?.[0]); e.target.value = ''; }} /></label>
+    {pending && <div className="mna-card mna-stack" style={{ padding: 10, gap: 8 }} data-mna-upload-preview>
+      <span className="mna-small mna-muted">Урьдчилан харах · {pending.file.name} · {fmtSize(pending.file.size)}</span>
+      <img className="mna-img-preview" src={pending.preview} alt="Сонгосон зураг" />
+      <div className="mna-row">
+        <button type="button" className="mna-btn primary small" disabled={busy} onClick={() => void confirm()}>{busy ? 'Байршуулж байна…' : 'Байршуулах'}</button>
+        <button type="button" className="mna-btn small" disabled={busy} onClick={() => setPending(null)}>Болих</button>
+      </div>
+    </div>}
+    {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+    <span className="mna-small mna-muted">JPG, PNG, WEBP · 5MB хүртэл. Серверт дахин шалгана.</span>
+  </div>;
+}
+
+// Position of a whole layout block (one shared record, all languages). Breadcrumb: left/right only.
+const STEP = 4;
+function OffsetPanel({ id, title, hint, draft }: { id: LayoutId; title: string; hint: string; draft: CmsDraft }) {
+  const ref = { route: '/' as CmsRoute, lang: 'mn' as const, kind: 'text' as const, source: LAYOUT + id };
+  const raw = draft.value(ref);
+  let cur = { x: 0, y: 0 };
+  try { if (raw) cur = sanitizeOffset(id, JSON.parse(raw)); } catch { /* invalid record: treat as 0 */ }
+  const lim = LAYOUT_ITEMS[id];
+  const vertical = lim.y > 0;
+  function put(x: number, y: number) {
+    const next = sanitizeOffset(id, { x, y });
+    draft.set(ref, !next.x && !next.y && !draft.isPublished(ref) ? null : JSON.stringify(next));
+  }
+  const btn = (label: string, aria: string, dx: number, dy: number, disabled: boolean) =>
+    <button type="button" aria-label={aria} title={aria} disabled={disabled} onClick={() => put(cur.x + dx, cur.y + dy)}>{label}</button>;
+  return <div className="mna-card mna-stack" data-mna-offset={id} style={{ padding: 12, gap: 8 }}>
+    <div className="mna-row" style={{ justifyContent: 'space-between' }}><strong>{title}</strong>{draft.isChanged(ref) && <span className="mna-pill warn">●</span>}</div>
+    <p className="mna-small mna-muted" style={{ margin: 0 }}>{hint}</p>
+    <div className="mna-row">
+      {vertical ? <div className="mna-pad" aria-label={`${title}: байрлал`}>
+        <span />{btn('↑', 'Дээш', 0, -STEP, cur.y <= -lim.y)}<span />
+        {btn('←', 'Зүүн', -STEP, 0, cur.x <= -lim.x)}
+        <button type="button" aria-label="Анхны байрлал" title="Анхны байрлал" onClick={() => put(0, 0)}>⟲</button>
+        {btn('→', 'Баруун', STEP, 0, cur.x >= lim.x)}
+        <span />{btn('↓', 'Доош', 0, STEP, cur.y >= lim.y)}<span />
+      </div> : <div className="mna-pad mna-pad-row" aria-label={`${title}: хэвтээ байрлал`}>
+        {btn('←', 'Зүүн', -STEP, 0, cur.x <= -lim.x)}
+        <button type="button" aria-label="Анхны байрлал" title="Анхны байрлал" onClick={() => put(0, 0)}>⟲</button>
+        {btn('→', 'Баруун', STEP, 0, cur.x >= lim.x)}
+      </div>}
+      <span className="mna-small mna-muted">X {cur.x}px{vertical ? ` · Y ${cur.y}px` : ''}</span>
+    </div>
+  </div>;
+}
+
 function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
   const textRef = { route, lang, kind: item.kind, source: item.source } as const;
@@ -161,6 +238,7 @@ function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; pa
         <button type="button" className="mna-btn small" onClick={() => setImage(null)} disabled={!current}>Анхны зураг</button>
         <button type="button" className="mna-btn small danger" onClick={() => setImage(hidden ? null : HIDDEN)}>{hidden ? 'Харуулах' : 'Нуух'}</button>
       </div>
+      <ImageUpload allLangs={allLangs} onUploaded={setImage} />
       <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Бүх хэлэнд (MN/EN/KO) ижил зураг</label>
       {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { setImage(url); setPicker(false); }} />}
     </div>;
@@ -338,6 +416,17 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
     return list;
   })();
 
+  // Layout blocks: the breadcrumb on every inner page, the signature group on /about/message.
+  function layoutPanels(all: boolean) {
+    const sid = section?.id || '';
+    const crumb = page.path !== '/' && (all || sid.endsWith('.hero'));
+    const sig = page.path === '/about/message' && (all || sid === 'message.intro');
+    if (!crumb && !sig) return null;
+    return <><div className="mna-sep" /><h3>Байрлал</h3>
+      {crumb && <OffsetPanel id="breadcrumb" title="Breadcrumb — Бүх хуудас" hint="Зөвхөн зүүн/баруун. Нэг утга бүх дотоод хуудас, MN/EN/KO-д үйлчилнэ." draft={draft} />}
+      {sig && <OffsetPanel id="director-signature" title="Захирлын мэндчилгээ — Доод бичвэрийн бүлэг" hint="Компанийн мөр, хэвтээ зураас, MONGOL NAMSHIN гурвыг хамт зөөнө. MN/EN/KO-д нэг утга." draft={draft} />}
+    </>;
+  }
   const isHiddenSection = (id: string) => { const v = draft.value({ route: page.record, lang: 'mn', kind: 'text', source: SECTION + id }); return v === HIDDEN || v === '__MN_SECTION_REMOVED_V1__'; };
   const changedIn = (s: Section) => s.items.some(i => draft.isChanged({ route: i.shared ? '/' : page.record, lang, kind: i.kind, source: i.source }));
 
@@ -376,12 +465,14 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
     <aside className="mna-editor-right" aria-label="Засварлагч">
       <div className="mna-inspector">
         {!section ? <><h3>Засварлах</h3><p className="mna-muted">Зүүн талаас хэсэг сонгох эсвэл preview дээрх бичвэр, товч, зураг дээр дарна уу.</p>
-          <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice></> : <>
+          <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
+          {layoutPanels(true)}</> : <>
           <div className="mna-row" style={{ justifyContent: 'space-between' }}>
             <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
           </div>
           {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} /> : <>
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />
+            {layoutPanels(false)}
             <div className="mna-sep" />
             <h3>Элементүүд ({section.items.length})</h3>
             <div className="mna-stack" style={{ gap: 6 }}>

@@ -47,3 +47,5 @@ html body .mnuf-footer .mnuf-bottom {
 html body footer.mnuf-footer .mnuf-social a {display:inline-flex !important;color:inherit !important;}
 /* Footer social links: keyboard focus ring (links exist only when a valid URL is configured). */
 html body footer.mnuf-footer .mnuf-social a:focus-visible {outline:2px solid currentColor !important;outline-offset:4px !important;border-radius:4px !important;}
+/* Social/KakaoTalk links with no configured URL are not shown on the site (the admin Footer preview shows them as placeholders). */
+html body footer.mnuf-footer .mnuf-social [data-mnuf-placeholder],html body footer.mnuf-footer .mnuf-contacts [data-mnuf-placeholder] {display:none !important;}

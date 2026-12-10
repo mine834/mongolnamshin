@@ -1157,3 +1157,11 @@ html body .nm-site.nm-site footer.nm-footer.nm-footer :is(.nm-footer-bottom,hr) 
 }
 /* Quicklinks already have a separate layout; don't change their size or positioning. */
 /* MN_FOOTER_READABILITY_REPAIR_END */
+
+/* CMS layout offsets (admin: "Breadcrumb — Бүх хуудас", "Захирлын мэндчилгээ — Доод бичвэрийн бүлэг").
+   Stored in px; clamped to a share of the viewport so phones never scroll sideways. Vertical breadcrumb position is fixed. */
+html body .nm-site [data-mn-layout="breadcrumb"]{transform:translateX(clamp(-25vw,var(--mn-crumb-x,0px),25vw))}
+html body .nm-site [data-mn-layout="signature"]{transform:translate(clamp(-25vw,var(--mn-sig-x,0px),25vw),var(--mn-sig-y,0px))}
+@media(max-width:700px){html body .nm-site [data-mn-layout="breadcrumb"]{transform:translateX(clamp(-12vw,var(--mn-crumb-x,0px),12vw))}html body .nm-site [data-mn-layout="signature"]{transform:translate(clamp(-12vw,var(--mn-sig-x,0px),12vw),var(--mn-sig-y,0px))}}
+html body .nm-site :is(.nm-subhero,.mn-programs-hero):has([data-mn-layout="breadcrumb"][style]){overflow-x:clip}
+html body .nm-site .nm-director-greeting:has([data-mn-layout="signature"][style]){overflow-x:clip}

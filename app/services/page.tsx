@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { useLayoutOffset } from "../../components/MnDesignStyle";
 import Link from "next/link";
 import { CmsTree } from "../../components/MnCmsRender";
 import { Shell, useLang, pick, type Lang } from "../../components/site";
@@ -79,6 +80,7 @@ const businesses: Business[] = [
 export default function Services() {
   const [lang, setLang] = useLang();
   const [selected, setSelected] = useState("all");
+  const crumbX = useLayoutOffset("breadcrumb").x;
   const shown = selected === "all" ? businesses : businesses.filter(item => item.id === selected);
   return (
     <CmsTree route="/services" lang={lang}>
@@ -86,7 +88,7 @@ export default function Services() {
         <div className="mn-programs">
           <section className="mn-programs-hero" data-mn-section="services.hero">
             <div className="mn-programs-container">
-              <div className="mn-programs-crumb"><Link href="/">{pick(lang,"Нүүр","Home","홈")}</Link> <span>›</span> {pick(lang,"Үйл ажиллагаа","Business","사업 분야")}</div>
+              <div className="mn-programs-crumb" data-mn-layout="breadcrumb" data-cms-ignore="1" style={crumbX?{"--mn-crumb-x":`${crumbX}px`} as CSSProperties:undefined}><Link href="/">{pick(lang,"Нүүр","Home","홈")}</Link> <span>›</span> {pick(lang,"Үйл ажиллагаа","Business","사업 분야")}</div>
               <p className="mn-programs-kicker" data-mn-cms-key="services.hero.kicker">MONGOL NAMSHIN · BUSINESS</p>
               <h1 data-mn-cms-key="services.hero.title">{pick(lang,"Үйл ажиллагаа","Our business","주요 사업")}</h1>
             </div>

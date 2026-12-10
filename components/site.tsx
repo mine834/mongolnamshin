@@ -2,7 +2,7 @@
 import { useSiteLanguage } from "./SiteLanguage";
 import MnUnifiedFooter from "./MnUnifiedFooter";
 import MnFooterQuickLinks from "./MnFooterQuickLinks";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import MnUnifiedHeader from "./MnUnifiedHeader";
 import Link from "next/link"; // MN_ABOUT_STABLE_NAV_V1
 import "./site.css";
@@ -10,6 +10,7 @@ import { CmsSubtree, CmsTree } from "./MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 import { usePathname } from "next/navigation";
 import { recordRouteFor } from "../lib/cms-shared";
 import {CmsSavedAddress} from "./CmsSavedFields";
+import { useLayoutOffset } from "./MnDesignStyle";
 import {MailIcon,PhoneIcon,PinIcon} from "./site-icons";
 export type Lang = "mn" | "en" | "ko";
 export const NAV: Record<Lang,string[]> = {
@@ -51,4 +52,4 @@ export function Shell({lang,setLang,active,children}:{lang:Lang,setLang:(x:Lang)
   <MnUnifiedFooter lang={lang} /> {/* MN_UNIFIED_FOOTER_REPLACE_V1 */}
  </div></CmsTree>
 }
-export function SubHero({label,title,description,photo,section="hero"}:{label:string,title:string,description:string,photo?:string,section?:string}) {return <CmsSubtree><section data-mn-section={section} className="nm-subhero" style={photo?{backgroundImage:`linear-gradient(90deg,rgba(3,22,40,.92),rgba(7,31,51,.65) 45%,rgba(8,31,53,.06)),url('${photo}')`}:undefined}><div className="nm-container nm-subhero-inner"><div className="nm-breadcrumb"><Link href="/">MONGOL NAMSHIN</Link><span aria-hidden="true">›</span><span>{title}</span></div><div className="nm-overline" data-mn-cms-key={`${section}.label`} data-cms-ignore>{label}</div><h1 data-mn-cms-key={`${section}.title`} data-cms-ignore>{title}</h1><p data-mn-cms-key={`${section}.description`} data-cms-ignore>{description}</p></div></section></CmsSubtree>}
+export function SubHero({label,title,description,photo,section="hero"}:{label:string,title:string,description:string,photo?:string,section?:string}) {const crumbX=useLayoutOffset("breadcrumb").x;return <CmsSubtree><section data-mn-section={section} className="nm-subhero" style={photo?{backgroundImage:`linear-gradient(90deg,rgba(3,22,40,.92),rgba(7,31,51,.65) 45%,rgba(8,31,53,.06)),url('${photo}')`}:undefined}><div className="nm-container nm-subhero-inner"><div className="nm-breadcrumb" data-mn-layout="breadcrumb" data-cms-ignore="1" style={crumbX?{"--mn-crumb-x":`${crumbX}px`} as CSSProperties:undefined}><Link href="/">MONGOL NAMSHIN</Link><span aria-hidden="true">›</span><span>{title}</span></div><div className="nm-overline" data-mn-cms-key={`${section}.label`} data-cms-ignore>{label}</div><h1 data-mn-cms-key={`${section}.title`} data-cms-ignore>{title}</h1><p data-mn-cms-key={`${section}.description`} data-cms-ignore>{description}</p></div></section></CmsSubtree>}

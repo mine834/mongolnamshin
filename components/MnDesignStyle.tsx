@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCmsData } from './MnCmsRender';
-import { DESIGN, HIDDEN, SECTION, SECTION_REMOVED, SECTION_STYLE, SITE, DEFAULT_SITE, designCss, recordRouteFor, sanitizeDesign, sanitizeSectionStyle, sanitizeSite, type SiteSettings } from '../lib/cms-shared';
+import { DESIGN, HIDDEN, LAYOUT, sanitizeOffset, type LayoutId, type Offset, SECTION, SECTION_REMOVED, SECTION_STYLE, SITE, DEFAULT_SITE, designCss, recordRouteFor, sanitizeDesign, sanitizeSectionStyle, sanitizeSite, type SiteSettings } from '../lib/cms-shared';
 import type { PublicCmsRecord } from '../app/cms-initial';
 
 function newest(rows: PublicCmsRecord[], kind: string, source: string) {
@@ -70,4 +70,14 @@ export function useSiteSettings(): SiteSettings {
     if (!raw) return DEFAULT_SITE;
     try { return sanitizeSite(JSON.parse(raw)); } catch { return DEFAULT_SITE; }
   }, [data]);
+}
+
+/** Saved offset of a movable layout block (shared by all languages); {0,0} = current position. */
+export function useLayoutOffset(id: LayoutId): Offset {
+  const data = useCmsData();
+  return useMemo(() => {
+    const raw = newest((data.mn || []).filter(r => r.route === '/'), 'text', LAYOUT + id)?.value;
+    if (!raw) return { x: 0, y: 0 };
+    try { return sanitizeOffset(id, JSON.parse(raw)); } catch { return { x: 0, y: 0 }; }
+  }, [data, id]);
 }

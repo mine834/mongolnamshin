@@ -23,6 +23,7 @@ export const SECTION_ORDER = '__MN_SECTION_ORDER_V1__'; // kind=text, JSON strin
 export const LINK = '__MN_LINK_V1__:'; // kind=text, href for a keyed link, per language
 export const DESIGN = `${STYLE}__design_v1__`; // kind=format, route '/', lang 'mn'
 export const SITE = '__MN_SITE_V1__'; // kind=text, route '/', lang 'mn', JSON site settings
+export const LAYOUT = '__MN_LAYOUT_V1__:'; // + layout id; kind=text, route '/', lang 'mn', JSON {x,y} shared by all languages
 
 export const CMS_ROUTES = ['/', '/tours', '/about', '/services', '/history', '/contact', '/news'] as const;
 export type CmsRoute = (typeof CMS_ROUTES)[number];
@@ -51,7 +52,7 @@ export const PAGES: PageDef[] = [
     { id: 'about.hero', label: 'Хуудасны толгой' },
     { id: 'about.intro', label: 'Танилцуулга', reorder: true },
     { id: 'about.identity', label: 'Компанийн бүтэц', reorder: true },
-    { id: 'about.values', label: 'Үнэт зүйлс', reorder: true },
+    { id: 'about.values', label: 'Гол чадавх', reorder: true },
     { id: 'about.numbers', label: 'Тоон үзүүлэлт', reorder: true },
   ] },
   { path: '/about/message', record: '/about', label: 'Захирлын мэндчилгээ', parent: '/about', sections: [
@@ -269,6 +270,20 @@ export function sanitizeSite(input: unknown): SiteSettings {
     logo: (() => { const v = str('logo', 2000); return isSafeImage(v) && v.startsWith('https://') ? v : ''; })(),
   };
 }
+// ---------- layout offsets ----------
+// One record per movable block, so moving one never touches the other:
+// - breadcrumb: the inner-page breadcrumb, all pages and languages, horizontal only (y is always 0).
+// - director-signature: the /about/message group (company line, divider, MONGOL NAMSHIN) moved as one block.
+export const LAYOUT_ITEMS = { breadcrumb: { x: 300, y: 0 }, 'director-signature': { x: 300, y: 200 } } as const;
+export type LayoutId = keyof typeof LAYOUT_ITEMS;
+export type Offset = { x: number; y: number };
+export const isLayoutId = (v: string): v is LayoutId => Object.prototype.hasOwnProperty.call(LAYOUT_ITEMS, v);
+export function sanitizeOffset(id: LayoutId, input: unknown): Offset {
+  const d = input && typeof input === 'object' ? input as Record<string, unknown> : {};
+  const n = (k: 'x' | 'y') => { const lim = LAYOUT_ITEMS[id][k]; return typeof d[k] === 'number' && Number.isFinite(d[k]) ? Math.max(-lim, Math.min(lim, Math.round(d[k] as number))) || 0 : 0; };
+  return { x: n('x'), y: n('y') };
+}
+
 export const telHref = (phone: string) => 'tel:' + phone.replace(/[^\d+]/g, '');
 
 // ---------- change validation ----------
@@ -301,6 +316,11 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
     if (src === SITE) {
       if (c.route !== '/' || c.lang !== 'mn') return { ok: false, error: 'Сайтын тохиргоо зөвхөн нийтийн түвшинд.' };
       try { value = JSON.stringify(sanitizeSite(JSON.parse(value))); } catch { return { ok: false, error: 'Сайтын тохиргоо буруу.' }; }
+    } else if (src.startsWith(LAYOUT)) {
+      const id = src.slice(LAYOUT.length);
+      if (!isLayoutId(id)) return { ok: false, error: 'Байрлалын ID буруу.' };
+      if (c.route !== '/' || c.lang !== 'mn') return { ok: false, error: 'Байрлалын тохиргоо зөвхөн нийтийн түвшинд.' };
+      try { value = JSON.stringify(sanitizeOffset(id, JSON.parse(value))); } catch { return { ok: false, error: 'Байрлалын тохиргоо буруу.' }; }
     } else if (src === SECTION_ORDER) {
       try {
         const ids: unknown = JSON.parse(value);

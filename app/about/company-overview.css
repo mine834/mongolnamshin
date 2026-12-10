@@ -164,3 +164,10 @@
   margin-bottom: 16px !important;
 }
 /* ABOUT INTRO HEADING FINAL END */
+
+/* Goals list inside the MISSION item and the core-competency items (reuse the identity item look). */
+.mn-overview-goals{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.mn-overview-goals li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:baseline;color:#566174;font-size:15px;line-height:1.6}
+.mn-overview-goals__no{font-weight:800;font-size:13px;color:#193477}
+.mn-overview-goals strong{display:block;color:#16294a;font-weight:750}
+.mn-overview-values .mn-overview-identity__item h3{color:#172651 !important;font-size:19px;margin:0;font-weight:800}

@@ -55,6 +55,6 @@ export function CmsDirectorPortrait({lang}:{lang:Language}){
   const valid=value==='/director.jpg'||(/^https:\/\//.test(value)&&!value.includes(' '));
   const src=valid?value:'/director.jpg';
   return <div className="mn-director-photo-frame" data-cms-ignore="1">
-    <img className="nm-about-portrait mn-director-photo" src={src} loading="eager" fetchPriority="high" decoding="sync" alt="Компанийн танилцуулгад ирүүлсэн захирлын зураг" />
+    <img className="nm-about-portrait mn-director-photo" data-mn-cms-image="/director.jpg" src={src} loading="eager" fetchPriority="high" decoding="sync" alt="Компанийн танилцуулгад ирүүлсэн захирлын зураг" />
   </div>;
 }

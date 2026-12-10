@@ -50,7 +50,7 @@ export default function MnUnifiedFooter({lang}:{lang:Lang}) {
           <div className="mnuf-contact-row" data-mn-cms-key={FOOTER_IDS.address} data-mn-cms-shared="1"><Symbol kind="pin"/><CmsSavedAddress lang={lang} fallback={t.address}/></div>
           {site.kakao&&validSocialUrl("kakao",site.kakao)
             ?<a className="mnuf-contact-row" href={site.kakao} target="_blank" rel="noopener noreferrer" aria-label={`KakaoTalk (${newTab[lang]})`}><Symbol kind="kakao"/><span data-mn-cms-key={FOOTER_IDS.kakaoLabel}>{FOOTER_KAKAO_LABEL}</span></a>
-            :<div className="mnuf-contact-row"><Symbol kind="kakao"/><span data-mn-cms-key={FOOTER_IDS.kakaoLabel}>{FOOTER_KAKAO_LABEL}</span></div>}
+            :<div className="mnuf-contact-row" data-mnuf-placeholder="1"><Symbol kind="kakao"/><span data-mn-cms-key={FOOTER_IDS.kakaoLabel}>{FOOTER_KAKAO_LABEL}</span></div>}
         </div>
       </div>
       <div className="mnuf-bottom">

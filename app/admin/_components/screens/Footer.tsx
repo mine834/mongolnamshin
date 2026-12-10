@@ -133,7 +133,7 @@ export default function FooterAdmin() {
     if (!doc) return;
     if (!doc.getElementById('mna-footer-preview-css')) {
       const style = doc.createElement('style'); style.id = 'mna-footer-preview-css';
-      style.textContent = '[data-mnuf-placeholder]{outline:1px dashed currentColor;outline-offset:5px;border-radius:4px;opacity:.55;cursor:not-allowed}';
+      style.textContent = 'html body footer.mnuf-footer .mnuf-social [data-mnuf-placeholder][data-mnuf-placeholder]{display:inline-flex !important}html body footer.mnuf-footer .mnuf-contacts [data-mnuf-placeholder][data-mnuf-placeholder]{display:flex !important}[data-mnuf-placeholder]{outline:1px dashed currentColor;outline-offset:5px;border-radius:4px;opacity:.55;cursor:not-allowed}';
       doc.head.appendChild(style);
     }
     const scroll = () => doc.getElementById('contact')?.scrollIntoView({ block: 'end' });
@@ -201,7 +201,7 @@ export default function FooterAdmin() {
             return <label className="mna-field" key={g.key}>
               <span className="mna-row" style={{ justifyContent: 'space-between' }}>{g.label}{social && <span className={`mna-pill ${active ? 'ok' : ''}`}>{active ? 'Холбоос идэвхтэй' : 'Тохируулаагүй'}</span>}</span>
               <input type={g.type || 'text'} value={value} maxLength={300} placeholder={social ? SOCIAL_HOST_HINT[g.key as SocialKind] : DEFAULT_SITE[g.key]} aria-invalid={Boolean(e)} onChange={ev => setGlobal(g.key, ev.target.value)} />
-              <small>{e ? `⚠ ${e} (${site[g.key] || 'хоосон'} хэвээр)` : social && !value ? 'Хоосон бол дүрс зөвхөн чимэглэл, дарагдахгүй.' : g.hint}</small>
+              <small>{e ? `⚠ ${e} (${site[g.key] || 'хоосон'} хэвээр)` : social && !value ? 'Хоосон бол бодит сайт дээр харагдахгүй (энд зөвхөн тасархай хүрээтэй харагдана).' : g.hint}</small>
               {active && <a className="mna-small" href={site[g.key]} target="_blank" rel="noopener noreferrer">Шалгах ↗</a>}
             </label>;
           })}

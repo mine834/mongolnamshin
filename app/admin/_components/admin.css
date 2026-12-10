@@ -151,6 +151,8 @@
 .mna-richbar button{width:30px;height:28px;border:1px solid var(--a-line);border-radius:6px;background:#fff;font-size:13px}
 .mna-pad{display:grid;grid-template-columns:repeat(3,32px);gap:4px}
 .mna-pad button{height:30px;border:1px solid var(--a-line);border-radius:6px;background:#fff}
+.mna-pad.mna-pad-row{grid-template-rows:30px}
+.mna-pad button:disabled{opacity:.4;cursor:not-allowed}
 .mna-color{display:flex;align-items:center;gap:6px}
 .mna-color input[type=color]{width:36px;height:34px;border:1px solid #d0d5dd;border-radius:8px;padding:2px;background:#fff;flex:none}
 .mna-color input[type=text]{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}

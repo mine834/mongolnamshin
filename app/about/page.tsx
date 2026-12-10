@@ -8,30 +8,31 @@ import { Shell, SubHero, useLang, pick } from "../../components/site";
 import "./company-overview.css";
 import AboutSectionNav from "../../components/AboutSectionNav";
 
+// Company profile (Korean source): definition, vision, goals and core competencies.
 const directions = [
   {
     no: "01", tag: "DEFINITION",
-    title: ["Тодорхойлолт", "Who we are", "기업 소개"],
-    body: ["Монгол Намшин ХХК нь 2005 оноос Монгол, БНСУ-ын аялал жуулчлал, бизнес, үйлчилгээний хамтын ажиллагааны чиглэлээр ажиллаж ирсэн компани юм.", "Founded in 2005, Mongol Namshin LLC operates across tourism, business and service cooperation between Mongolia and South Korea.", "몽골남신은 2005년부터 몽골과 한국을 연결하는 관광, 비즈니스 및 서비스 협력 분야에서 활동해 온 기업입니다."],
+    // EN keeps "Who we are": an existing CMS edit is attached to that text.
+    title: ["Тодорхойлолт", "Who we are", "기업 정의"],
+    body: ["Монгол Намшин ХХК нь Монгол, БНСУ-ын хооронд бизнес, үйлчилгээ, хүний нөөцийн хөгжил болон олон улсын хамтын ажиллагааг дэмжин ажилладаг компани юм.", "Mongol Namshin LLC is a company that supports business, services, human resource development and international cooperation between Mongolia and the Republic of Korea.", "몽골남신은 몽골과 대한민국 사이의 비즈니스, 서비스, 인적자원 개발 및 국제 협력을 지원하는 기업입니다."],
   },
   {
     no: "02", tag: "VISION",
-    title: ["Бидний чиг баримжаа", "Our direction", "지향점"],
-    body: ["Монгол, Солонгосын байгууллага болон бизнесийн түншүүдийг холбож, урт хугацааны хамтын ажиллагааг хөгжүүлэхийг эрмэлздэг.", "Our direction is to connect organizations and business partners across Mongolia and Korea and develop lasting partnerships.", "몽골과 한국의 기관 및 비즈니스 파트너를 연결하고 지속적인 협력을 발전시키는 것을 지향합니다."],
-  },
-  {
-    no: "03", tag: "MISSION",
-    title: ["Үйл ажиллагааны зорилт", "Our focus", "사업 방향"],
-    body: ["Аялал жуулчлал, визийн үйлчилгээ, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр хамтын ажиллагааны боломжийг өргөжүүлнэ.", "We work to expand cooperation in tourism, visa services, import–export consulting and real estate development.", "관광, 비자 서비스, 수출입 컨설팅, 부동산 개발 분야에서 협력 기회를 확대합니다."],
+    title: ["Алсын хараа", "Vision", "비전"],
+    body: ["Монгол, Солонгосыг холбосон гүүр болж, дэлхийд хүрсэн олон улсын бизнесийн түнш байх.", "To be a bridge between Korea and Mongolia, and a global business partner reaching out to the world.", "한국과 몽골의 가교이자, 세계로 뻗어나가는 글로벌 비즈니스 파트너"],
   },
 ] as const;
 
-const values = [
-  { symbol: "↔", text: ["Хамтын ажиллагаа", "Partnership", "협력"] },
-  { symbol: "◎", text: ["Харилцан итгэлцэл", "Trust", "신뢰"] },
-  { symbol: "✦", text: ["Үйлчилгээ", "Service", "서비스"] },
-  { symbol: "↗", text: ["Хөгжил", "Growth", "성장"] },
-  { symbol: "◇", text: ["Урт хугацааны холбоо", "Long-term ties", "지속적 관계"] },
+const goals = [
+  { no: "01", name: "Value Driven", text: ["Үнэт зүйлд суурилсан үйл ажиллагаа", "Value-based operations", "가치 중심의 경영"] },
+  { no: "02", name: "Human Oriented", text: ["Хүнийг эрхэмлэсэн үйл ажиллагаа", "People-centred operations", "사람 중심의 경영"] },
+  { no: "03", name: "Business Friendly", text: ["Бизнест ээлтэй хамтын ажиллагаа", "Business-friendly cooperation", "비즈니스 친화적 협력"] },
+] as const;
+
+const competencies = [
+  { no: "01", name: "Professional Business Service", text: ["Мэргэжлийн бизнесийн үйлчилгээ", "Professional business services", "전문 비즈니스 서비스"] },
+  { no: "02", name: "Human Resource Development", text: ["Хүний нөөцийн хөгжил", "Human resource development", "인적자원 개발"] },
+  { no: "03", name: "Global Partnership Network", text: ["Олон улсын түншлэлийн сүлжээ", "Global partnership network", "글로벌 파트너십 네트워크"] },
 ] as const;
 
 export default function About() {
@@ -95,6 +96,21 @@ export default function About() {
                   </div>
                 </article>
               ))}
+              <article className="mn-overview-identity__item">
+                <span className="mn-overview-number">03</span>
+                <div>
+                  <div className="mn-overview-eyebrow">MISSION</div>
+                  <h3>{pick(lang, "Үйл ажиллагааны зорилт", "Our goals", "경영 목표")}</h3>
+                  <ol className="mn-overview-goals">
+                    {goals.map(goal => (
+                      <li key={goal.no}>
+                        <span className="mn-overview-goals__no">{goal.no}</span>
+                        <span><strong>{goal.name}</strong><span>{pick(lang, goal.text[0], goal.text[1], goal.text[2])}</span></span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -102,21 +118,18 @@ export default function About() {
         <section className="mn-overview-values" aria-labelledby="mn-overview-values-heading" data-mn-section="about.values">
           <div className="nm-container mn-overview-values__grid">
             <div className="mn-overview-section-label">
-              <p className="mn-overview-kicker" data-mn-cms-key="about.values.kicker">OUR APPROACH · PRINCIPLES</p>
-              <h2 id="mn-overview-values-heading">{pick(lang, "Бидний баримтлах", "Our guiding", "우리가 지키는")}<br/>{pick(lang, "Таван зарчим", "Five principles", "다섯 가지 원칙")}</h2>
-              <p className="mn-overview-values__note">{pick(lang,
-                "Эдгээр нь компанийн үйл ажиллагааны чиглэлд тулгуурласан ерөнхий зарчмууд юм.",
-                "These principles summarize the approach behind our business activities.",
-                "다음은 당사 사업 활동의 방향을 바탕으로 정리한 원칙입니다."
-              )}</p>
+              <p className="mn-overview-kicker" data-mn-cms-key="about.values.kicker">OUR APPROACH · CORE COMPETENCIES</p>
+              <h2 id="mn-overview-values-heading">{pick(lang, "Бидний гол чадавх", "Our Core Competencies", "핵심 역량")}</h2>
             </div>
-            <div className="mn-overview-orbit" aria-label={pick(lang,"Таван зарчим","Five principles","다섯 가지 원칙")}>
-              <div className="mn-overview-orbit__center"><strong>05</strong><span>{pick(lang,"Зарчим","Principles","핵심 원칙")}</span></div>
-              {values.map((value, index) => (
-                <div className={`mn-overview-orbit__satellite mn-overview-orbit__satellite--${index+1}`} key={index}>
-                  <span aria-hidden="true">{value.symbol}</span>
-                  <strong>{pick(lang, value.text[0], value.text[1], value.text[2])}</strong>
-                </div>
+            <div className="mn-overview-identity__items">
+              {competencies.map(item => (
+                <article className="mn-overview-identity__item" key={item.no}>
+                  <span className="mn-overview-number">{item.no}</span>
+                  <div>
+                    <div className="mn-overview-eyebrow">{item.name.toUpperCase()}</div>
+                    <h3>{pick(lang, item.text[0], item.text[1], item.text[2])}</h3>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
