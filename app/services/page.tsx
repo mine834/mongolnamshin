@@ -60,7 +60,7 @@ const businesses: Business[] = [
     },
     tags: { mn: ["Зөвлөгөө", "Орчуулга", "Баримт бүрдүүлэлт"], en: ["Consultation", "Translation", "Documents"], ko: ["상담", "번역", "서류 준비"] },
     stages: { mn: ["Материалын зөвлөгөө", "Орчуулга", "Бичиг баримт"], en: ["Document guidance", "Translation", "Preparation"], ko: ["서류 안내", "번역", "서류 준비"] },
-    link: "/contact"
+    link: "/services/ez-visa"
   },
   {
     id: "ogct", code: "SUBSIDIARY", brand: "OGCT LLC",
@@ -73,7 +73,7 @@ const businesses: Business[] = [
     },
     tags: { mn: ["Аутсорсинг", "Худалдаа", "Balida Pub"], en: ["Outsourcing", "Trade", "Balida Pub"], ko: ["아웃소싱", "무역", "Balida Pub"] },
     stages: { mn: ["Ажиллах хүчний үйлчилгээ", "Худалдаа", "Хоол үйлчилгээ"], en: ["Workforce services", "Trade", "Hospitality"], ko: ["인력 서비스", "무역", "외식 서비스"] },
-    link: "/contact"
+    link: "/services/ogct"
   }
 ];
 
@@ -131,7 +131,7 @@ export default function Services() {
                       <p className="mn-programs-meta">{item.year ? pick(lang,`${item.year} оноос`,`Since ${item.year}`,`${item.year}년부터`) : item.brand}</p>
                       <p className="mn-programs-description">{item.description[lang]}</p>
                       <div className="mn-programs-tags">{item.tags[lang].map(tag => <span key={tag}>{tag}</span>)}</div>
-                      {item.link && <Link className="mn-programs-link" href={item.link}>{item.id === "travel" ? pick(lang,"Аяллын хөтөлбөр үзэх","View tour programs","여행 상품 보기") : item.id === "company" ? pick(lang,"Компанийн танилцуулга","Company overview","회사 소개") : pick(lang,"Лавлах","Get in touch","문의하기")} <span aria-hidden="true">↗</span></Link>}
+                      {item.link && <Link className="mn-programs-link" href={item.link}>{item.id === "travel" ? pick(lang,"Аяллын хөтөлбөр үзэх","View tour programs","여행 상품 보기") : item.id === "company" ? pick(lang,"Компанийн танилцуулга","Company overview","회사 소개") : pick(lang,"Дэлгэрэнгүй","Learn more","자세히 보기")} <span aria-hidden="true">↗</span></Link>}
                     </div>
                     <div className="mn-programs-photo"><img src={item.photo} alt={item.title[lang]} loading={index === 0 ? "eager" : "lazy"}/></div>
                   </div>

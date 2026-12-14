@@ -1,0 +1,270 @@
+'use client';
+// Company detail page (/services/<slug>). Content: one CMS record per company (lib/company-content.ts),
+// edited in Admin → Компаниуд. In the admin preview the editor's draft arrives through CmsDataProvider.
+import Link from 'next/link';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCmsData } from './MnCmsRender';
+import { useSiteSettings } from './MnDesignStyle';
+import { Shell, useLang, type Lang } from './site';
+import {
+  COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
+  type Company, type CompanyId, type IconName, type Item, type Section, type Tri,
+} from '../lib/company-content';
+import bundledTours from '../data/tours.json';
+import { tourMeta } from '../lib/tour-meta';
+import '../app/services/company.css';
+
+type Tour = { id: number | string; date?: string; duration?: string; route?: string; price?: string; image?: string; published?: boolean; mn?: string; en?: string; ko?: string };
+
+const L = (lang: Lang, v: Tri | undefined) => (v ? v[lang] || v.mn || '' : '');
+const UI = {
+  home: { mn: 'Нүүр', en: 'Home', ko: '홈' },
+  business: { mn: 'Үйл ажиллагаа', en: 'Business', ko: '사업 분야' },
+  contact: { mn: 'Холбоо барих', en: 'Contact us', ko: '문의하기' },
+  more: { mn: 'Дэлгэрэнгүй', en: 'Details', ko: '자세히' },
+  doc: { mn: 'Баримт бичиг', en: 'Document', ko: '관련 문서' },
+  available: { mn: 'Бүртгэл явагдаж байна', en: 'Now enrolling', ko: '모집 중' },
+  noTours: { mn: 'Одоогоор бүртгэл явагдаж буй аялал алга. Бүх хөтөлбөрийг аяллын хуудаснаас үзнэ үү.', en: 'No tours are enrolling right now. See every programme on the tours page.', ko: '현재 모집 중인 여행이 없습니다. 여행 페이지에서 전체 프로그램을 확인하세요.' },
+  allTours: { mn: 'Бүх аялал', en: 'All tours', ko: '전체 여행' },
+  price: { mn: 'Үнэ', en: 'Price', ko: '가격' },
+  duration: { mn: 'Хугацаа', en: 'Duration', ko: '기간' },
+  route: { mn: 'Маршрут', en: 'Route', ko: '경로' },
+  date: { mn: 'Огноо', en: 'Dates', ko: '일정' },
+  capacity: { mn: 'Дээд багтаамж', en: 'Maximum capacity', ko: '최대 수용 인원' },
+  privateCap: { mn: 'Хаалттай арга хэмжээ', en: 'Private events', ko: '단독 행사' },
+  seating: { mn: 'Суудал', en: 'Seating', ko: '좌석' },
+  hours: { mn: 'Цагийн хуваарь', en: 'Opening hours', ko: '영업시간' },
+  address: { mn: 'Хаяг', en: 'Address', ko: '주소' },
+  phone: { mn: 'Утас', en: 'Phone', ko: '전화' },
+  reservation: { mn: 'Захиалга', en: 'Reservations', ko: '예약' },
+  people: { mn: 'хүн', en: 'guests', ko: '명' },
+  email: { mn: 'И-мэйл', en: 'E-mail', ko: '이메일' },
+  inquiry: { mn: 'Хүсэлт илгээх', en: 'Send an inquiry', ko: '문의 보내기' },
+  group: { mn: 'Монгол Намшин группийн холбоо барих', en: 'Mongol Namshin Group contact', ko: '몽골남신 그룹 연락처' },
+  contactLead: { mn: 'Асуулт, хүсэлтээ бидэнд илгээнэ үү.', en: 'Send us your questions and requests.', ko: '궁금한 점이나 요청 사항을 보내 주세요.' },
+  others: { mn: 'Группийн бусад компаниуд', en: 'Other group companies', ko: '그룹 내 다른 회사' },
+};
+const u = (lang: Lang, k: keyof typeof UI) => UI[k][lang];
+
+// ---------- icons (line icons, currentColor) ----------
+const P: Record<IconName, string> = {
+  people: 'M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7',
+  dispatch: 'M3 12h13M12 7l5 5-5 5M20 5v14',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  book: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z',
+  tools: 'M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5zM5 5l4 4M3.5 8.5l5-5',
+  briefcase: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  food: 'M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11',
+  glass: 'M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v6M8 21h8',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  passport: 'M6 3h12v18H6zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 17h6',
+  translate: 'M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8M13 21l4-9 4 9M14.5 18h5',
+  plane: 'M10.5 13.5 3 11l2-2 7 1 4-4.5a2 2 0 0 1 3 3L14.5 13l1 7-2 2-2.5-7.5L8 17v3l-2 1-1-4-4-1 1-2h3z',
+  map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+  school: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6',
+  culture: 'M4 21h16M5 10h14M6 10v8M10 10v8M14 10v8M18 10v8M3 10l9-6 9 6',
+  group: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M14 15h4a4 4 0 0 1 4 4v1',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  car: 'M5 16h14M3 16v-4l2-5h14l2 5v4h-2M5 16H3v3h3v-3M18 16h3v3h-3zM7 12h10',
+  guide: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  hotel: 'M3 20V6M3 13h18v7M21 13v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  chat: 'M4 5h16v11H9l-5 4z',
+  check: 'M4 12.5l5 5L20 6.5',
+};
+export function CIcon({ name, size = 22 }: { name: IconName | '' ; size?: number }) {
+  if (!name) return null;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[name]} /></svg>;
+}
+const FB = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z" /></svg>;
+const IG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" /></svg>;
+const ARROW = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+
+const shown = (list: Item[]) => list.filter(i => i.visible);
+
+function Head({ lang, s, id }: { lang: Lang; s: Section; id: string }) {
+  const intro = L(lang, s.intro);
+  return <div className="mnc-head"><h2 id={id}>{L(lang, s.title)}</h2>{intro && <p>{intro}</p>}</div>;
+}
+function Block({ s, lang, children, tone }: { s: Section; lang: Lang; children: ReactNode; tone?: 'soft' | 'navy' }) {
+  return <section className={`mnc-section${tone ? ` is-${tone}` : ''}`} data-mnc-section={s.id} aria-labelledby={`mnc-${s.id}`}>
+    <div className="mnc-wrap"><Head lang={lang} s={s} id={`mnc-${s.id}`} />{children}</div>
+  </section>;
+}
+
+function useCurrentTours(enabled: boolean) {
+  const [tours, setTours] = useState<Tour[] | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let off = false;
+    // Published list from the tours API; the copy deployed with this build is the fallback.
+    const fallback = bundledTours as unknown as Tour[];
+    fetch('/api/tours', { cache: 'no-store' }).then(r => r.json()).then(res => { if (!off) setTours(res?.ok && Array.isArray(res.tours) ? res.tours as Tour[] : fallback); }).catch(() => { if (!off) setTours(fallback); });
+    return () => { off = true; };
+  }, [enabled]);
+  return useMemo(() => {
+    if (!tours) return null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    // Only published tours whose start date is today or later; undated or past tours are never shown as current.
+    return tours.filter(t => t.published !== false && (tourStartDate(t.date || '')?.getTime() ?? -1) >= today.getTime())
+      .sort((a, b) => tourStartDate(a.date || '')!.getTime() - tourStartDate(b.date || '')!.getTime());
+  }, [tours]);
+}
+
+export default function CompanyDetail({ id }: { id: CompanyId }) {
+  const [lang, setLang] = useLang();
+  const cms = useCmsData();
+  const raw = useMemo(() => {
+    const rows = (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.kind === 'text' && r.source === COMPANY + id);
+    return rows.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value;
+  }, [cms, id]);
+  const c: Company = useMemo(() => readCompany(id, raw), [id, raw]);
+  const site = useSiteSettings();
+  const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
+  const tours = useCurrentTours(toursOn);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
+  const sectionView = (s: Section): ReactNode => {
+    const list = s.id in c.items ? shown(c.items[s.id as keyof Company['items']]) : [];
+    switch (s.id) {
+      case 'about': {
+        const facts = shown(c.facts);
+        const notice = L(lang, c.notice);
+        return <section key={s.id} className="mnc-section" data-mnc-section="about" aria-labelledby="mnc-about">
+          <div className={`mnc-wrap mnc-about${c.aboutImage ? '' : ' no-image'}`}>
+            <div>
+              <Head lang={lang} s={s} id="mnc-about" />
+              <p className="mnc-lead">{L(lang, c.aboutText)}</p>
+              {list.length > 0 && <ul className="mnc-points">{list.map(i => <li key={i.id}><span aria-hidden="true"><CIcon name="check" size={15} /></span>{L(lang, i.title)}</li>)}</ul>}
+              {notice && <p className="mnc-notice" role="note">{notice}</p>}
+            </div>
+            <div className="mnc-about-side">
+              {c.aboutImage && <figure className="mnc-about-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.aboutImage} alt="" loading="lazy" /></figure>}
+              {facts.length > 0 && <dl className="mnc-facts">{facts.map(f => <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>)}</dl>}
+            </div>
+          </div>
+        </section>;
+      }
+      case 'venue': {
+        const v = c.venue;
+        const rows: [IconName, string, string][] = [
+          ['group', u(lang, 'capacity'), v.capacity ? `${v.capacity} ${u(lang, 'people')}` : ''],
+          ['star', u(lang, 'privateCap'), v.privateCapacity ? `${v.privateCapacity} ${u(lang, 'people')}` : ''],
+          ['food', u(lang, 'seating'), L(lang, v.seating)],
+          ['calendar', u(lang, 'hours'), L(lang, v.hours)],
+          ['guide', u(lang, 'address'), L(lang, v.address)],
+          ['chat', u(lang, 'phone'), v.phone],
+          ['doc', u(lang, 'reservation'), v.reservation],
+        ];
+        const filled = rows.filter(r => r[2]); // unknown facts stay hidden until an admin enters them
+        if (!filled.length) return null;
+        return <Block key={s.id} s={s} lang={lang}><dl className="mnc-venue">{filled.map(([icon, label, value]) => <div key={label}><span className="mnc-ic"><CIcon name={icon} /></span><dt>{label}</dt><dd>{label === u(lang, 'phone') ? <a href={`tel:${value.replace(/[^\d+]/g, '')}`}>{value}</a> : value}</dd></div>)}</dl></Block>;
+      }
+      case 'services': case 'extras':
+        if (!list.length) return null;
+        return <Block key={s.id} s={s} lang={lang} tone={s.id === 'services' ? 'soft' : undefined}><div className="mnc-cards" data-n={Math.min(list.length, 9)}>{list.map(i => <article key={i.id} className={`mnc-card${i.image ? ' has-image' : ''}`}>
+          {i.image ? <div className="mnc-card-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={i.image} alt="" loading="lazy" /></div> : <span className="mnc-ic"><CIcon name={i.icon || 'check'} /></span>}
+          <div className="mnc-card-body"><h3>{L(lang, i.title)}</h3>{L(lang, i.text) && <p>{L(lang, i.text)}</p>}</div>
+        </article>)}</div></Block>;
+      case 'categories':
+        if (!list.length) return null;
+        return <Block key={s.id} s={s} lang={lang} tone="soft"><div className="mnc-cats" data-n={Math.min(list.length, 9)}>{list.map(i => <article key={i.id} className={`mnc-cat${i.active ? ' is-active' : ''}${i.image ? ' has-image' : ''}`}>
+          {i.image && <div className="mnc-cat-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={i.image} alt="" loading="lazy" /></div>}
+          <div className="mnc-cat-body">{!i.image && <span className="mnc-ic"><CIcon name={i.icon || 'map'} /></span>}<h3>{L(lang, i.title)}</h3>{L(lang, i.text) && <p>{L(lang, i.text)}</p>}{i.active && <span className="mnc-badge">{u(lang, 'available')}</span>}</div>
+        </article>)}</div></Block>;
+      case 'tours':
+        return <Block key={s.id} s={s} lang={lang}>
+          {tours === null ? <div className="mnc-tours is-loading" aria-hidden="true"><span /><span /><span /></div>
+            : tours.length ? <div className="mnc-tours" data-n={Math.min(tours.length, 9)}>{tours.map(t => <article key={String(t.id)} className="mnc-tour">
+              <div className="mnc-tour-media">{t.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={t.image} alt="" loading="lazy" />}</div>
+              <div className="mnc-tour-body">
+                <h3>{t[lang] || t.mn}</h3>
+                <dl>
+                  {t.date && <div><dt>{u(lang, 'date')}</dt><dd>{tourMeta(t.date, lang)}</dd></div>}
+                  {t.duration && <div><dt>{u(lang, 'duration')}</dt><dd>{tourMeta(t.duration, lang)}</dd></div>}
+                  {t.route && <div><dt>{u(lang, 'route')}</dt><dd>{tourMeta(t.route, lang)}</dd></div>}
+                  {t.price && <div><dt>{u(lang, 'price')}</dt><dd>{t.price}{/^[\d,.\s]+$/.test(t.price) ? '₮' : ''}</dd></div>}
+                </dl>
+                <Link className="mnc-btn small" href="/tours#programmes">{u(lang, 'more')}{ARROW}</Link>
+              </div>
+            </article>)}</div>
+            : <p className="mnc-empty">{u(lang, 'noTours')} <Link href="/tours">{u(lang, 'allTours')} →</Link></p>}
+        </Block>;
+      case 'process':
+        if (!list.length) return null;
+        return <Block key={s.id} s={s} lang={lang}><ol className="mnc-steps">{list.map((i, n) => <li key={i.id}>
+          <span className="mnc-step-ic"><CIcon name={i.icon || 'check'} /><b>{n + 1}</b></span>
+          <h3>{L(lang, i.title)}</h3>{L(lang, i.text) && <p>{L(lang, i.text)}</p>}
+        </li>)}</ol></Block>;
+      case 'timeline':
+        if (!list.length) return null;
+        return <Block key={s.id} s={s} lang={lang} tone="soft"><ol className="mnc-timeline">{list.map(i => <li key={i.id} className={i.image ? 'has-image' : ''}>
+          <span className="mnc-dot" aria-hidden="true" />
+          <article>
+            <div className="mnc-tl-meta">{i.date && <time>{i.date}</time>}{L(lang, i.tag) && <span>{L(lang, i.tag)}</span>}</div>
+            <h3>{L(lang, i.title)}</h3>
+            {L(lang, i.text) && <p>{L(lang, i.text)}</p>}
+            {i.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={i.image} alt="" loading="lazy" />}
+            {i.doc && <a className="mnc-doc" href={i.doc} target={i.doc.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><CIcon name="doc" size={16} />{u(lang, 'doc')}</a>}
+          </article>
+        </li>)}</ol></Block>;
+      case 'gallery': {
+        const photos = list.filter(i => i.image); // authentic photos only: an empty gallery is not shown
+        if (!photos.length) return null;
+        return <Block key={s.id} s={s} lang={lang}><div className="mnc-gallery">{photos.map(i => <figure key={i.id}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}<img src={i.image} alt={L(lang, i.title)} loading="lazy" />
+          {(L(lang, i.title) || L(lang, i.tag)) && <figcaption>{L(lang, i.tag) && <span>{L(lang, i.tag)}</span>}{L(lang, i.title)}</figcaption>}
+        </figure>)}</div></Block>;
+      }
+      case 'faq':
+        if (!list.length) return null;
+        return <Block key={s.id} s={s} lang={lang} tone="soft"><div className="mnc-faq">{list.map(i => <details key={i.id}><summary>{L(lang, i.title)}</summary><p>{L(lang, i.text)}</p></details>)}</div></Block>;
+      case 'contact': {
+        const own = c.social;
+        const useGroup = c.groupContact;
+        const phone = own.phone || (useGroup ? site.phone : '');
+        const email = own.email || (useGroup ? site.email : '');
+        const facebook = own.facebook || (useGroup ? site.facebook : '');
+        const instagram = own.instagram || (useGroup ? site.instagram : '');
+        const groupLabel = useGroup && !(own.phone || own.email || own.facebook || own.instagram);
+        return <section key={s.id} className="mnc-section mnc-contact" data-mnc-section="contact" aria-labelledby="mnc-contact">
+          <div className="mnc-wrap mnc-contact-inner">
+            <div><h2 id="mnc-contact">{L(lang, s.title)}</h2><p>{L(lang, s.intro) || u(lang, 'contactLead')}</p>{groupLabel && <small>{u(lang, 'group')}</small>}</div>
+            <div className="mnc-contact-actions">
+              {phone && <a className="mnc-chip" href={`tel:${phone.replace(/[^\d+]/g, '')}`}><CIcon name="chat" size={17} />{phone}</a>}
+              {email && <a className="mnc-chip" href={`mailto:${email}`}><CIcon name="doc" size={17} />{email}</a>}
+              {facebook && <a className="mnc-social" href={facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook">{FB}</a>}
+              {instagram && <a className="mnc-social" href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram">{IG}</a>}
+              {own.inquiry && <Link className="mnc-btn gold" href={own.inquiry}>{u(lang, 'inquiry')}{ARROW}</Link>}
+            </div>
+          </div>
+        </section>;
+      }
+    }
+  };
+
+  const others = COMPANY_IDS.filter(x => x !== id);
+  return <Shell lang={lang} setLang={setLang} active={2}>
+    <main className="mnc" data-company={id}>
+      <section className="mnc-hero" aria-labelledby="mnc-title">
+        <div className="mnc-wrap mnc-hero-inner">
+          <div className="mnc-hero-text">
+            <nav className="mnc-crumb" aria-label="Breadcrumb"><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span>{c.name}</span></nav>
+            {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
+            <p className="mnc-kicker">{L(lang, c.kicker)}</p>
+            <h1 id="mnc-title">{c.name}</h1>
+            <p className="mnc-intro">{L(lang, c.intro)}</p>
+            <div className="mnc-hero-actions">
+              <a className="mnc-btn" href="#mnc-contact">{u(lang, 'contact')}{ARROW}</a>
+            </div>
+          </div>
+          {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
+        </div>
+      </section>
+      {c.sections.filter(s => s.visible).map(sectionView)}
+      <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
+        <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
+      </nav>
+    </main>
+  </Shell>;
+}

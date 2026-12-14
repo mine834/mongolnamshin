@@ -1,6 +1,7 @@
 "use client";
 
 import { CmsSubtree, CmsTree, useCmsData } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { tourMeta } from "../../lib/tour-meta";
 import { HIDDEN, ITINERARY, isSafeImage } from "../../lib/cms-shared";
 import { HERO_GOTO_EVENT, TOURS_HERO_INTERVAL_MS, TOURS_HERO_ROUTE, TOURS_HERO_SLIDES, heroKeys } from "../../lib/tours-hero";
 import { useEffect, useMemo, useState } from "react";
@@ -122,45 +123,6 @@ function ToursFullwidthHero({ lang }: { lang: Lang }) {
 }
 
 
-// Language-specific tour labels; original CMS values remain unchanged.
-function tourMeta(value: string, lang: Lang): string {
-  if (lang === "mn") return value;
-
-  const translations: Record<string, [string, string]> = {
-    "8 өдөр · 7 шөнө": ["8 days · 7 nights", "8일 · 7박"],
-    "Сөүл · Кампус": ["Seoul · Campus", "서울 · 캠퍼스"],
-    "Сөүл · Кёнги": ["Seoul · Gyeonggi", "서울 · 경기"],
-  };
-
-  const known = translations[value.trim()];
-  if (known) return known[lang === "en" ? 0 : 1];
-
-  let result = value
-    .replace(/(\d+)\s*өдөр/g, (_, n) =>
-      lang === "en" ? `${n} days` : `${n}일`)
-    .replace(/(\d+)\s*шөнө/g, (_, n) =>
-      lang === "en" ? `${n} nights` : `${n}박`)
-    .replace(/\(жишиг\)/g,
-      lang === "en" ? "(sample)" : "(예시)")
-    .replace(/\(эх сурвалж\)/g,
-      lang === "en" ? "(source)" : "(출처)");
-
-  const places: Record<string, [string, string]> = {
-    "Сөүл": ["Seoul", "서울"],
-    "Инчон": ["Incheon", "인천"],
-    "Кампус": ["Campus", "캠퍼스"],
-    "Кёнги": ["Gyeonggi", "경기"],
-    "Каннын": ["Gangneung", "강릉"],
-    "Сэжон": ["Sejong", "세종"],
-  };
-
-  result = result.replace(
-    /Сөүл|Инчон|Кампус|Кёнги|Каннын|Сэжон/g,
-    place => places[place][lang === "en" ? 0 : 1]
-  );
-
-  return result;
-}
 
 export default function ToursPage() {
   const [lang, setLang] = useLang();

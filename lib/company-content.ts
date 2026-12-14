@@ -1,0 +1,345 @@
+// Company detail pages (/services/<slug>): content model, verified defaults and the sanitizer.
+// One CMS record per company: route '/services', lang 'mn', kind 'text', source COMPANY + id, value = JSON.
+// Facts come from the existing site and the company-profile history already published on it.
+// Anything not confirmed there (capacity, hours, socials, some services) is empty or hidden until an admin fills it in.
+import { isSafeHref, isSafeImage, validSocialUrl } from './cms-shared';
+
+export type CLang = 'mn' | 'en' | 'ko';
+export type Tri = Record<CLang, string>;
+export const COMPANY = '__MN_COMPANY_V1__:';
+export const COMPANY_ROUTE = '/services' as const;
+export const COMPANY_IDS = ['ogct', 'balida', 'ezvisa', 'gmt'] as const;
+export type CompanyId = (typeof COMPANY_IDS)[number];
+export const isCompanyId = (v: unknown): v is CompanyId => typeof v === 'string' && (COMPANY_IDS as readonly string[]).includes(v);
+export const COMPANY_SLUG: Record<CompanyId, string> = { ogct: 'ogct', balida: 'balida', ezvisa: 'ez-visa', gmt: 'good-morning-tour' };
+export const companyPath = (id: CompanyId) => `/services/${COMPANY_SLUG[id]}`;
+
+export const ICONS = ['people', 'dispatch', 'search', 'book', 'tools', 'briefcase', 'food', 'glass', 'calendar', 'doc', 'passport', 'translate', 'plane', 'map', 'school', 'culture', 'group', 'star', 'car', 'guide', 'hotel', 'chat', 'check'] as const;
+export type IconName = (typeof ICONS)[number];
+
+/** One card / timeline entry / photo / question. Unused fields stay empty. */
+export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image: string; date: string; doc: string; tag: Tri; icon: IconName | ''; active: boolean };
+export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact'] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+/** Sections that hold an editable list of items. */
+export const LIST_SECTIONS = ['about', 'services', 'categories', 'extras', 'process', 'timeline', 'gallery', 'faq'] as const;
+export type ListSection = (typeof LIST_SECTIONS)[number];
+export type Section = { id: SectionId; visible: boolean; title: Tri; intro: Tri };
+export type Venue = { capacity: string; privateCapacity: string; seating: Tri; hours: Tri; address: Tri; phone: string; reservation: string };
+export type Social = { facebook: string; instagram: string; phone: string; email: string; inquiry: string };
+export type Company = {
+  name: string; logo: string; kicker: Tri; intro: Tri; heroImage: string; heroAlt: Tri;
+  aboutText: Tri; aboutImage: string; notice: Tri; facts: Item[];
+  sections: Section[]; items: Record<ListSection, Item[]>;
+  venue: Venue; social: Social;
+  /** Show the Mongol Namshin group phone, e-mail and Facebook (labelled as the group's) when the company has none of its own. */
+  groupContact: boolean;
+};
+
+// ---------- builders ----------
+const t = (mn: string, en: string, ko: string): Tri => ({ mn, en, ko });
+const E: Tri = t('', '', '');
+const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+type ItemInit = Partial<Omit<Item, 'id'>> & { title: Tri };
+const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, ...init });
+const sec = (id: SectionId, title: Tri, intro: Tri = E, visible = true): Section => ({ id, visible, title, intro });
+const NO_VENUE: Venue = { capacity: '', privateCapacity: '', seating: E, hours: E, address: E, phone: '', reservation: '' };
+const NO_SOCIAL: Social = { facebook: '', instagram: '', phone: '', email: '', inquiry: '/contact' };
+const emptyLists = (): Record<ListSection, Item[]> => ({ about: [], services: [], categories: [], extras: [], process: [], timeline: [], gallery: [], faq: [] });
+
+const T = {
+  services: t('Үйлчилгээ', 'Our services', '서비스'),
+  history: t('Түүх, үйл ажиллагаа', 'History & activities', '연혁 및 활동'),
+  gallery: t('Зургийн цомог', 'Gallery', '갤러리'),
+  contact: t('Холбоо барих', 'Contact', '문의하기'),
+  pastNote: t('Компанийн танилцуулгад тэмдэглэгдсэн өнгөрсөн үйл ажиллагаа. Одоо үзүүлж буй үйлчилгээнээс ялгаатай.', 'Past activities recorded in the company profile — separate from the services offered today.', '회사 소개서에 기록된 과거 활동으로, 현재 제공 중인 서비스와는 구분됩니다.'),
+  galleryIntro: t('Компанийн бодит зургууд.', 'Authentic company photos.', '회사의 실제 사진입니다.'),
+};
+const pastTag = t('Түүхэн үйл ажиллагаа', 'Past activity', '과거 활동');
+
+// ---------- verified defaults ----------
+const ogct: Company = {
+  name: 'OGCT LLC', logo: '',
+  kicker: t('Монгол Намшин группийн охин компани', 'A Mongol Namshin Group subsidiary', '몽골남신 그룹 자회사'),
+  intro: t('Ажиллах хүчний аутсорсинг, боловсон хүчний сонгон шалгаруулалт, хөгжүүлэлт болон бизнесийн холбогдох үйлчилгээ.', 'Workforce outsourcing, personnel recruitment and development, and related business services.', '인력 아웃소싱, 인재 채용·육성 및 관련 비즈니스 서비스.'),
+  heroImage: u('1486406146926-c627a92ad1ab', 1800), heroAlt: t('Бизнесийн барилгууд', 'Business buildings', '비즈니스 빌딩'),
+  aboutText: t(
+    'OGCT ХХК нь компанийн танилцуулгын дагуу 2014 онд Монголд байгуулагдсан Монгол Намшин группийн охин компани юм. Ажиллах хүчний аутсорсинг, боловсон хүчний сонгон шалгаруулалт, хөгжүүлэлт, худалдаа болон бизнесийн холбогдох үйлчилгээг үзүүлдэг.',
+    'According to the company profile, OGCT LLC was established in Mongolia in 2014 as a subsidiary of Mongol Namshin Group. It provides workforce outsourcing, personnel recruitment and development, trade and related business services.',
+    '회사 소개서에 따르면 OGCT는 2014년 몽골 현지법인으로 설립된 몽골남신 그룹의 자회사입니다. 인력 아웃소싱, 인재 채용·육성, 무역 및 관련 비즈니스 서비스를 제공합니다.'),
+  aboutImage: u('1672380135241-c024f7fbfa13', 1200), notice: E,
+  facts: [
+    item('founded', { title: t('Байгуулагдсан', 'Established', '설립'), text: t('2014', '2014', '2014년') }),
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Охин компани', 'Subsidiary', '자회사') }),
+    item('parent', { title: t('Толгой компани', 'Parent company', '모회사'), text: t('Монгол Намшин ХХК', 'Mongol Namshin LLC', '몽골남신 유한회사') }),
+  ],
+  sections: [
+    sec('about', t('OGCT-ийн тухай', 'About OGCT', 'OGCT 소개')),
+    sec('services', T.services, t('Одоо үзүүлж буй үйлчилгээ.', 'Services offered today.', '현재 제공 중인 서비스입니다.')),
+    sec('timeline', T.history, T.pastNote),
+    sec('gallery', t('Төсөл, зургийн цомог', 'Projects & gallery', '프로젝트 및 갤러리'), T.galleryIntro),
+    sec('contact', T.contact),
+    sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false),
+    sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false), sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+  ],
+  items: {
+    ...emptyLists(),
+    about: [
+      item('a1', { title: t('Ажиллах хүчний аутсорсинг', 'Workforce outsourcing', '인력 아웃소싱') }),
+      item('a2', { title: t('Боловсон хүчний сонгон шалгаруулалт, хөгжүүлэлт', 'Personnel recruitment and development', '인재 채용 및 육성') }),
+      item('a3', { title: t('Худалдаа, бизнесийн холбогдох үйлчилгээ', 'Trade and related business services', '무역 및 관련 비즈니스 서비스') }),
+    ],
+    services: [
+      item('outsourcing', { icon: 'people', title: t('Ажиллах хүчний аутсорсинг', 'Workforce outsourcing', '인력 아웃소싱'), text: t('Байгууллагын хэрэгцээнд нийцсэн ажиллах хүчийг гэрээгээр хангах үйлчилгээ.', 'Contracted workforce supplied to match an organisation’s needs.', '기업의 수요에 맞춘 계약 인력 공급 서비스.') }),
+      item('dispatch', { icon: 'dispatch', title: t('Боловсон хүчин томилон ажиллуулах', 'Personnel dispatch', '인력 파견'), text: t('Ажлын байранд шаардлагатай боловсон хүчнийг томилон ажиллуулах.', 'Dispatching staff to the workplaces that need them.', '필요한 현장에 인력을 파견합니다.') }),
+      item('recruitment', { icon: 'search', title: t('Мэргэжлийн сонгон шалгаруулалт', 'Professional recruitment', '전문 인력 채용'), text: t('Мэргэжлийн боловсон хүчнийг хайх, сонгон шалгаруулах.', 'Finding and selecting qualified professionals.', '전문 인력의 발굴과 선발.') }),
+      item('training', { icon: 'book', title: t('Хэл, техникийн сургалт', 'Language and technical training', '어학 및 기술 교육'), text: t('Ажилтнуудад зориулсан хэл болон техникийн сургалт.', 'Language and technical training for staff.', '인력을 위한 어학 및 기술 교육.') }),
+      item('skills', { icon: 'tools', title: t('Ур чадвар хөгжүүлэх', 'Skills development', '역량 개발'), text: t('Ажилтны мэргэжлийн ур чадварыг дээшлүүлэх хөтөлбөр.', 'Programmes that build employees’ professional skills.', '직무 역량을 높이는 프로그램.') }),
+      item('business', { icon: 'briefcase', title: t('Бизнесийн холбогдох үйлчилгээ', 'Business-related services', '비즈니스 관련 서비스'), text: t('Худалдаа болон бизнесийн холбогдох дэмжлэг үйлчилгээ.', 'Trade and related business support.', '무역 및 관련 비즈니스 지원.') }),
+    ],
+    timeline: [
+      item('t2014', { date: '2014', tag: pastTag, title: t('OGCT ХХК байгуулагдсан', 'OGCT LLC established', 'OGCT 몽골 현지법인 설립'), text: t('Компанийн танилцуулгын дагуу OGCT Монголд хуулийн этгээдээр байгуулагдаж, аялал жуулчлал, хүний нөөцийн чиглэлээр үйл ажиллагаа явуулж эхэлсэн.', 'According to the company profile, OGCT was established as a local company in Mongolia and began tourism and workforce activities.', '회사 소개서에 따르면 OGCT는 몽골 현지법인으로 설립되어 관광·인력 사업을 시작했습니다.') }),
+      item('t2015', { date: '2015–2018', tag: pastTag, title: t('Олон улсын нисэх буудлын бүтээн байгуулалт', 'International airport construction', '국제공항 건설사업'), text: t('Группийн танилцуулгад олон улсын нисэх буудлын барилгын төсөлд хамтрагч байгууллагаар сонгогдож, төсөл гүйцэтгэсэн тухай тэмдэглэгдсэн.', 'The group profile records selection as a partner company on an international airport construction project and carrying out project work.', '그룹 소개서에 국제공항 건설사업 협력업체로 선정되어 프로젝트를 수행한 이력이 기재되어 있습니다.') }),
+    ],
+  },
+  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+};
+
+const balida: Company = {
+  name: 'BALIDA Casual Pub', logo: '',
+  kicker: t('OGCT-ийн хоол үйлчилгээ', 'OGCT food service', 'OGCT 외식 서비스'),
+  intro: t('Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээ.', 'Food production, dining and hospitality.', '식음료 제조, 외식 및 접객 서비스.'),
+  heroImage: u('1675419092955-3dfff1351e01', 1800), heroAlt: t('Пабын дотоод орчин', 'Pub interior', '펍 내부'),
+  aboutText: t(
+    'BALIDA Casual Pub нь Монгол Намшин группийн охин компани OGCT ХХК-ийн хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээний чиглэл юм.',
+    'BALIDA Casual Pub is the food production, dining and hospitality business of OGCT LLC, a Mongol Namshin Group subsidiary.',
+    'BALIDA Casual Pub은 몽골남신 그룹의 자회사 OGCT의 식음료 제조·외식·접객 사업 부문입니다.'),
+  aboutImage: '', notice: E,
+  facts: [
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Casual pub', 'Casual pub', '캐주얼 펍') }),
+    item('operator', { title: t('Харьяалал', 'Operated by', '운영'), text: t('OGCT ХХК', 'OGCT LLC', 'OGCT') }),
+  ],
+  sections: [
+    sec('about', t('BALIDA-гийн тухай', 'About BALIDA', 'BALIDA 소개')),
+    sec('venue', t('Байршил, цагийн хуваарь', 'Venue information', '매장 정보')),
+    sec('services', T.services),
+    sec('gallery', T.gallery, t('Дотоод орчин, хоол, суудал, арга хэмжээ.', 'Interior, food, seating and events.', '인테리어, 음식, 좌석, 행사.')),
+    sec('contact', t('Захиалга, холбоо барих', 'Reservations & contact', '예약 및 문의')),
+    sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false), sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false),
+    sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('timeline', T.history, E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+  ],
+  items: {
+    ...emptyLists(),
+    about: [
+      item('a1', { title: t('Хоол үйлдвэрлэл', 'Food production', '식음료 제조') }),
+      item('a2', { title: t('Нийтийн хоол', 'Dining', '외식') }),
+      item('a3', { title: t('Зочлох үйлчилгээ', 'Hospitality', '접객 서비스') }),
+      item('a4', { visible: false, title: t('Орчин, тохижилт (админ бөглөнө)', 'Atmosphere and facilities (to be added)', '분위기 및 시설 (추가 예정)') }),
+    ],
+    services: [
+      item('dining', { icon: 'food', title: t('Нийтийн хоол', 'Dining', '외식'), text: t('Зочдод зориулсан хоол, ундааны үйлчилгээ.', 'Food and drinks for guests.', '방문객을 위한 식음료 서비스.') }),
+      item('production', { icon: 'star', title: t('Хоол үйлдвэрлэл', 'Food production', '식음료 제조'), text: t('Хоол бэлтгэл, үйлдвэрлэл.', 'Food preparation and production.', '음식 조리 및 생산.') }),
+      item('hospitality', { icon: 'glass', title: t('Зочлох үйлчилгээ', 'Hospitality', '접객 서비스'), text: t('Зочдыг хүлээн авах, үйлчлэх.', 'Welcoming and serving guests.', '손님 응대 및 서비스.') }),
+      item('groups', { visible: false, icon: 'group', title: t('Бүлгийн захиалга', 'Group reservations', '단체 예약'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+      item('events', { visible: false, icon: 'calendar', title: t('Арга хэмжээ, уулзалт', 'Events and gatherings', '행사 및 모임'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+    ],
+  },
+  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+};
+
+const ezvisa: Company = {
+  name: 'EZ-VISA & TOUR', logo: '',
+  kicker: t('Визийн үйлчилгээний нэгж', 'Visa service unit', '비자 서비스 부서'),
+  intro: t('Визийн материалын зөвлөгөө, бичиг баримт бүрдүүлэлт, орчуулга болон аяллын зөвлөгөө.', 'Visa-document consultation, document preparation support, translation and travel consultation.', '비자 서류 상담, 서류 준비 지원, 번역 및 여행 상담.'),
+  heroImage: u('1436491865332-7a61a109cc05', 1800), heroAlt: t('Нисэх онгоц', 'Aircraft in flight', '비행 중인 항공기'),
+  aboutText: t(
+    'EZ-VISA & TOUR нь Монгол Намшин группийн визийн үйлчилгээний нэгж юм. 2016 оноос бичиг баримтын орчуулга, визийн материалтай холбоотой үйлчилгээ болон нислэг, зочид буудлын захиалгын үйлчилгээг үзүүлж байна.',
+    'EZ-VISA & TOUR is the visa service unit of Mongol Namshin Group. Since 2016 it has provided document translation, visa-document support and flight and hotel booking.',
+    'EZ-VISA & TOUR는 몽골남신 그룹의 비자 서비스 부서입니다. 2016년부터 각종 서류 번역, 비자 신청 서류 지원, 항공권 및 호텔 예약 서비스를 제공하고 있습니다.'),
+  aboutImage: u('1655722725332-9925c96dd627', 1200),
+  notice: t(
+    'EZ-VISA & TOUR нь элчин сайдын яам, засгийн газрын албан ёсны төлөөлөгч биш. Визийн шийдвэрийг холбогдох элчин сайдын яам, консулын газар гаргах бөгөөд бид виз олгогдохыг баталгаажуулахгүй.',
+    'EZ-VISA & TOUR is not an official embassy or government representative. Visa decisions are made by the relevant embassy or consulate; approval is never guaranteed.',
+    'EZ-VISA & TOUR는 대사관 또는 정부의 공식 대행기관이 아닙니다. 비자 결정은 해당 대사관·영사관이 내리며, 비자 발급을 보장하지 않습니다.'),
+  facts: [
+    item('since', { title: t('Үйлчилгээ', 'Services since', '서비스 시작'), text: t('2016 оноос', '2016', '2016년부터') }),
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Визийн үйлчилгээний нэгж', 'Visa service unit', '비자 서비스 부서') }),
+  ],
+  sections: [
+    sec('about', t('EZ-VISA-гийн тухай', 'About EZ-VISA', 'EZ-VISA 소개')),
+    sec('services', T.services),
+    sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), t('Мэдүүлгийг өргөдөл гаргагч өөрөө холбогдох байгууллагад өгнө.', 'Applicants submit their own application to the relevant authority.', '신청은 신청인이 해당 기관에 직접 제출합니다.')),
+    sec('faq', t('Түгээмэл асуулт', 'Frequently asked questions', '자주 묻는 질문')),
+    sec('timeline', T.history, T.pastNote),
+    sec('contact', t('Зөвлөгөө авах', 'Get advice', '상담 문의')),
+    sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false),
+    sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false), sec('gallery', T.gallery, E, false),
+  ],
+  items: {
+    ...emptyLists(),
+    about: [
+      item('a1', { title: t('Визийн материалын зөвлөгөө', 'Visa-related consultation', '비자 관련 상담') }),
+      item('a2', { title: t('Бичиг баримт бүрдүүлэхэд дэмжлэг', 'Document preparation support', '서류 준비 지원') }),
+      item('a3', { title: t('Аяллын зөвлөгөө', 'Travel consultation', '여행 상담') }),
+    ],
+    services: [
+      item('consult', { icon: 'passport', title: t('Визийн материалын зөвлөгөө', 'Visa documentation consultation', '비자 서류 상담'), text: t('Шаардлагатай материалын талаар зөвлөгөө өгнө.', 'Advice on the documents an application requires.', '신청에 필요한 서류를 안내합니다.') }),
+      item('prepare', { icon: 'doc', title: t('Материал бүрдүүлэлт', 'Application material preparation', '신청 서류 준비'), text: t('Мэдүүлгийн материалыг бүрдүүлэхэд дэмжлэг үзүүлнэ.', 'Support in preparing application materials.', '신청 서류 준비를 지원합니다.') }),
+      item('translate', { icon: 'translate', title: t('Бичиг баримтын орчуулга', 'Document translation', '서류 번역'), text: t('Визийн болон бусад бичиг баримтын орчуулга.', 'Translation of visa and other documents.', '비자 신청 서류 및 각종 번역.') }),
+      item('booking', { icon: 'plane', title: t('Нислэг, буудлын захиалга', 'Flight and hotel booking', '항공권·호텔 예약'), text: t('Нислэг, зочид буудлын захиалга.', 'Flight and hotel reservations.', '항공권 및 호텔 예약.') }),
+      item('planning', { visible: false, icon: 'map', title: t('Аяллын төлөвлөлт', 'Travel planning', '여행 계획'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+    ],
+    process: [
+      item('p1', { icon: 'chat', title: t('Зөвлөгөө', 'Consultation', '상담'), text: t('Аяллын зорилго, визийн төрлөө бидэнд танилцуулна.', 'Tell us your travel purpose and visa type.', '여행 목적과 비자 종류를 알려 주세요.') }),
+      item('p2', { icon: 'doc', title: t('Материалын жагсаалт', 'Document checklist', '서류 안내'), text: t('Холбогдох байгууллагын шаардлагын дагуу материалыг тодорхойлно.', 'We go through the documents the authority requires.', '해당 기관의 요구 서류를 안내합니다.') }),
+      item('p3', { icon: 'translate', title: t('Бүрдүүлэлт, орчуулга', 'Preparation and translation', '준비 및 번역'), text: t('Материал бэлтгэх, орчуулахад дэмжлэг үзүүлнэ.', 'We support preparation and translation.', '서류 준비와 번역을 지원합니다.') }),
+      item('p4', { icon: 'check', title: t('Мэдүүлэг өгөх', 'Submission', '신청'), text: t('Өргөдөл гаргагч мэдүүлгээ өгч, шийдвэрийг холбогдох байгууллага гаргана.', 'The applicant submits; the authority decides.', '신청인이 제출하며 결정은 해당 기관이 내립니다.') }),
+    ],
+    faq: [
+      item('q1', { title: t('Та нар элчин сайдын яамны төлөөлөгч мөн үү?', 'Are you an embassy representative?', '대사관 대행기관인가요?'), text: t('Үгүй. EZ-VISA & TOUR нь элчин сайдын яам, засгийн газрын албан ёсны төлөөлөгч биш, бичиг баримтын зөвлөгөө, дэмжлэг үзүүлдэг.', 'No. EZ-VISA & TOUR is not an official embassy or government representative; we provide document advice and support.', '아닙니다. EZ-VISA & TOUR는 대사관이나 정부의 공식 대행기관이 아니며 서류 상담과 지원을 제공합니다.') }),
+      item('q2', { title: t('Виз гарахыг баталгаажуулах уу?', 'Do you guarantee approval?', '비자 발급을 보장하나요?'), text: t('Үгүй. Визийн шийдвэрийг зөвхөн холбогдох элчин сайдын яам, консулын газар гаргана.', 'No. Only the relevant embassy or consulate decides on a visa.', '아닙니다. 비자 결정은 해당 대사관·영사관만 내립니다.') }),
+      item('q3', { title: t('Үнэ, хугацааг хэрхэн мэдэх вэ?', 'How do I find out fees and timing?', '비용과 소요 기간은 어떻게 알 수 있나요?'), text: t('Хүсэлт тус бүрээр ялгаатай тул бидэнтэй холбогдож лавлана уу.', 'They differ by request, so please contact us.', '요청마다 다르므로 문의해 주세요.') }),
+    ],
+    timeline: [
+      item('t2016a', { date: '2016', tag: pastTag, title: t('Орчуулга, визийн материал', 'Translation and visa documents', '비자 서류 및 번역'), text: t('Бичиг баримтын орчуулга, визийн материалтай холбоотой үйлчилгээг өргөжүүлсэн.', 'Expanded document translation and visa-document services.', '비자 신청 서류 및 각종 전문 번역 서비스를 제공했습니다.') }),
+      item('t2016b', { date: '2016', tag: pastTag, title: t('Нислэг, буудлын захиалга', 'Flight and hotel booking', '항공권·호텔 예약'), text: t('Нислэг, зочид буудлын захиалгын үйлчилгээг хөгжүүлсэн.', 'Developed flight and hotel booking services.', '항공권 및 호텔 예약 서비스를 제공했습니다.') }),
+    ],
+  },
+  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+};
+
+const gmt: Company = {
+  name: 'Good Morning Tour', logo: '',
+  kicker: t('Аяллын брэнд', 'Tourism brand', '관광 브랜드'),
+  intro: t('Монгол, Солонгосыг холбосон аялал жуулчлал, боловсролын танилцах аяллын хөтөлбөрүүд.', 'Travel and educational programmes connecting Mongolia and Korea.', '몽골과 한국을 잇는 관광 및 교육 탐방 프로그램.'),
+  heroImage: u('1575415868394-e3b78f3e9b3f', 1800), heroAlt: t('Хээр талын гэр бааз', 'Ger camp on the steppe', '초원의 게르 캠프'),
+  aboutText: t(
+    'Good Morning Tour нь Монгол Намшин группийн аялал жуулчлалын брэнд юм. Дотоод, гадаад аялал, сурагчдын их сургууль болон соёлтой танилцах аялал, байгууллагын хэрэгцээнд нийцсэн групп хөтөлбөрүүдийг зохион байгуулдаг.',
+    'Good Morning Tour is the tourism brand of Mongol Namshin Group. It organises domestic and international travel, student campus and cultural visits, and group itineraries tailored for organisations.',
+    'Good Morning Tour는 몽골남신 그룹의 관광 브랜드입니다. 국내외 여행, 학생 대상 대학·문화 탐방, 기관 맞춤형 단체 여행 프로그램을 운영합니다.'),
+  aboutImage: '', notice: E,
+  facts: [
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Аяллын брэнд', 'Tourism brand', '관광 브랜드') }),
+    item('focus', { title: t('Чиглэл', 'Focus', '분야'), text: t('Монгол – Солонгос', 'Mongolia – Korea', '몽골 – 한국') }),
+  ],
+  sections: [
+    sec('about', t('Good Morning Tour-ийн тухай', 'About Good Morning Tour', 'Good Morning Tour 소개')),
+    sec('categories', t('Аяллын төрлүүд', 'Tour categories', '여행 카테고리')),
+    sec('tours', t('Бүртгэл явагдаж буй аяллууд', 'Current tours', '모집 중인 여행'), t('Аяллын хөтөлбөрийн мэдээллээс автоматаар харуулна.', 'Shown automatically from the tour programme list.', '여행 프로그램 목록에서 자동으로 표시됩니다.')),
+    sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스')),
+    sec('timeline', t('Өмнөх үйл ажиллагаа', 'Previous activities', '주요 활동'), T.pastNote),
+    sec('gallery', t('Аяллын зургууд', 'Travel gallery', '여행 갤러리'), T.galleryIntro),
+    sec('contact', T.contact),
+    sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('services', T.services, E, false), sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+  ],
+  items: {
+    ...emptyLists(),
+    about: [
+      item('a1', { title: t('Аялал жуулчлалын үйл ажиллагаа', 'Tourism activities', '관광 사업') }),
+      item('a2', { title: t('Монгол – Солонгосын аяллын хөтөлбөр', 'Mongolia–Korea travel programmes', '몽골–한국 여행 프로그램') }),
+      item('a3', { visible: false, title: t('Олон хэлний мэргэжлийн хөтөч', 'Professional multilingual guides', '전문 다국어 가이드') }),
+    ],
+    categories: [
+      item('mongolia', { icon: 'map', title: t('Монголын аялал', 'Mongolia travel', '몽골 여행'), text: t('Дотоодын аялал.', 'Domestic travel in Mongolia.', '몽골 국내 여행.') }),
+      item('korea-edu', { icon: 'school', active: true, title: t('Солонгос дахь боловсролын аялал', 'Korea educational tours', '한국 교육 탐방'), text: t('Сурагчдад зориулсан танилцах аялал.', 'Educational visits for students.', '학생 대상 교육 탐방.') }),
+      item('campus', { icon: 'book', active: true, title: t('Их сургуулийн кампусын аялал', 'University campus tours', '대학 캠퍼스 탐방'), text: t('Их сургуулиудын орчинтой танилцах.', 'Visiting university campuses.', '대학 캠퍼스 방문.') }),
+      item('culture', { icon: 'culture', title: t('Соёлын аялал', 'Cultural tours', '문화 탐방'), text: t('Соёлтой танилцах аялал.', 'Cultural visits.', '문화 체험 여행.') }),
+      item('group', { icon: 'group', title: t('Групп хөтөлбөр', 'Group programmes', '단체 프로그램'), text: t('Байгууллага, бүлгийн аялал.', 'Programmes for organisations and groups.', '기관·단체 여행.') }),
+      item('custom', { icon: 'star', title: t('Захиалгат аялал', 'Custom / private tours', '맞춤형 여행'), text: t('Хэрэгцээнд тань нийцүүлсэн хөтөлбөр.', 'Itineraries tailored to your needs.', '요청에 맞춘 일정.') }),
+    ],
+    extras: [
+      item('custom', { icon: 'star', title: t('Захиалгат аяллын зохион байгуулалт', 'Private and custom arrangements', '맞춤형 여행 준비'), text: t('Байгууллагын хэрэгцээнд нийцсэн хөтөлбөр.', 'Itineraries tailored for organisations.', '기관 맞춤형 일정.') }),
+      item('flights', { icon: 'hotel', title: t('Нислэг, буудлын захиалга', 'Flight and accommodation', '항공권·숙소 예약'), text: t('Нислэг, зочид буудлын захиалгад туслах.', 'Help with flights and hotels.', '항공권 및 호텔 예약 지원.') }),
+      item('guide', { visible: false, icon: 'guide', title: t('Мэргэжлийн хөтөч', 'Professional tour guides', '전문 가이드'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+      item('vehicle', { visible: false, icon: 'car', title: t('Тээврийн хэрэгсэл түрээс', 'Vehicle rental', '차량 대여'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+      item('events', { visible: false, icon: 'calendar', title: t('Арга хэмжээний зохион байгуулалт', 'Event logistics', '행사 운영 지원'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
+    ],
+    timeline: [
+      item('t2012', { date: '2012', tag: pastTag, title: t('Монгол дахь аяллын үйл ажиллагаа', 'Travel activity in Mongolia', '몽골 국내 관광 사업'), text: t('Монгол дахь аяллын чиглэлийн үйл ажиллагааг өргөжүүлсэн тухай компанийн танилцуулгад дурдсан.', 'The company profile notes the expansion of travel activity in Mongolia.', '회사 소개서에 몽골 국내 관광 관련 사업 확대가 기재되어 있습니다.') }),
+      item('t2023', { date: '2023', tag: pastTag, title: t('Бизнес төлөөлөгчид, Сөүл хотын аялал', 'Business delegation and Seoul city tour', '비즈니스 바이어 및 서울 시내관광'), text: t('Бизнес уулзалт, худалдааны төлөөлөгчид болон Сөүл хотын аяллын хөтөлбөрт дэмжлэг үзүүлсэн.', 'Supported business meetings, a trade delegation and a Seoul city tour programme.', '비즈니스 바이어 섭외 및 서울 시내관광 프로그램을 연계했습니다.') }),
+      item('t2024', { date: '2024', tag: pastTag, title: t('Эмнэлгийн аяллын танилцуулга', 'Medical tourism promotion', '의료관광 홍보 설명회'), text: t('Эмнэлгийн аяллын сурталчилгааны танилцуулга, олон улсын бизнес форумд хамтран ажилласан.', 'Cooperated on a medical tourism briefing and an international business forum.', '의료관광 홍보 설명회 및 국제 비즈니스 포럼에 협력했습니다.') }),
+    ],
+  },
+  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+};
+
+export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct, balida, ezvisa, gmt };
+
+// ---------- sanitizer (server validation and every read) ----------
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : {});
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[<>]/g, '').slice(0, max).trim() : '');
+const tri = (v: unknown, max: number, fb: Tri = E): Tri => { const o = obj(v); return v === undefined ? fb : { mn: str(o.mn, max), en: str(o.en, max), ko: str(o.ko, max) }; };
+const img = (v: unknown) => (isSafeImage(v) ? v : '');
+const href = (v: unknown) => (typeof v === 'string' && isSafeHref(v.trim()) ? v.trim() : '');
+const ID_RE = /^[\w-]{1,40}$/;
+const MAX_ITEMS = 40;
+
+function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
+  const o = obj(v);
+  let id = typeof o.id === 'string' && ID_RE.test(o.id) ? o.id : `item-${i + 1}`;
+  while (seen.has(id)) id = `${id}-x`;
+  seen.add(id);
+  return {
+    id, visible: o.visible !== false, title: tri(o.title, 200), text: tri(o.text, 2000), image: img(o.image),
+    date: str(o.date, 40), doc: href(o.doc), tag: tri(o.tag, 60),
+    icon: (ICONS as readonly string[]).includes(o.icon as string) ? o.icon as IconName : '', active: o.active === true,
+  };
+}
+const items = (v: unknown, fb: Item[]): Item[] => { if (!Array.isArray(v)) return fb; const seen = new Set<string>(); return v.slice(0, MAX_ITEMS).map((x, i) => sanitizeItem(x, i, seen)); };
+
+export function sanitizeCompany(id: CompanyId, input: unknown): Company {
+  const d = COMPANY_DEFAULTS[id];
+  const o = obj(input);
+  // Section order and visibility: known ids only, each once; any missing section is appended hidden.
+  const seen = new Set<SectionId>();
+  const sections: Section[] = [];
+  for (const s of Array.isArray(o.sections) ? o.sections : d.sections) {
+    const so = obj(s);
+    const sid = so.id as SectionId;
+    if (!(SECTION_IDS as readonly string[]).includes(sid) || seen.has(sid)) continue;
+    seen.add(sid);
+    const def = d.sections.find(x => x.id === sid)!;
+    sections.push({ id: sid, visible: so.visible !== false, title: tri(so.title, 120, def.title), intro: tri(so.intro, 500, def.intro) });
+  }
+  for (const s of d.sections) if (!seen.has(s.id)) sections.push({ ...s, visible: false });
+  const io = obj(o.items);
+  const lists = emptyLists();
+  for (const k of LIST_SECTIONS) lists[k] = items(io[k], d.items[k]);
+  const v = obj(o.venue), so = obj(o.social);
+  const num = (x: unknown) => { const s = str(x, 12); return /^\d{1,6}$/.test(s) ? s : ''; };
+  const phone = (x: unknown) => { const s = str(x, 40); return /^\+?[\d\s()-]{5,30}$/.test(s) ? s : ''; };
+  const social = (k: 'facebook' | 'instagram') => { const s = str(so[k], 300); return s && isSafeHref(s) && validSocialUrl(k, s) ? s : ''; };
+  const email = str(so.email, 120);
+  return {
+    name: str(o.name, 80) || d.name, logo: img(o.logo), kicker: tri(o.kicker, 120, d.kicker), intro: tri(o.intro, 600, d.intro),
+    heroImage: o.heroImage === undefined ? d.heroImage : img(o.heroImage), heroAlt: tri(o.heroAlt, 160, d.heroAlt),
+    aboutText: tri(o.aboutText, 3000, d.aboutText), aboutImage: o.aboutImage === undefined ? d.aboutImage : img(o.aboutImage),
+    notice: tri(o.notice, 600, d.notice), facts: items(o.facts, d.facts),
+    sections, items: lists,
+    venue: { capacity: num(v.capacity), privateCapacity: num(v.privateCapacity), seating: tri(v.seating, 300), hours: tri(v.hours, 300), address: tri(v.address, 300), phone: phone(v.phone), reservation: str(v.reservation, 200) },
+    social: { facebook: social('facebook'), instagram: social('instagram'), phone: phone(so.phone), email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : '', inquiry: so.inquiry === undefined ? '/contact' : href(so.inquiry) },
+    groupContact: o.groupContact === undefined ? d.groupContact : o.groupContact === true,
+  };
+}
+
+/** Parse a stored record; falls back to the defaults when missing or unreadable. */
+export function readCompany(id: CompanyId, raw: string | undefined | null): Company {
+  if (!raw) return COMPANY_DEFAULTS[id];
+  try { return sanitizeCompany(id, JSON.parse(raw)); } catch { return COMPANY_DEFAULTS[id]; }
+}
+
+/** Server-side check for validateChange: returns the cleaned JSON or null. */
+export function sanitizeCompanyValue(source: string, value: string): string | null {
+  const id = source.slice(COMPANY.length);
+  if (!isCompanyId(id)) return null;
+  try { return JSON.stringify(sanitizeCompany(id, JSON.parse(value))); } catch { return null; }
+}
+
+/** First calendar date in a tour's free-text date ("2026/12/28–01/04", "2027.01.04–08"), or null. */
+export function tourStartDate(date: string): Date | null {
+  const m = /(20\d{2})[./-](\d{1,2})[./-](\d{1,2})/.exec(date || '');
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}

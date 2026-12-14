@@ -135,6 +135,7 @@ export function describeSource(source: string) {
   if (source.startsWith('__MN_LINK_V1__:')) return `Холбоос: ${source.slice(15)}`;
   if (source.startsWith('__MN_TOUR_ITINERARY_V1__:')) return `Аяллын өдрийн хөтөлбөр #${source.slice(25)}`;
   if (source === '__MN_SITE_V1__') return 'Холбоо барих / сошиал тохиргоо';
+  if (source.startsWith('__MN_COMPANY_V1__:')) return `Компанийн хуудас · ${source.slice(18)}`;
   if (source === '__MN_LAYOUT_V1__:breadcrumb') return 'Байрлал: Breadcrumb — бүх хуудас';
   if (source === '__MN_LAYOUT_V1__:director-signature') return 'Байрлал: Захирлын мэндчилгээ — доод бичвэрийн бүлэг';
   if (source === '__MN_GLOBAL_HEADER_LOGO_V1__') return 'Логоны зураг';

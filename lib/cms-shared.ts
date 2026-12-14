@@ -1,6 +1,7 @@
 // Shared CMS contract used by the public renderer, the admin UI and the API.
 // Pure data + validation only: safe to import from client and server code.
 
+import { COMPANY, COMPANY_ROUTE, sanitizeCompanyValue } from './company-content';
 export type Lang = 'mn' | 'en' | 'ko';
 export type Kind = 'text' | 'image' | 'format';
 export const LANGS: Lang[] = ['mn', 'en', 'ko'];
@@ -327,6 +328,11 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
         if (!Array.isArray(ids) || ids.length > 40 || ids.some(x => typeof x !== 'string' || !/^[\w.-]{1,60}$/.test(x))) throw new Error();
         value = JSON.stringify(ids);
       } catch { return { ok: false, error: 'Хэсгийн дараалал буруу.' }; }
+    } else if (src.startsWith(COMPANY)) {
+      if (c.route !== COMPANY_ROUTE || c.lang !== 'mn') return { ok: false, error: 'Компанийн мэдээлэл зөвхөн /services, MN түвшинд хадгалагдана.' };
+      const clean = sanitizeCompanyValue(src, value);
+      if (clean === null) return { ok: false, error: 'Компанийн мэдээлэл буруу.' };
+      value = clean;
     } else if (src.startsWith(LINK)) {
       if (!isSafeHref(value)) return { ok: false, error: 'Холбоосын хаяг зөвшөөрөгдөөгүй (/, #, https://, mailto:, tel:).' };
     } else if (src.startsWith(SECTION)) {

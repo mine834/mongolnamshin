@@ -1,0 +1,227 @@
+'use client';
+// Admin → Компаниуд: editor for the four company detail pages (/services/<slug>).
+// Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
+import { useState, type ReactNode } from 'react';
+import {
+  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, ICONS, LIST_SECTIONS, companyPath, readCompany,
+  type CLang, type Company, type CompanyId, type Item, type ListSection, type Section, type SectionId, type Tri,
+} from '../../../../lib/company-content';
+import { validSocialUrl } from '../../../../lib/cms-shared';
+import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft } from '../cms';
+import { MediaPicker } from '../MediaPicker';
+import { ImageUpload } from '../PageEditor';
+import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
+
+const LABEL: Record<CompanyId, string> = { ogct: 'OGCT LLC', balida: 'BALIDA Casual Pub', ezvisa: 'EZ-VISA & TOUR', gmt: 'Good Morning Tour' };
+const SECTION_LABEL: Record<SectionId, string> = {
+  about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', categories: 'Аяллын төрлүүд',
+  tours: 'Одоогийн аяллууд (автомат)', extras: 'Нэмэлт үйлчилгээ', process: 'Үйлчилгээний алхам', timeline: 'Түүх / timeline',
+  gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
+};
+const ITEM_NAME: Record<ListSection | 'facts', string> = { about: 'Гол чиглэл', services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', facts: 'Тоон мэдээлэл' };
+type Kind = ListSection | 'facts';
+const FIELDS: Record<Kind, ('icon' | 'image' | 'title' | 'text' | 'date' | 'tag' | 'doc' | 'active')[]> = {
+  about: ['title'], services: ['icon', 'image', 'title', 'text'], extras: ['icon', 'image', 'title', 'text'],
+  categories: ['icon', 'image', 'title', 'text', 'active'], process: ['icon', 'title', 'text'],
+  timeline: ['date', 'tag', 'title', 'text', 'image', 'doc'], gallery: ['image', 'title', 'tag'], faq: ['title', 'text'], facts: ['title', 'text'],
+};
+const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag', string>>>> = {
+  gallery: { title: 'Тайлбар (caption)', tag: 'Ангилал (жишээ: Дотоод орчин, Хоол)' }, faq: { title: 'Асуулт', text: 'Хариулт' },
+  facts: { title: 'Нэр (жишээ: Байгуулагдсан)', text: 'Утга (жишээ: 2014)' }, timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
+};
+const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
+const emptyTri = (): Tri => ({ mn: '', en: '', ko: '' });
+const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false });
+const move = <T,>(list: T[], i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; };
+const missing = (v: Tri) => (['mn', 'en', 'ko'] as CLang[]).filter(l => !v[l].trim()).map(l => l.toUpperCase());
+
+function TriField({ label, value, lang, onChange, area, hint }: { label: string; value: Tri; lang: CLang; onChange: (v: Tri) => void; area?: boolean; hint?: string }) {
+  const empty = missing(value);
+  const h = [hint, value.mn && empty.length && empty.length < 3 ? `Орчуулга дутуу: ${empty.join(', ')}` : ''].filter(Boolean).join(' · ');
+  return <Field label={`${label} · ${lang.toUpperCase()}`} hint={h || undefined}>
+    {area ? <textarea rows={4} value={value[lang]} onChange={e => onChange({ ...value, [lang]: e.target.value })} />
+      : <input value={value[lang]} onChange={e => onChange({ ...value, [lang]: e.target.value })} />}
+  </Field>;
+}
+
+function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
+  const [picker, setPicker] = useState(false);
+  return <Field label={label} hint={hint}>
+    <div className="mna-stack" style={{ gap: 8 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {value ? <img className="mna-img-preview" src={value} alt="" /> : <span className="mna-small mna-muted">Зураг байхгүй</span>}
+      <input type="url" placeholder="https://…" value={value} onChange={e => onChange(e.target.value.trim())} />
+      <div className="mna-actions">
+        <button type="button" className="mna-btn small" onClick={() => setPicker(true)}>{Icon.media}Зургийн сангаас</button>
+        {value && <button type="button" className="mna-btn small ghost" onClick={() => onChange('')}>{Icon.trash}Арилгах</button>}
+      </div>
+      <ImageUpload allLangs onUploaded={onChange} />
+    </div>
+    {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { onChange(url); setPicker(false); }} />}
+  </Field>;
+}
+
+function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[]; lang: CLang; onChange: (v: Item[]) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const f = FIELDS[kind];
+  const set = (i: number, patch: Partial<Item>) => onChange(items.map((x, k) => (k === i ? { ...x, ...patch } : x)));
+  return <div className="mna-stack" style={{ gap: 8 }}>
+    {items.length === 0 && <p className="mna-small mna-muted">Одоогоор хоосон. Хоосон хэсэг сайт дээр харагдахгүй.</p>}
+    {items.map((it, i) => {
+      const isOpen = open === it.id;
+      const title = it.title[lang] || it.title.mn || (it.image ? 'Зураг' : '(нэргүй)');
+      return <div key={it.id} className="mna-card" style={{ padding: 10, opacity: it.visible ? 1 : .6 }}>
+        <div className="mna-row" style={{ gap: 6, alignItems: 'center' }}>
+          <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : it.id)} aria-expanded={isOpen}>
+            {i + 1}. {it.date ? `${it.date} · ` : ''}{title}{!it.visible && <span className="mna-pill bad" style={{ marginLeft: 6 }}>нуусан</span>}{it.active && <span className="mna-pill ok" style={{ marginLeft: 6 }}>идэвхтэй</span>}
+          </button>
+          <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}>{Icon.up}</button>
+          <button type="button" className="mna-btn small ghost" title="Доош" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}>{Icon.down}</button>
+          <button type="button" className="mna-btn small ghost" title={it.visible ? 'Нуух' : 'Харуулах'} onClick={() => set(i, { visible: !it.visible })}>{it.visible ? Icon.eye : Icon.eyeOff}</button>
+          <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>
+        </div>
+        {isOpen && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
+          {f.includes('date') && <Field label="Он, огноо" hint="Жишээ: 2014, 2015–2018, 2016 оноос"><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
+          {f.includes('title') && <TriField label={FIELD_LABEL[kind]?.title || 'Гарчиг'} value={it.title} lang={lang} onChange={v => set(i, { title: v })} />}
+          {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={it.text} lang={lang} area={kind !== 'facts'} onChange={v => set(i, { text: v })} />}
+          {f.includes('tag') && <TriField label={FIELD_LABEL[kind]?.tag || 'Шошго'} value={it.tag} lang={lang} onChange={v => set(i, { tag: v })} />}
+          {f.includes('icon') && <Field label="Дүрс (icon)" hint="Зураг оруулбал дүрсний оронд зураг харагдана."><select value={it.icon} onChange={e => set(i, { icon: e.target.value as Item['icon'] })}><option value="">—</option>{ICONS.map(n => <option key={n} value={n}>{n}</option>)}</select></Field>}
+          {f.includes('image') && <ImageField label={kind === 'gallery' ? 'Зураг (бодит компанийн зураг)' : 'Зураг (заавал биш)'} value={it.image} onChange={v => set(i, { image: v })} />}
+          {f.includes('doc') && <Field label="Холбогдох баримт (заавал биш)" hint="https://… эсвэл /… холбоос"><input value={it.doc} onChange={e => set(i, { doc: e.target.value.trim() })} /></Field>}
+          {f.includes('active') && <label className="mna-row mna-small"><input type="checkbox" checked={it.active} onChange={e => set(i, { active: e.target.checked })} />Одоо бүртгэж буй (бодит аялал байгаа үед л идэвхжүүлнэ)</label>}
+        </div>}
+      </div>;
+    })}
+    <button type="button" className="mna-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => { const it = newItem(); onChange([...items, it]); setOpen(it.id); }}>{Icon.plus}{ITEM_NAME[kind]} нэмэх</button>
+  </div>;
+}
+
+export default function CompaniesAdmin() {
+  const draft = useCmsDraft('companies');
+  const [id, setId] = useState<CompanyId>('ogct');
+  const [sel, setSel] = useState<'basic' | SectionId>('basic');
+  const [lang, setLang] = useState<CLang>('mn');
+  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [reload, setReload] = useState(0);
+  const [history, setHistory] = useState(false);
+  const [showLeft, setShowLeft] = useState(false);
+  // Raw form values while typing (the server trims and validates on save); reset when the draft reloads.
+  const [forms, setForms] = useState<Partial<Record<CompanyId, Company>>>({});
+  const [formRows, setFormRows] = useState(draft.rows);
+  if (formRows !== draft.rows) { setFormRows(draft.rows); setForms({}); }
+  const c: Company = forms[id] ?? readCompany(id, draft.value(ref(id)));
+  const update = (patch: Partial<Company>) => {
+    const next = { ...c, ...patch };
+    setForms(f => ({ ...f, [id]: next }));
+    draft.set(ref(id), JSON.stringify(next) === JSON.stringify(COMPANY_DEFAULTS[id]) ? null : JSON.stringify(next));
+  };
+  const setSection = (sid: SectionId, patch: Partial<Section>) => update({ sections: c.sections.map(s => (s.id === sid ? { ...s, ...patch } : s)) });
+  const section = sel === 'basic' ? null : c.sections.find(s => s.id === sel) || null;
+  const sIndex = section ? c.sections.indexOf(section) : -1;
+  const counts: Record<string, number> = Object.fromEntries(LIST_SECTIONS.map(k => [k, c.items[k].filter(i => i.visible).length]));
+
+  let inspector: ReactNode;
+  if (!section) {
+    inspector = <>
+      <h3>Hero ба үндсэн мэдээлэл</h3>
+      <Field label="Компанийн нэр" hint="Бүх хэл дээр ижил."><input value={c.name} maxLength={80} onChange={e => update({ name: e.target.value })} /></Field>
+      <ImageField label="Албан ёсны лого" value={c.logo} onChange={v => update({ logo: v })} hint="Зөвхөн албан ёсны лого оруулна. Хоосон бол нэр бичвэрээр харагдана." />
+      <TriField label="Дээд шошго" value={c.kicker} lang={lang} onChange={v => update({ kicker: v })} />
+      <TriField label="Товч танилцуулга" value={c.intro} lang={lang} area onChange={v => update({ intro: v })} />
+      <ImageField label="Hero зураг" value={c.heroImage} onChange={v => update({ heroImage: v })} />
+      <TriField label="Hero зургийн тайлбар (alt)" value={c.heroAlt} lang={lang} onChange={v => update({ heroAlt: v })} />
+      <div className="mna-sep" />
+      <h3>Танилцуулгын хэсэг</h3>
+      <TriField label="Танилцуулга бичвэр" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} />
+      <ImageField label="Танилцуулгын зураг" value={c.aboutImage} onChange={v => update({ aboutImage: v })} />
+      <TriField label="Анхааруулга / тайлбар" value={c.notice} lang={lang} area onChange={v => update({ notice: v })} hint="Хоосон бол харагдахгүй." />
+      <h3 style={{ marginTop: 6 }}>Тоон мэдээлэл (баримт)</h3>
+      <ItemsEditor kind="facts" items={c.facts} lang={lang} onChange={v => update({ facts: v })} />
+    </>;
+  } else {
+    const list = (LIST_SECTIONS as readonly string[]).includes(section.id) ? section.id as ListSection : null;
+    const v = c.venue, so = c.social;
+    const socialWarn = (k: 'facebook' | 'instagram') => (so[k] && !validSocialUrl(k, so[k]) ? `${k === 'facebook' ? 'facebook.com' : 'instagram.com'} хаяг байх ёстой — хадгалахад хасагдана.` : undefined);
+    inspector = <>
+      <div className="mna-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ margin: 0 }}>{SECTION_LABEL[section.id]}</h3>
+        <div className="mna-actions">
+          <button type="button" className="mna-btn small ghost" title="Дээш" disabled={sIndex === 0} onClick={() => update({ sections: move(c.sections, sIndex, -1) })}>{Icon.up}</button>
+          <button type="button" className="mna-btn small ghost" title="Доош" disabled={sIndex === c.sections.length - 1} onClick={() => update({ sections: move(c.sections, sIndex, 1) })}>{Icon.down}</button>
+        </div>
+      </div>
+      <label className="mna-row mna-small"><input type="checkbox" checked={section.visible} onChange={e => setSection(section.id, { visible: e.target.checked })} />Сайт дээр харуулах</label>
+      <TriField label="Хэсгийн гарчиг" value={section.title} lang={lang} onChange={t => setSection(section.id, { title: t })} />
+      <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
+      {section.id === 'about' && <Notice kind="info">Танилцуулгын бичвэр, зураг, тоон мэдээллийг “Hero ба үндсэн мэдээлэл”-ээс засна.</Notice>}
+      {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
+      {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
+      {section.id === 'venue' && <>
+        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй.</Notice>
+        <div className="mna-grid mna-grid-2">
+          <Field label="Дээд багтаамж (хүн)"><input inputMode="numeric" value={v.capacity} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/\D/g, '') } })} /></Field>
+          <Field label="Хаалттай арга хэмжээ (хүн)"><input inputMode="numeric" value={v.privateCapacity} onChange={e => update({ venue: { ...v, privateCapacity: e.target.value.replace(/\D/g, '') } })} /></Field>
+        </div>
+        <TriField label="Суудлын мэдээлэл" value={v.seating} lang={lang} onChange={t => update({ venue: { ...v, seating: t } })} />
+        <TriField label="Цагийн хуваарь" value={v.hours} lang={lang} onChange={t => update({ venue: { ...v, hours: t } })} />
+        <TriField label="Хаяг" value={v.address} lang={lang} onChange={t => update({ venue: { ...v, address: t } })} />
+        <Field label="Утас"><input value={v.phone} onChange={e => update({ venue: { ...v, phone: e.target.value } })} /></Field>
+        <Field label="Захиалгын холбоо барих" hint="Нэр, утас эсвэл тайлбар"><input value={v.reservation} maxLength={200} onChange={e => update({ venue: { ...v, reservation: e.target.value } })} /></Field>
+      </>}
+      {section.id === 'contact' && <>
+        <Field label="Facebook (https://facebook.com/…)" hint={socialWarn('facebook') || 'Хоосон бол дүрс харагдахгүй (эсвэл группийн Facebook).'}><input value={so.facebook} onChange={e => update({ social: { ...so, facebook: e.target.value.trim() } })} /></Field>
+        <Field label="Instagram (https://instagram.com/…)" hint={socialWarn('instagram')}><input value={so.instagram} onChange={e => update({ social: { ...so, instagram: e.target.value.trim() } })} /></Field>
+        <div className="mna-grid mna-grid-2">
+          <Field label="Утас"><input value={so.phone} onChange={e => update({ social: { ...so, phone: e.target.value } })} /></Field>
+          <Field label="И-мэйл"><input value={so.email} onChange={e => update({ social: { ...so, email: e.target.value.trim() } })} /></Field>
+        </div>
+        <Field label="“Хүсэлт илгээх” товчны холбоос" hint="Жишээ: /contact. Хоосон бол товч харагдахгүй."><input value={so.inquiry} onChange={e => update({ social: { ...so, inquiry: e.target.value.trim() } })} /></Field>
+        <label className="mna-row mna-small"><input type="checkbox" checked={c.groupContact} onChange={e => update({ groupContact: e.target.checked })} />Өөрийн мэдээлэл хоосон үед Монгол Намшин группийн утас, и-мэйл, сошиалыг (группийнх гэж тэмдэглэн) харуулах</label>
+      </>}
+      {list && <><div className="mna-sep" /><h3>{ITEM_NAME[list]}ууд ({c.items[list].length})</h3>
+        <ItemsEditor key={`${id}-${list}`} kind={list} items={c.items[list]} lang={lang} onChange={items => update({ items: { ...c.items, [list]: items } })} /></>}
+    </>;
+  }
+
+  return <div className={`mna-editor${showLeft ? ' show-left' : ''}`}>
+    <aside className="mna-editor-left" aria-label="Компани ба хэсгүүд">
+      <div className="mna-tree-label">Компаниуд</div>
+      <div className="mna-tree">{COMPANY_IDS.map(x => <button key={x} type="button" className={`mna-tree-page${x === id ? ' is-active' : ''}`} onClick={() => { setId(x); setSel('basic'); setShowLeft(false); }}>
+        {LABEL[x]}{draft.isChanged(ref(x)) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{companyPath(x)}</span></button>)}</div>
+      <div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
+      <div className="mna-sections">
+        <button type="button" className={`mna-section-btn${sel === 'basic' ? ' is-active' : ''}`} onClick={() => { setSel('basic'); setShowLeft(false); }}><span className="num">★</span><span className="grow">Hero ба үндсэн мэдээлэл</span></button>
+        {c.sections.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel === s.id ? ' is-active' : ''}${s.visible ? '' : ' is-hidden'}`} onClick={() => { setSel(s.id); setShowLeft(false); }}>
+          <span className="num">{i + 1}</span><span className="grow">{SECTION_LABEL[s.id]}{s.id in counts ? ` (${counts[s.id]})` : ''}</span>
+          {!s.visible && <span className="mna-pill bad">нуусан</span>}
+        </button>)}
+      </div>
+    </aside>
+    <section className="mna-editor-center">
+      <div className="mna-toolbar">
+        <button type="button" className="mna-btn small mna-show-md" onClick={() => setShowLeft(v => !v)}>☰ Хэсгүүд</button>
+        <LangTabs value={lang} onChange={setLang} />
+        <div className="mna-tabs" aria-label="Төхөөрөмж">
+          <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')} title="Desktop">{Icon.monitor}</button>
+          <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
+        </div>
+        <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
+        <a className="mna-btn small ghost" href={companyPath(id)} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
+        <span className="mna-top-spacer" style={{ flex: 1 }} />
+        <PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} />
+      </div>
+      {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
+      <PreviewFrame path={companyPath(id)} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} reloadKey={reload} />
+    </section>
+    <aside className="mna-editor-right" aria-label="Засварлагч">
+      <div className="mna-inspector">
+        {!draft.rows ? <Spinner label="Ачааллаж байна…" /> : <>
+          <p className="mna-small mna-muted" style={{ margin: 0 }}>{LABEL[id]} · бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</p>
+          {inspector}
+          <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
+        </>}
+      </div>
+    </aside>
+    {history && <HistoryDialog scope="companies" onClose={() => setHistory(false)} onRestored={() => void draft.load()} />}
+  </div>;
+}
