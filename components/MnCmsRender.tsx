@@ -2,7 +2,7 @@
 
 import React, { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CmsInitialData, PublicCmsRecord } from '../app/cms-initial';
-import { CMS_ROUTES, HIDDEN, LINK, LOGO, LOGO_TEXT, RICH, SECTION_ORDER, STYLE, isSafeHref } from '../lib/cms-shared';
+import { CMS_ROUTES, HIDDEN, LINK, LOGO, LOGO_TEXT, RICH, SECTION_ORDER, STYLE, isSafeHref, isSafeImage } from '../lib/cms-shared';
 
 type Language = 'mn' | 'en' | 'ko';
 type CmsKind = 'text' | 'image' | 'format';
@@ -36,6 +36,7 @@ export function CmsDataProvider({ data, children }: { data: CmsInitialData; chil
       if (msg?.type === 'mn-cms-preview') setPreview(sanitizePreview(msg.data));
     };
     window.addEventListener('message', onMessage);
+    document.documentElement.dataset.mnCmsPreview = '1'; // lets page CSS keep every element pickable in the editor
     window.parent.postMessage({ type: 'mn-cms-preview-ready', path: location.pathname }, location.origin);
     return () => window.removeEventListener('message', onMessage);
   }, []);
@@ -268,4 +269,19 @@ export function CmsSubtree({ children, route }: { children: ReactNode; route?: s
   const scope = useContext(ScopeContext);
   if (!scope) return <>{children}</>;
   return <RenderTree route={route ?? scope.route} lang={scope.lang}>{children}</RenderTree>;
+}
+
+/**
+ * Image chosen in the CMS for a stable image ID (kind=image, source=key) on the surrounding CmsTree's route and language.
+ * Render the element with data-mn-cms-image-key={key} so the admin page editor lists it under that ID.
+ * custom=false means no record: show the code default (or nothing, for optional slots such as logos).
+ */
+export function useCmsImage(key: string, fallback = ''): { src: string; hidden: boolean; custom: boolean } {
+  const data = useContext(DataContext);
+  const scope = useContext(ScopeContext);
+  if (!scope) return { src: fallback, hidden: false, custom: false };
+  const rec = latest((data[scope.lang] || []).filter(r => r.route === scope.route), 'image', key);
+  if (rec?.value === HIDDEN) return { src: '', hidden: true, custom: true };
+  if (rec && isSafeImage(rec.value)) return { src: rec.value, hidden: false, custom: true };
+  return { src: fallback, hidden: false, custom: false };
 }

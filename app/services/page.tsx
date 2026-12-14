@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useLayoutOffset } from "../../components/MnDesignStyle";
 import Link from "next/link";
 import { CmsTree } from "../../components/MnCmsRender";
@@ -80,6 +80,13 @@ const businesses: Business[] = [
 export default function Services() {
   const [lang, setLang] = useLang();
   const [selected, setSelected] = useState("all");
+  // Homepage company cards link here as /services#<id>; open that company after hydration (same first HTML).
+  useEffect(() => {
+    const pickHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (businesses.some(b => b.id === id)) setSelected(id); };
+    pickHash();
+    window.addEventListener("hashchange", pickHash);
+    return () => window.removeEventListener("hashchange", pickHash);
+  }, []);
   const crumbX = useLayoutOffset("breadcrumb").x;
   const shown = selected === "all" ? businesses : businesses.filter(item => item.id === selected);
   return (

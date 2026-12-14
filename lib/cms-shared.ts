@@ -44,9 +44,9 @@ export type PageDef = { path: string; record: CmsRoute; label: string; parent?: 
 export const PAGES: PageDef[] = [
   { path: '/', record: '/', label: 'Нүүр хуудас', sections: [
     { id: 'home.hero', label: 'Hero / нүүр баннер' },
-    { id: 'home.featured', label: 'Онцлох хөтөлбөр', reorder: true },
-    { id: 'home.services', label: 'Үйл ажиллагааны чиглэл', reorder: true },
-    { id: 'home.numbers', label: 'Тоон үзүүлэлт', reorder: true },
+    { id: 'home.companies', label: 'Группийн компаниуд' },
+    { id: 'home.about', label: 'Монгол Намшин ХХК' },
+    { id: 'home.news', label: 'Мэдээ, мэдээлэл' },
   ] },
   { path: '/about', record: '/about', label: 'Бидний тухай', sections: [
     { id: 'about.hero', label: 'Хуудасны толгой' },

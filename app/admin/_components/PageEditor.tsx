@@ -44,14 +44,23 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
       const hidden = Boolean(el.querySelector(':scope > [data-mn-cms-id][hidden]'));
       items.push({ uid: 't:' + key, kind: 'text', source: key, stable: true, shared, label: key, text: norm(directText(el)), tag: el.tagName.toLowerCase(), href: el.tagName === 'A' ? el.getAttribute('href') || '' : undefined, hidden });
     }
+    // Images with a stable ID: edited by that ID (same picture in every language unless chosen otherwise).
+    for (const el of Array.from(sec.querySelectorAll<HTMLElement>('[data-mn-cms-image-key]'))) {
+      const key = el.dataset.mnCmsImageKey || '';
+      if (!key || !owns(el) || seen.has('i:' + key)) continue;
+      seen.add('i:' + key);
+      const shown = el instanceof HTMLImageElement ? el.getAttribute('src') || '' : urlFrom(el.style.backgroundImage || '');
+      items.push({ uid: 'i:' + key, kind: 'image', source: key, stable: true, shared, label: el.dataset.mnCmsImageLabel || key, text: shown, tag: 'img', hidden: false });
+    }
     const images: [string, string][] = [];
     for (const img of Array.from(sec.querySelectorAll<HTMLImageElement>('img'))) {
-      if (!owns(img) || img.classList.contains('mn-cms-logo-image')) continue;
+      // data-mn-cms-no-image-edit: pictures managed on another screen (e.g. news thumbnails → News).
+      if (!owns(img) || img.classList.contains('mn-cms-logo-image') || img.closest('[data-mn-cms-image-key],[data-mn-cms-no-image-edit]')) continue;
       images.push([img.dataset.mnCmsImage || img.getAttribute('src') || '', img.alt || 'Зураг']);
     }
     for (const el of [sec, ...Array.from(sec.querySelectorAll<HTMLElement>('[style*="background-image"]'))]) {
       const raw = urlFrom(el.dataset.mnCmsBg || el.style.backgroundImage || '');
-      if (raw && owns(el) && !el.closest('[data-mn-hero-layer]')) images.push([raw, 'Дэвсгэр зураг']);
+      if (raw && owns(el) && !el.closest('[data-mn-hero-layer],[data-mn-cms-image-key]')) images.push([raw, 'Дэвсгэр зураг']);
     }
     for (const [src, alt] of images) {
       if (!src || src.startsWith('data:') || seen.has('i:' + src)) continue;
@@ -230,10 +239,13 @@ function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; pa
   }
 
   if (item.kind === 'image') {
-    const value = current && current !== HIDDEN ? current : item.source;
+    const keyed = !/^(https?:|\/)/.test(item.source); // stable image ID rather than a picture URL
+    const original = keyed ? item.text : item.source;
+    const value = current && current !== HIDDEN ? current : original;
     return <div className="mna-stack">
-      <img className="mna-img-preview" src={value} alt="" />
-      <Field label="Зургийн хаяг (URL)"><input type="url" value={current && current !== HIDDEN ? current : ''} placeholder={item.source} onChange={e => setImage(e.target.value.trim() || null)} /></Field>
+      {keyed && <span className="mna-pill ok" title={item.source} style={{ alignSelf: 'flex-start' }}>Тогтмол ID · {item.label}</span>}
+      {value ? <img className="mna-img-preview" src={value} alt="" /> : <Notice kind="info">Одоогоор зураг байхгүй (жишээ нь лого оруулаагүй). Доороос сонгож оруулна уу.</Notice>}
+      <Field label="Зургийн хаяг (URL)"><input type="url" value={current && current !== HIDDEN ? current : ''} placeholder={original} onChange={e => setImage(e.target.value.trim() || null)} /></Field>
       {current && current !== HIDDEN && !isSafeImage(current) && <Notice kind="warn">https:// эсвэл /зураг.jpg хэлбэрийн хаяг оруулна уу.</Notice>}
       <div className="mna-row">
         <button type="button" className="mna-btn primary small" onClick={() => setPicker(true)}>{Icon.media}Зургийн сангаас</button>
@@ -384,7 +396,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
     if (!sel.section) return;
     let el: HTMLElement | null = doc.querySelector(`[data-mn-section="${CSS.escape(sel.section)}"]`);
     if (item?.kind === 'text' && item.stable) el = doc.querySelector(`[data-mn-section="${CSS.escape(sel.section)}"] [data-mn-cms-key="${CSS.escape(item.source)}"]`) || el;
-    if (item?.kind === 'image') el = Array.from(doc.querySelectorAll<HTMLImageElement>('img')).find(i => (i.dataset.mnCmsImage || i.getAttribute('src')) === item.source) || el;
+    if (item?.kind === 'image') el = doc.querySelector<HTMLElement>(`[data-mn-cms-image-key="${CSS.escape(item.source)}"]`) || Array.from(doc.querySelectorAll<HTMLImageElement>('img')).find(i => (i.dataset.mnCmsImage || i.getAttribute('src')) === item.source) || el;
     if (el) { el.style.outline = '2px solid #20347f'; el.setAttribute('data-mna-outline', '1'); }
   }, [sel, item, sections]);
 
@@ -400,7 +412,9 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
     if (target.closest('[data-mn-hero-layer]')) { setSel({ section: sid }); return; }
     const keyed = target.closest<HTMLElement>('[data-mn-cms-key]');
     let uid = '';
+    const keyedImage = target.closest<HTMLElement>('[data-mn-cms-image-key]');
     if (keyed && keyed.closest('[data-mn-section]') === sec) uid = 't:' + keyed.dataset.mnCmsKey;
+    else if (keyedImage && keyedImage.closest('[data-mn-section]') === sec) uid = 'i:' + keyedImage.dataset.mnCmsImageKey;
     else if (target.closest('img')) { const img = target.closest('img')!; uid = 'i:' + (img.dataset.mnCmsImage || img.getAttribute('src')); }
     else {
       const rendered = target.closest<HTMLElement>('[data-mn-cms-rendered]');
@@ -500,7 +514,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
               {section.items.map(i => {
                 const changed = draft.isChanged({ route: i.shared ? '/' : page.record, lang, kind: i.kind, source: i.source }) || (i.kind === 'image' && draft.isChanged({ route: i.shared ? '/' : page.record, lang: 'mn', kind: 'image', source: i.source }));
                 return <button key={i.uid} type="button" className={`mna-el${changed ? ' changed' : ''}`} onClick={() => setSel({ section: section.id, item: i.uid })}>
-                  {i.kind === 'image' ? <img src={i.source} alt="" /> : <span className="tag">{i.tag}</span>}
+                  {i.kind === 'image' ? (i.text || i.source).startsWith('http') || (i.text || i.source).startsWith('/') ? <img src={i.text || i.source} alt="" /> : <span className="tag">img</span> : <span className="tag">{i.tag}</span>}
                   <span className="txt">{i.hidden ? '(нуусан) ' : ''}{i.kind === 'image' ? i.label : i.text || i.source}</span>
                 </button>;
               })}
