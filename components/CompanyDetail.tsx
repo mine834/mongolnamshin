@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCmsData } from './MnCmsRender';
 import { useLayoutOffset } from './MnDesignStyle';
-import BalidaMenu from './BalidaMenu';
 import { Shell, useLang, type Lang } from './site';
 import {
   COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
   type Company, type CompanyId, type IconName, type Item, type Section, type Tri,
 } from '../lib/company-content';
 import bundledTours from '../data/tours.json';
+import { BALIDA_MENU_PATH } from '../lib/menu-content';
 import { tourMeta } from '../lib/tour-meta';
 import '../app/services/company.css';
 
@@ -22,6 +22,7 @@ const UI = {
   home: { mn: 'Нүүр', en: 'Home', ko: '홈' },
   business: { mn: 'Үйл ажиллагаа', en: 'Business Areas', ko: '사업 분야' },
   contact: { mn: 'Холбоо барих', en: 'Contact us', ko: '문의하기' },
+  viewMenu: { mn: 'Меню үзэх', en: 'View Menu', ko: '메뉴 보기' },
   more: { mn: 'Дэлгэрэнгүй', en: 'Details', ko: '자세히' },
   doc: { mn: 'Баримт бичиг', en: 'Document', ko: '관련 문서' },
   available: { mn: 'Бүртгэл явагдаж байна', en: 'Now enrolling', ko: '모집 중' },
@@ -128,8 +129,7 @@ export type CompanyAction = { href: string; label: string; ghost?: boolean };
  * followed by the company's visible sections in their saved order. Used by the detail pages and the Business Areas
  * overview, so both always look the same. Render it inside an element with class "mnc".
  */
-/** `withMenu`: BALIDA's digital menu section — shown on the detail page only, not in the Business Areas overview. */
-export function CompanyView({ c, lang, actions, crumbCurrent, withMenu }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean; withMenu?: boolean }) {
+export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean }) {
   const crumbX = useLayoutOffset('breadcrumb').x; // shared CMS breadcrumb offset, same as the inner pages
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
@@ -169,8 +169,6 @@ export function CompanyView({ c, lang, actions, crumbCurrent, withMenu }: { c: C
         if (!filled.length) return null;
         return <Block key={s.id} s={s} lang={lang}><dl className="mnc-venue">{filled.map(([icon, label, value]) => <div key={label}><span className="mnc-ic"><CIcon name={icon} /></span><dt>{label}</dt><dd>{label === u(lang, 'phone') ? <a href={`tel:${value.replace(/[^\d+]/g, '')}`}>{value}</a> : value}</dd></div>)}</dl></Block>;
       }
-      case 'menu':
-        return <Block key={s.id} s={s} lang={lang}><BalidaMenu lang={lang} /></Block>;
       case 'services': case 'extras':
         if (!list.length) return null;
         return <Block key={s.id} s={s} lang={lang} tone={s.id === 'services' ? 'soft' : undefined}><div className="mnc-cards" data-n={Math.min(list.length, 9)}>{list.map(i => <article key={i.id} className={`mnc-card${i.image ? ' has-image' : ''}`}>
@@ -269,7 +267,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent, withMenu }: { c: C
         {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
       </div>
     </section>
-    {c.sections.filter(s => s.visible && (withMenu || s.id !== 'menu')).map(sectionView)}
+    {c.sections.filter(s => s.visible).map(sectionView)}
   </>;
 }
 
@@ -281,7 +279,8 @@ export default function CompanyDetail({ id }: { id: CompanyId }) {
   const others = COMPANY_IDS.filter(x => x !== id);
   return <Shell lang={lang} setLang={setLang} active={2}>
     <main className="mnc" data-company={id}>
-      <CompanyView c={c} lang={lang} withMenu />
+      {/* BALIDA: the digital menu has its own page; the detail page only links to it. */}
+      <CompanyView c={c} lang={lang} actions={id === 'balida' ? [{ href: BALIDA_MENU_PATH, label: u(lang, 'viewMenu') }, { href: '#mnc-contact', label: u(lang, 'contact'), ghost: true }] : undefined} />
       <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
         <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
       </nav>

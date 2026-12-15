@@ -13,7 +13,7 @@ import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft } from '../cms';
 import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
 import { ImageField, TriField, move } from './Companies';
 
-const PATH = '/services/balida';
+const PATH = '/services/balida/menu';
 const SCOPE = 'balida-menu';
 const GROUP_LABEL: Record<MenuGroup, string> = { food: 'Хоол', alcohol: 'Согтууруулах ундаа (21+)', drinks: 'Ундаа' };
 const indexRef = { route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: MENU_INDEX };
@@ -76,7 +76,7 @@ function ItemsEditor({ items, lang, pages, onChange }: { items: MenuItem[]; lang
           <TriField label="Тайлбар (заавал биш)" value={it.desc} lang={lang} area onChange={v => set(n, { desc: v })} hint="Зөвхөн баталгаатай мэдээлэл. Хоосон бол харагдахгүй." />
           <PricesEditor prices={it.prices} onChange={v => set(n, { prices: v })} />
           <ImageField label="Зураг (заавал биш)" value={it.image} onChange={v => set(n, { image: v })} hint="Тухайн хоолны бодит зураг. Зураггүй бол бичвэртэй карт харагдана." />
-          <Field label="Хэвлэмэл цэсний хуудас" hint="Зураггүй картад “Цэсний хуудаснаас харах” товч гарна.">
+          <Field label="Хэвлэмэл цэсний хуудас" hint="Зөвхөн админд: тухайн зүйл хэвлэмэл цэсний аль хуудсанд байгааг тэмдэглэнэ. Сайт дээр харагдахгүй.">
             <select value={it.page} onChange={e => set(n, { page: Number(e.target.value) })}>
               <option value={-1}>—</option>
               {pages.map((p, k) => <option key={p.id} value={k}>{k + 1}. {label(p.title)}</option>)}
@@ -129,14 +129,14 @@ export default function BalidaMenuAdmin() {
       <TriField label="Үнийн тайлбар (цэсний дээр)" value={index.intro} lang={lang} onChange={v => setIndex({ ...index, intro: v })} hint="Хоосон бол харагдахгүй." />
       <TriField label="Согтууруулах ундааны анхааруулга (21+)" value={index.notice} lang={lang} area onChange={v => setIndex({ ...index, notice: v })}
         hint="Хэвлэмэл цэсний санамжаас. Тухайн хэл хоосон бол өөр хэлээр харагдана." />
-      <Notice kind="info">Хэсгийн гарчиг, байрлал, харагдах эсэхийг “Компаниуд → BALIDA → Цэс”-ээс тохируулна.</Notice>
+      <Notice kind="info">Цэс “/services/balida/menu” хуудсанд харагдана; BALIDA хуудсанд “Меню үзэх” товч л байна. Утас, Facebook, Instagram, и-мэйл, ажиллах цаг, хаяг, ширээ захиалгын мэдээллийг “Компаниуд → BALIDA” (Холбоо барих, Байршил хэсэг)-аас засна — цэсний хуудасны “Захиалга өгөх”, “Ширээ захиалах” үүнийг ашиглана.</Notice>
     </>;
   } else if (sel === 'pages') {
     const pages = index.pages;
     const setPages = (next: MenuPage[]) => setIndex({ ...index, pages: next });
     inspector = <>
       <h3>Хэвлэмэл цэсний хуудсууд ({pages.length})</h3>
-      <Notice kind="info">Зочид бүх хуудсыг энэ дарааллаар томруулж үзнэ. Хуудас солих, дараалал өөрчлөх, шинэ хуудас нэмэх боломжтой.</Notice>
+      <Notice kind="info">Эх хэвлэмэл цэсний хуудсуудыг энд хадгална (засварын эх сурвалж). Олон нийтийн цэсний хуудсанд харагдахгүй.</Notice>
       {pages.map((p, n) => <div key={p.id} className="mna-card mna-stack" style={{ padding: 10, gap: 8 }}>
         <Row index={n} count={pages.length} title={label(p.title)} onMove={d => setPages(move(pages, n, d))}
           onDelete={() => { if (window.confirm(`“${label(p.title)}” хуудсыг цэснээс хасах уу? (Зураг өөрөө устахгүй.)`)) setPages(pages.filter((_, k) => k !== n)); }} />
@@ -145,7 +145,7 @@ export default function BalidaMenuAdmin() {
       </div>)}
       {pages.length < MAX_PAGES && <button type="button" className="mna-btn small" style={{ alignSelf: 'flex-start' }}
         onClick={() => setPages([...pages, { id: newId('page'), image: '', title: E() }])}>{Icon.plus}Хуудас нэмэх</button>}
-      <Notice kind="warn">Хуудас хасвал хоолны “Цэсний хуудас” холбоос дугаараараа шилжинэ — хоолнуудын хуудсыг шалгаарай.</Notice>
+      <Notice kind="warn">Хуудас хасвал хоолнуудын “Хэвлэмэл цэсний хуудас” тэмдэглэл дугаараараа шилжинэ.</Notice>
     </>;
   } else if (category) {
     const list = itemsOf(category.id);

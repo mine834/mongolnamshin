@@ -27,6 +27,8 @@ html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 .mnc-btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:var(--navy);color:#fff!important;font-weight:700;font-size:15px;text-decoration:none;transition:background .2s,transform .2s}
 .mnc-btn:hover{background:var(--navy-2);transform:translateY(-1px)}
 .mnc-btn.small{padding:9px 16px;font-size:14px}
+.mnc-btn.is-ghost{background:#fff;color:var(--navy)!important;border:1px solid #cdd4e1}
+.mnc-btn.is-ghost:hover{background:#fff;border-color:var(--navy)}
 .mnc-btn.gold{background:var(--gold);color:var(--navy)!important}
 .mnc-btn.gold:hover{background:#f2c63c}
 

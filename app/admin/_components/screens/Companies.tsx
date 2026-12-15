@@ -14,7 +14,7 @@ import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
 
 const LABEL: Record<CompanyId, string> = { ogct: 'OGCT LLC', balida: 'BALIDA Casual Pub', ezvisa: 'EZ-VISA & TOUR', gmt: 'Good Morning Tour' };
 const SECTION_LABEL: Record<SectionId, string> = {
-  about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', menu: 'Цэс (хоол, ундаа)', categories: 'Аяллын төрлүүд',
+  about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', categories: 'Аяллын төрлүүд',
   tours: 'Одоогийн аяллууд (автомат)', extras: 'Нэмэлт үйлчилгээ', process: 'Үйлчилгээний алхам', timeline: 'Түүх / timeline',
   gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
 };
@@ -155,7 +155,6 @@ export default function CompaniesAdmin() {
       <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
       {section.id === 'about' && <Notice kind="info">Танилцуулгын бичвэр, зураг, тоон мэдээллийг “Hero ба үндсэн мэдээлэл”-ээс засна.</Notice>}
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
-      {section.id === 'menu' && <Notice kind="info">Цэсний ангилал, хоол, үнэ, зургийг зүүн цэсний “BALIDA цэс” хэсгээс засна. Энд зөвхөн хэсгийн гарчиг, байрлал, харагдах эсэхийг тохируулна.</Notice>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
         <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй.</Notice>
@@ -170,6 +169,7 @@ export default function CompaniesAdmin() {
         <Field label="Захиалгын холбоо барих" hint="Нэр, утас эсвэл тайлбар"><input value={v.reservation} maxLength={200} onChange={e => update({ venue: { ...v, reservation: e.target.value } })} /></Field>
       </>}
       {section.id === 'contact' && <>
+        {id === 'balida' && <Notice kind="info">Энд оруулсан утас, Facebook, Instagram, и-мэйл нь BALIDA-гийн цэсний хуудсын “Захиалга өгөх”, “Ширээ захиалах” хэсэгт ашиглагдана. Хоосон бол тэнд группийн мэдээлэл орлохгүй.</Notice>}
         <Field label="Facebook (https://facebook.com/…)" hint={socialWarn('facebook') || 'Хоосон бол дүрс харагдахгүй (эсвэл группийн Facebook).'}><input value={so.facebook} onChange={e => update({ social: { ...so, facebook: e.target.value.trim() } })} /></Field>
         <Field label="Instagram (https://instagram.com/…)" hint={socialWarn('instagram')}><input value={so.instagram} onChange={e => update({ social: { ...so, instagram: e.target.value.trim() } })} /></Field>
         <div className="mna-grid mna-grid-2">

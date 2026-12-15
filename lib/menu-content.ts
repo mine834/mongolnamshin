@@ -9,6 +9,8 @@
 import { isSafeImage } from './cms-shared';
 import type { CLang, Tri } from './company-content';
 
+/** The dedicated menu page (the BALIDA detail page links to it with a “View Menu” button). */
+export const BALIDA_MENU_PATH = '/services/balida/menu';
 export const MENU = '__MN_MENU_V1__:';
 export const MENU_INDEX = MENU + 'index';
 export const menuItemsSource = (categoryId: string) => `${MENU}items:${categoryId}`;
@@ -81,12 +83,12 @@ export const MENU_DEFAULT_ITEMS: Record<string, MenuItem[]> = {
     i('fried-chicken', 'Fried Chicken', '순살치킨 한마리', 46, 1, 'p1-fried'),
     i('half-sweet-chicken', 'Half Sweet Chicken', '양념 순살치킨 반마리', 26, 1, 'p1-sweet'),
     i('sweet-chicken', 'Sweet Chicken', '양념 순살치킨 한마리', 49, 1, 'p1-sweet'),
-    i('half-and-half-chicken', 'Half & Half Chicken', '반반 순살치킨', 49, 1, 'p1-sweet'),
+    i('half-and-half-chicken', 'Half & Half Chicken', '반반 순살치킨', 49, 1), // mixed dish: no photo of its own
     i('wing-half-fried-chicken', 'Wing Half Fried Chicken', '치킨봉 반마리', 25, 1, 'p1-wing-fried'),
     i('wing-fried-chicken', 'Wing Fried Chicken', '치킨봉 한마리', 48, 1, 'p1-wing-fried'),
     i('wing-half-sweet-chicken', 'Wing Half Sweet Chicken', '양념 치킨봉 반마리', 29, 1, 'p1-wing-sweet'),
     i('wing-sweet-chicken', 'Wing Sweet Chicken', '양념 치킨봉 한마리', 52, 1, 'p1-wing-sweet'),
-    i('wing-half-and-half-chicken', 'Wing Half & Half Chicken', '반반 치킨봉', 52, 1, 'p1-wing-sweet'),
+    i('wing-half-and-half-chicken', 'Wing Half & Half Chicken', '반반 치킨봉', 52, 1), // mixed dish: no photo of its own
     i('garlic-soy-chicken-half', 'Garlic Soy Chicken (Half)', '마늘간장치킨 반마리', 28, 2, 'p2-garlic-soy'),
     i('garlic-soy-chicken', 'Garlic Soy Chicken', '마늘간장치킨 한마리', 54, 2, 'p2-garlic-soy'),
     i('combo', 'Combo (Half & Half Chicken + Wing Half & Half)', '콤보 (반반 순살치킨 + 반반 치킨봉)', 99, 2, 'p2-combo',

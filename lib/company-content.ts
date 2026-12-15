@@ -19,8 +19,7 @@ export type IconName = (typeof ICONS)[number];
 
 /** One card / timeline entry / photo / question. Unused fields stay empty. */
 export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image: string; date: string; doc: string; tag: Tri; icon: IconName | ''; active: boolean };
-// 'menu' is BALIDA's digital menu (content in lib/menu-content.ts); only BALIDA's defaults list it.
-export const SECTION_IDS = ['about', 'venue', 'services', 'menu', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact'] as const;
+export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 /** Sections that hold an editable list of items. */
 export const LIST_SECTIONS = ['about', 'services', 'categories', 'extras', 'process', 'timeline', 'gallery', 'faq'] as const;
@@ -124,7 +123,6 @@ const balida: Company = {
     sec('about', t('BALIDA-гийн тухай', 'About BALIDA', 'BALIDA 소개')),
     sec('venue', t('Байршил, цагийн хуваарь', 'Venue information', '매장 정보')),
     sec('services', T.services),
-    sec('menu', t('Цэс', 'Menu', '메뉴')),
     sec('gallery', T.gallery, t('Дотоод орчин, хоол, суудал, арга хэмжээ.', 'Interior, food, seating and events.', '인테리어, 음식, 좌석, 행사.')),
     sec('contact', t('Захиалга, холбоо барих', 'Reservations & contact', '예약 및 문의')),
     sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false), sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false),
@@ -354,15 +352,7 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     seen.add(sid);
     sections.push({ id: sid, visible: so.visible !== false, title: tri(so.title, 120, def.title), intro: tri(so.intro, 500, def.intro) });
   }
-  for (const s of d.sections) {
-    if (seen.has(s.id)) continue;
-    if (s.id === 'menu') {
-      // Added after the first release: place it where the defaults have it (after the section before it), visible as by default.
-      const prev = d.sections[d.sections.indexOf(s) - 1];
-      const at = prev ? sections.findIndex(x => x.id === prev.id) : -1;
-      sections.splice(at + 1, 0, { ...s });
-    } else sections.push({ ...s, visible: false });
-  }
+  for (const s of d.sections) if (!seen.has(s.id)) sections.push({ ...s, visible: false });
   const io = obj(o.items);
   const lists = emptyLists();
   for (const k of LIST_SECTIONS) lists[k] = items(io[k], d.items[k]);
