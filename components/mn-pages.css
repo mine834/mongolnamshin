@@ -248,3 +248,22 @@ html body .nm-site .mnp-dir-sign [data-mn-cms-rendered]{transform:none!important
 /* Swipeable pill rows on phones: no visible scrollbar strip under the pills. */
 @media (max-width:640px){.mnp-filters,html body .nm-site .mn-page-tabs__inner{scrollbar-width:none}.mnp-filters::-webkit-scrollbar,html body .nm-site .mn-page-tabs__inner::-webkit-scrollbar{display:none}}
 html body .nm-site .mnp-dir-sign p{letter-spacing:normal!important}
+
+/* ======================= Business Areas content (BALIDA detail-page layout) =======================
+   Uses the company-page classes (app/services/company.css) inside .mnp-biz-content; everything added here is
+   scoped to .mnp-biz, so the four company detail pages are not affected. */
+.mnp-biz-filterbar{position:relative;z-index:2;background:#fff;border-bottom:1px solid var(--p-line);scroll-margin-top:80px}
+.mnp-biz-filterbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 0}
+.mnp-biz-filterbar-inner .mnp-eyebrow{margin:0!important}
+.mnp-biz .mnc-btn.is-ghost{background:#fff;color:var(--navy)!important;border:1px solid #cdd4e1}
+.mnp-biz .mnc-btn.is-ghost:hover{border-color:var(--navy);background:#fff}
+.mnp-biz .mnc-hero-actions .mnc-btn{border:1px solid transparent}
+.mnp-biz .mnc-hero-actions .mnc-btn.is-ghost{border-color:#cdd4e1}
+/* All view: one hero row per company, alternating sides and backgrounds, no outer box */
+.mnp-biz-row{border-bottom:1px solid var(--p-line)}
+.mnp-biz-row.is-flip{background:#fff}
+.mnp-biz-row.is-flip .mnc-hero-media{order:-1}
+html body .nm-site .mnp-biz .mnp-biz-name{margin:0 0 14px!important;font-family:Georgia,"Times New Roman","Noto Serif",serif!important;font-size:clamp(28px,3.4vw,44px)!important;line-height:1.1!important}
+.mnp-biz-row .mnc-points{margin:18px 0 0}
+@media (max-width:820px){.mnp-biz-row.is-flip .mnc-hero-media{order:0}}
+@media (max-width:640px){.mnp-biz-filterbar-inner .mnp-filters{width:100%}}

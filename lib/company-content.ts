@@ -265,6 +265,55 @@ const gmt: Company = {
 
 export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct, balida, ezvisa, gmt };
 
+// Parent company, shown in the Business Areas overview in the same layout as the four companies above.
+// Not a CMS company record (Admin → Компаниуд lists only the four companies): every text below is existing site
+// wording — the former /services overview, /about and the director's message — so the Pages editor's
+// text editing on /services applies to it. No new facts.
+export const GROUP_COMPANY: Company = {
+  name: 'Монгол Намшин ХХК', logo: '',
+  kicker: t('Толгой компани · 2005 оноос', 'Parent company · Since 2005', '모회사 · 2005년부터'),
+  intro: t('Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагаа.', 'Connecting Mongolia and Korea through travel, business and services.', '관광과 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.'),
+  heroImage: u('1579445505461-acecf2596190', 1800), heroAlt: t('Орчин үеийн оффисын барилга', 'Modern office building', '현대식 오피스 빌딩'),
+  aboutText: t(
+    '2005 оноос аялал жуулчлал, Монгол–Солонгосын хамтын ажиллагаа, экспорт–импортын зөвлөгөө, үл хөдлөх хөрөнгийн хөгжүүлэлтийн чиглэлээр ажиллаж буй үндсэн компани.',
+    'Established in 2005, our parent company works in tourism, Mongolia–Korea cooperation, import–export consulting and real estate development.',
+    '2005년부터 관광, 한·몽 협력, 수출입 컨설팅 및 부동산 개발 분야에서 활동해 온 모회사입니다.'),
+  aboutImage: '', notice: E,
+  facts: [
+    item('founded', { title: t('Байгуулагдсан', 'Established', '설립'), text: t('2005', '2005', '2005년') }),
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Толгой компани', 'Parent company', '모회사') }),
+  ],
+  sections: [
+    sec('about', t('Монгол Намшины тухай', 'About Mongol Namshin', '몽골남신 소개')),
+    sec('services', t('Бидний гол чадавх', 'Our Core Competencies', '핵심 역량')),
+    sec('extras', t('Үйл ажиллагааны чиглэлүүд', 'Business areas', '사업 분야')),
+    sec('contact', T.contact),
+  ],
+  items: {
+    ...emptyLists(),
+    about: [
+      item('a1', { title: t('Хамтын ажиллагаа', 'Cooperation', '협력') }),
+      item('a2', { title: t('Бизнесийн зөвлөгөө', 'Business consulting', '사업 컨설팅') }),
+      item('a3', { title: t('Төслийн хөгжүүлэлт', 'Project development', '프로젝트 개발') }),
+    ],
+    services: [
+      item('pro', { icon: 'briefcase', title: t('Мэргэжлийн бизнесийн үйлчилгээ', 'Professional business services', '전문 비즈니스 서비스'),
+        text: t('Монгол, БНСУ-ын хооронд бизнес, үйлчилгээг дэмжинэ.', 'Supporting business and services between Mongolia and Korea.', '몽골과 대한민국 사이의 비즈니스와 서비스를 지원합니다.') }),
+      item('hr', { icon: 'people', title: t('Хүний нөөцийн хөгжил', 'Human resource development', '인적자원 개발'),
+        text: t('Өндөр ур чадвартай хүний нөөцийг хөгжүүлж, удирдан зохион байгуулна.', 'Developing and managing highly skilled human resources.', '수준 높은 인적자원을 개발하고 관리합니다.') }),
+      item('net', { icon: 'map', title: t('Олон улсын түншлэлийн сүлжээ', 'Global partnership network', '글로벌 파트너십 네트워크'),
+        text: t('Солонгос, Монгол, цаашлаад дэлхийн бизнесийн сүлжээг бий болгоно.', 'Building a business network between Korea and Mongolia and across the world.', '한국과 몽골, 나아가 세계 속의 비즈니스 네트워크를 구축합니다.') }),
+    ],
+    extras: [
+      item('tour', { icon: 'plane', title: t('Аялал жуулчлал', 'Tourism', '관광') }),
+      item('visa', { icon: 'passport', title: t('Визийн үйлчилгээ', 'Visa services', '비자 서비스') }),
+      item('trade', { icon: 'dispatch', title: t('Экспорт–импортын зөвлөгөө', 'Import–export consulting', '수출입 컨설팅') }),
+      item('estate', { icon: 'hotel', title: t('Үл хөдлөх хөрөнгийн хөгжүүлэлт', 'Real estate development', '부동산 개발') }),
+    ],
+  },
+  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+};
+
 // ---------- sanitizer (server validation and every read) ----------
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : {});

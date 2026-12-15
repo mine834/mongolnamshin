@@ -111,19 +111,27 @@ function useCurrentTours(enabled: boolean) {
   }, [tours]);
 }
 
-export default function CompanyDetail({ id }: { id: CompanyId }) {
-  const [lang, setLang] = useLang();
+/** Latest saved CMS record for a company (MN row on /services), read with the code defaults as fallback. */
+export function useCompany(id: CompanyId): Company {
   const cms = useCmsData();
   const raw = useMemo(() => {
     const rows = (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.kind === 'text' && r.source === COMPANY + id);
     return rows.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value;
   }, [cms, id]);
-  const c: Company = useMemo(() => readCompany(id, raw), [id, raw]);
+  return useMemo(() => readCompany(id, raw), [id, raw]);
+}
+
+export type CompanyAction = { href: string; label: string; ghost?: boolean };
+
+/**
+ * The BALIDA-style company presentation: hero (breadcrumb, gold kicker, serif name, intro, navy button, rounded image)
+ * followed by the company's visible sections in their saved order. Used by the detail pages and the Business Areas
+ * overview, so both always look the same. Render it inside an element with class "mnc".
+ */
+export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean }) {
   const site = useSiteSettings();
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-
   const sectionView = (s: Section): ReactNode => {
     const list = s.id in c.items ? shown(c.items[s.id as keyof Company['items']]) : [];
     switch (s.id) {
@@ -243,25 +251,37 @@ export default function CompanyDetail({ id }: { id: CompanyId }) {
     }
   };
 
+  return <>
+      <section className="mnc-hero" aria-labelledby="mnc-title">
+      <div className="mnc-wrap mnc-hero-inner">
+        <div className="mnc-hero-text">
+          <nav className="mnc-crumb" aria-label="Breadcrumb"><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
+          {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
+          <p className="mnc-kicker">{L(lang, c.kicker)}</p>
+          <h1 id="mnc-title">{c.name}</h1>
+          <p className="mnc-intro">{L(lang, c.intro)}</p>
+          <div className="mnc-hero-actions">
+            {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')
+              ? <a key={a.href} className={`mnc-btn${a.ghost ? ' is-ghost' : ''}`} href={a.href}>{a.label}{a.ghost ? null : ARROW}</a>
+              : <Link key={a.href} className={`mnc-btn${a.ghost ? ' is-ghost' : ''}`} href={a.href}>{a.label}{a.ghost ? null : ARROW}</Link>)}
+          </div>
+        </div>
+        {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
+      </div>
+    </section>
+    {c.sections.filter(s => s.visible).map(sectionView)}
+  </>;
+}
+
+export default function CompanyDetail({ id }: { id: CompanyId }) {
+  const [lang, setLang] = useLang();
+  const cms = useCmsData();
+  const c = useCompany(id);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const others = COMPANY_IDS.filter(x => x !== id);
   return <Shell lang={lang} setLang={setLang} active={2}>
     <main className="mnc" data-company={id}>
-      <section className="mnc-hero" aria-labelledby="mnc-title">
-        <div className="mnc-wrap mnc-hero-inner">
-          <div className="mnc-hero-text">
-            <nav className="mnc-crumb" aria-label="Breadcrumb"><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span>{c.name}</span></nav>
-            {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
-            <p className="mnc-kicker">{L(lang, c.kicker)}</p>
-            <h1 id="mnc-title">{c.name}</h1>
-            <p className="mnc-intro">{L(lang, c.intro)}</p>
-            <div className="mnc-hero-actions">
-              <a className="mnc-btn" href="#mnc-contact">{u(lang, 'contact')}{ARROW}</a>
-            </div>
-          </div>
-          {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
-        </div>
-      </section>
-      {c.sections.filter(s => s.visible).map(sectionView)}
+      <CompanyView c={c} lang={lang} />
       <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
         <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
       </nav>

@@ -1,0 +1,119 @@
+"use client";
+// Business Areas overview. Filters: All + the parent company + the four group companies.
+// - All: every company as a BALIDA-style hero row (no boxed cards), each with its detail link.
+// - One company: that company's full BALIDA-style presentation (components/CompanyDetail → CompanyView), from the
+//   same CMS record as its detail page (Admin → Компаниуд), so overview and detail page never drift apart.
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CmsSubtree, CmsTree } from "../../components/MnCmsRender";
+import { Shell, useLang, pick, type Lang } from "../../components/site";
+import { PageHero } from "../../components/mn-ui";
+import { CompanyView, CIcon, useCompany } from "../../components/CompanyDetail";
+import { GROUP_COMPANY, companyPath, type Company, type CompanyId } from "../../lib/company-content";
+import "./company.css";
+
+// Filter ids are the existing query values (homepage cards link to /services?company=<id>).
+const FILTERS = [
+  { id: "company", label: "MONGOL NAMSHIN LLC" },
+  { id: "ogct", label: "OGCT LLC", cid: "ogct" },
+  { id: "balida", label: "BALIDA CASUAL PUB", cid: "balida" },
+  { id: "visa", label: "EZ-VISA & TOUR", cid: "ezvisa" },
+  { id: "travel", label: "GOOD MORNING TOUR", cid: "gmt" },
+] as const satisfies readonly { id: string; label: string; cid?: CompanyId }[];
+type FilterId = (typeof FILTERS)[number]["id"];
+// Aliases so older links (/services#ezvisa, ?company=gmt, company slugs …) open the right company.
+const ALIAS: Record<string, FilterId> = { ezvisa: "visa", "ez-visa": "visa", gmt: "travel", "good-morning-tour": "travel", mongolnamshin: "company", "mongol-namshin": "company" };
+const resolve = (raw: string): FilterId | "all" => {
+  const id = ALIAS[raw] || raw;
+  return FILTERS.some(f => f.id === id) ? id as FilterId : "all";
+};
+
+const ARROW = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+const L = (lang: Lang, v: { mn: string; en: string; ko: string }) => v[lang] || v.mn;
+
+function useCompanies(lang: Lang): Record<FilterId, Company> {
+  const ogct = useCompany("ogct"), balida = useCompany("balida"), visa = useCompany("ezvisa"), travel = useCompany("gmt");
+  // Parent company name per language (same wording as the OGCT "Parent company" fact).
+  const company = { ...GROUP_COMPANY, name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사") };
+  return { company, ogct, balida, visa, travel };
+}
+const detailHref = (f: (typeof FILTERS)[number]) => ("cid" in f ? companyPath(f.cid) : "/about");
+
+/** One company in the "All" view: the BALIDA hero layout, with an h2 and the company's checkmark points. */
+function CompanyRow({ c, f, lang, index }: { c: Company; f: (typeof FILTERS)[number]; lang: Lang; index: number }) {
+  const points = c.items.about.filter(i => i.visible);
+  const row = <section className={`mnc-hero mnp-biz-row${index % 2 ? " is-flip" : ""}`} data-biz={f.id} aria-labelledby={`mnp-biz-${f.id}`}>
+    <div className="mnc-wrap mnc-hero-inner">
+      <div className="mnc-hero-text">
+        <p className="mnc-kicker">{L(lang, c.kicker)}</p>
+        <h2 id={`mnp-biz-${f.id}`} className="mnp-biz-name">{c.name}</h2>
+        <p className="mnc-intro">{L(lang, c.intro)}</p>
+        {points.length > 0 && <ul className="mnc-points">{points.map(i => <li key={i.id}><span aria-hidden="true"><CIcon name="check" size={15} /></span>{L(lang, i.title)}</li>)}</ul>}
+        <div className="mnc-hero-actions">
+          <Link className="mnc-btn" href={`/services?company=${f.id}`}>{pick(lang, "Дэлгэрэнгүй", "Learn more", "자세히 보기")}{ARROW}</Link>
+          <Link className="mnc-btn is-ghost" href={detailHref(f)}>{f.id === "company" ? pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") : pick(lang, "Компанийн хуудас", "Company page", "회사 페이지")}</Link>
+        </div>
+      </div>
+      {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} loading={index === 0 ? "eager" : "lazy"} /></figure>}
+    </div>
+  </section>;
+  // The parent company's texts live in code, so the Pages editor (route /services) can edit them; the four
+  // companies are edited in Admin → Компаниуд.
+  return f.id === "company" ? <CmsSubtree>{row}</CmsSubtree> : row;
+}
+
+export default function ServicesOverview({ initial }: { initial: string }) {
+  const [lang, setLang] = useLang();
+  const [selected, setSelected] = useState<FilterId | "all">(() => resolve(initial));
+  const companies = useCompanies(lang);
+  // Older links used a hash (/services#visa); a hash never reaches the server, so read it after hydration.
+  useEffect(() => {
+    const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (h) setSelected(resolve(h)); };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+  const choose = (id: FilterId | "all") => {
+    setSelected(id);
+    // Shareable address without a new history entry; the page itself does not jump.
+    history.replaceState(history.state, "", id === "all" ? location.pathname : `${location.pathname}?company=${id}`);
+    if (id !== "all") document.getElementById("mnp-biz-filters")?.scrollIntoView({ block: "start" });
+  };
+  const current = selected === "all" ? null : FILTERS.find(f => f.id === selected)!;
+
+  const filters = <div className="mnp-biz-filterbar" id="mnp-biz-filters">
+    <div className="mnp-wrap mnp-biz-filterbar-inner">
+      <p className="mnp-eyebrow">{pick(lang, "Үйл ажиллагаа", "Business areas", "사업 분야")}</p>
+      <div className="mnp-filters" role="group" aria-label={pick(lang, "Компаниар шүүх", "Filter by company", "회사별 보기")}>
+        <button type="button" className={selected === "all" ? "is-active" : ""} aria-pressed={selected === "all"} onClick={() => choose("all")}>{pick(lang, "Бүгд", "All", "전체")}</button>
+        {FILTERS.map(f => <button type="button" key={f.id} className={selected === f.id ? "is-active" : ""} aria-pressed={selected === f.id} onClick={() => choose(f.id)}>{f.label}</button>)}
+      </div>
+    </div>
+  </div>;
+
+  return (
+    <CmsTree route="/services" lang={lang}>
+      <Shell lang={lang} setLang={setLang} active={2}>
+        <main className="mnp mnp-biz">
+          {!current && <PageHero lang={lang} section="services.hero"
+            crumbs={[{ label: pick(lang, "Үйл ажиллагаа", "Business areas", "사업 분야") }]}
+            kickerKey="services.hero.kicker" kicker="MONGOL NAMSHIN · BUSINESS"
+            titleKey="services.hero.title" title={pick(lang, "Үйл ажиллагаа", "Our business", "주요 사업")}
+            intro={pick(lang,
+              "Монгол Намшин группийн компаниуд болон тэдгээрийн үйлчилгээний чиглэлүүд.",
+              "The Mongol Namshin group companies and the services each of them provides.",
+              "몽골남신 그룹 계열사와 각 사의 서비스 분야를 소개합니다.")}
+          />}
+          {filters}
+          <div id="mn-programs-list" className="mnc mnp-biz-content" data-mn-section="services.list" data-company={current?.id || "all"}>
+            {current
+              ? (current.id === "company"
+                ? <CmsSubtree><CompanyView c={companies.company} lang={lang} crumbCurrent actions={[{ href: "/about", label: pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") }, { href: "#mnc-contact", label: pick(lang, "Холбоо барих", "Contact us", "문의하기"), ghost: true }]} /></CmsSubtree>
+                : <CompanyView c={companies[current.id]} lang={lang} crumbCurrent actions={[{ href: "#mnc-contact", label: pick(lang, "Холбоо барих", "Contact us", "문의하기") }, { href: detailHref(current), label: pick(lang, "Компанийн хуудас", "Company page", "회사 페이지"), ghost: true }]} />)
+              : FILTERS.map((f, i) => <CompanyRow key={f.id} c={companies[f.id]} f={f} lang={lang} index={i} />)}
+          </div>
+        </main>
+      </Shell>
+    </CmsTree>
+  );
+}
