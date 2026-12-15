@@ -4,7 +4,7 @@ import {Suspense, useEffect, useState} from "react";
 import {useParams} from "next/navigation";
 import Link from "next/link";
 import {Shell, useLang, pick} from "../../../components/site";
-import "./detail.css";
+import {Breadcrumbs} from "../../../components/mn-ui";
 
 type Text3 = {mn:string;en:string;ko:string};
 type News = {
@@ -42,15 +42,11 @@ const dreamSeekers: News = {
 function NewsDetailContent() {
   const {id} = useParams<{id:string}>();
   const [lang,setLang] = useLang();
-  const [news,setNews] = useState<News|null>(
-    id === dreamSeekers.id ? dreamSeekers : null
-  );
+  const [fetched,setNews] = useState<News|null>(null);
+  const news = id === dreamSeekers.id ? dreamSeekers : fetched;
 
   useEffect(() => {
-    if (id === dreamSeekers.id) {
-      setNews(dreamSeekers);
-      return;
-    }
+    if (id === dreamSeekers.id) return; // built-in article, shown without a fetch
 
     fetch("/api/news")
       .then(r => r.json())
@@ -65,42 +61,30 @@ function NewsDetailContent() {
 
   return (
     <Shell lang={lang} setLang={setLang} active={-1}>
-      <main className="mn-news-detail">
-        <div className="mn-news-detail__container">
-          <Link href="/news" className="mn-news-detail__back">
-            ← {pick(lang,"Мэдээ рүү буцах","Back to news","소식 목록")}
-          </Link>
-
-          {news ? (
-            <article>
-              <h1>{news.title[lang]}</h1>
-
-              <div className="mn-news-detail__meta">
-                <time>{news.date}</time>
-                <span>{news.category === "tour"
-                  ? pick(lang,"Аялал","Travel","여행")
-                  : pick(lang,"Мэдээ","News","소식")}</span>
-              </div>
-
-              <div className="mn-news-detail__body">
-                <p>{news.summary[lang]}</p>
-                <p>{news.body[lang]}</p>
-
-                {news.image && (
-                  <img src={news.image} alt={news.title[lang]} />
-                )}
-
-                {news.id === dreamSeekers.id && (
-                  <Link href="/tours" className="mn-news-detail__cta">
-                    {pick(lang,"Хөтөлбөр үзэх","View programmes","프로그램 보기")} ↗
-                  </Link>
-                )}
-              </div>
+      <main className="mnp">
+        <section className="mnp-section is-tight">
+          <div className="mnp-wrap">
+            <article className="mnp-article">
+              <Breadcrumbs lang={lang} items={[{ label: pick(lang,"Мэдээ, зарлал","News & notices","소식 및 공지"), href: "/news" }, ...(news ? [{ label: news.title[lang] }] : [])]} />
+              {news ? <>
+                <div className="mnp-news-meta">
+                  <span className="mnp-chip">{news.category === "tour"
+                    ? pick(lang,"Аялал","Travel","여행")
+                    : pick(lang,"Мэдээ","News","소식")}</span>
+                  <time dateTime={news.date}>{news.date}</time>
+                </div>
+                <h1>{news.title[lang]}</h1>
+                <p className="mnp-article-lead">{news.summary[lang]}</p>
+                <div className="mnp-article-body">{news.body[lang]}</div>
+                {news.image && <figure><img src={news.image} alt={news.title[lang]} /></figure>}
+                <div className="mnp-actions">
+                  {news.id === dreamSeekers.id && <Link href="/tours" className="mnp-btn">{pick(lang,"Хөтөлбөр үзэх","View programmes","프로그램 보기")} <span aria-hidden="true">→</span></Link>}
+                  <Link href="/news" className="mnp-btn is-ghost">← {pick(lang,"Мэдээ рүү буцах","Back to news","소식 목록")}</Link>
+                </div>
+              </> : <p className="mnp-empty">{pick(lang,"Мэдээлэл олдсонгүй.","Article not found.","게시물을 찾을 수 없습니다.")} <Link className="mnp-link" href="/news">{pick(lang,"Мэдээ рүү буцах","Back to news","소식 목록")}</Link></p>}
             </article>
-          ) : (
-            <p>{pick(lang,"Мэдээлэл олдсонгүй.","Article not found.","게시물을 찾을 수 없습니다.")}</p>
-          )}
-        </div>
+          </div>
+        </section>
       </main>
     </Shell>
   );

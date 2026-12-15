@@ -1,10 +1,9 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
-import { useLayoutOffset } from "../../components/MnDesignStyle";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CmsTree } from "../../components/MnCmsRender";
 import { Shell, useLang, pick, type Lang } from "../../components/site";
-import "./programs.css";
+import { PageHero, SectionHead } from "../../components/mn-ui";
 
 type Localized = Record<Lang, string>;
 type Business = {
@@ -18,11 +17,12 @@ type Business = {
   tags: Record<Lang, string[]>;
   stages: Record<Lang, string[]>;
   link?: string;
+  more?: { href: string; label: Localized };
 };
 
 // Facts and service types are based on the existing Mongol Namshin site.
 // No invented outcome numbers, programme dates or stock photos are used as evidence.
-const businesses: Business[] = [
+const businessList: Business[] = [
   {
     id: "company", code: "COMPANY", brand: "MONGOL NAMSHIN LLC", year: "2005",
     photo: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85",
@@ -47,7 +47,8 @@ const businesses: Business[] = [
     },
     tags: { mn: ["Сурагчдын аялал", "Байгууллагын аялал", "Солонгос"], en: ["Student visits", "Group travel", "Korea"], ko: ["학생 탐방", "단체 여행", "한국"] },
     stages: { mn: ["Хөтөлбөр сонгох", "Чиглэл, хугацаа", "Аяллын дэлгэрэнгүй"], en: ["Choose a tour", "Route & duration", "Detailed itinerary"], ko: ["상품 선택", "일정·경로", "상세 일정"] },
-    link: "/tours"
+    link: "/services/good-morning-tour",
+    more: { href: "/tours", label: { mn: "Аяллын хөтөлбөр үзэх", en: "View tour programmes", ko: "여행 상품 보기" } }
   },
   {
     id: "visa", code: "VISA", brand: "EZ-VISA & TOUR",
@@ -74,77 +75,97 @@ const businesses: Business[] = [
     tags: { mn: ["Аутсорсинг", "Худалдаа", "Balida Pub"], en: ["Outsourcing", "Trade", "Balida Pub"], ko: ["아웃소싱", "무역", "Balida Pub"] },
     stages: { mn: ["Ажиллах хүчний үйлчилгээ", "Худалдаа", "Хоол үйлчилгээ"], en: ["Workforce services", "Trade", "Hospitality"], ko: ["인력 서비스", "무역", "외식 서비스"] },
     link: "/services/ogct"
+  },
+  {
+    id: "balida", code: "OGCT · FOOD SERVICE", brand: "BALIDA CASUAL PUB",
+    photo: "https://images.unsplash.com/photo-1675419092955-3dfff1351e01?auto=format&fit=crop&w=1400&q=85",
+    title: { mn: "Balida Casual Pub", en: "Balida Casual Pub", ko: "Balida Casual Pub" },
+    description: {
+      mn: "OGCT-ийн хоол үйлчилгээний нэгж. Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээний чиглэлээр ажилладаг.",
+      en: "OGCT's food service unit, working in food production, dining and hospitality.",
+      ko: "OGCT의 외식 서비스 부문으로, 식음료 제조·외식·접객 서비스를 운영합니다."
+    },
+    tags: { mn: ["OGCT", "Нийтийн хоол", "Зочлох үйлчилгээ"], en: ["OGCT", "Dining", "Hospitality"], ko: ["OGCT", "외식", "접객 서비스"] },
+    stages: { mn: ["Нийтийн хоол", "Хоол үйлдвэрлэл", "Зочлох үйлчилгээ"], en: ["Dining", "Food production", "Hospitality"], ko: ["외식", "식음료 제조", "접객 서비스"] },
+    link: "/services/balida"
   }
 ];
+
+// Group order: parent company, OGCT and its food service, then the visa and travel brands.
+const ORDER = ["company", "ogct", "balida", "visa", "travel"];
+const businesses = ORDER.map(id => businessList.find(b => b.id === id)!).filter(Boolean);
+// Hash aliases so homepage cards and old links (/services#ezvisa, #gmt …) open the right company.
+const ALIAS: Record<string, string> = { ezvisa: "visa", "ez-visa": "visa", gmt: "travel", "good-morning-tour": "travel", mongolnamshin: "company" };
 
 export default function Services() {
   const [lang, setLang] = useLang();
   const [selected, setSelected] = useState("all");
-  // Homepage company cards link here as /services#<id>; open that company after hydration (same first HTML).
+  // Homepage company cards link here as /services?company=<id> (older links: /services#<id>).
+  // Read after hydration so the first HTML is the same on server and client. A query, not a hash, is used
+  // because Next's router cache keeps a page's hash: a plain /services link (header) would reopen the filter.
   useEffect(() => {
-    const pickHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (businesses.some(b => b.id === id)) setSelected(id); };
-    pickHash();
-    window.addEventListener("hashchange", pickHash);
-    return () => window.removeEventListener("hashchange", pickHash);
+    const read = () => {
+      const raw = (new URLSearchParams(location.search).get("company") || decodeURIComponent(location.hash.slice(1))).toLowerCase();
+      const id = ALIAS[raw] || raw;
+      setSelected(businesses.some(b => b.id === id) ? id : "all");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, []);
-  const crumbX = useLayoutOffset("breadcrumb").x;
+  const choose = (id: string) => {
+    setSelected(id);
+    // Keep the address shareable without adding history entries or jumping the page.
+    history.replaceState(history.state, "", id === "all" ? location.pathname : `${location.pathname}?company=${id}`);
+  };
   const shown = selected === "all" ? businesses : businesses.filter(item => item.id === selected);
+  const linkLabel = (item: Business) => item.id === "company" ? pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") : pick(lang, "Дэлгэрэнгүй", "Learn more", "자세히 보기");
   return (
     <CmsTree route="/services" lang={lang}>
       <Shell lang={lang} setLang={setLang} active={2}>
-        <div className="mn-programs">
-          <section className="mn-programs-hero" data-mn-section="services.hero">
-            <div className="mn-programs-container">
-              <div className="mn-programs-crumb" data-mn-layout="breadcrumb" data-cms-ignore="1" style={crumbX?{"--mn-crumb-x":`${crumbX}px`} as CSSProperties:undefined}><Link href="/">{pick(lang,"Нүүр","Home","홈")}</Link> <span>›</span> {pick(lang,"Үйл ажиллагаа","Business","사업 분야")}</div>
-              <p className="mn-programs-kicker" data-mn-cms-key="services.hero.kicker">MONGOL NAMSHIN · BUSINESS</p>
-              <h1 data-mn-cms-key="services.hero.title">{pick(lang,"Үйл ажиллагаа","Our business","주요 사업")}</h1>
+        <main className="mnp mnp-biz">
+          <PageHero lang={lang} section="services.hero"
+            crumbs={[{ label: pick(lang, "Үйл ажиллагаа", "Business areas", "사업 분야") }]}
+            kickerKey="services.hero.kicker" kicker="MONGOL NAMSHIN · BUSINESS"
+            titleKey="services.hero.title" title={pick(lang, "Үйл ажиллагаа", "Our business", "주요 사업")}
+            intro={pick(lang,
+              "Монгол Намшин группийн компаниуд болон тэдгээрийн үйлчилгээний чиглэлүүд.",
+              "The Mongol Namshin group companies and the services each of them provides.",
+              "몽골남신 그룹 계열사와 각 사의 서비스 분야를 소개합니다.")}
+          />
+          <section id="mn-programs-list" className="mnp-section" data-mn-section="services.list">
+            <div className="mnp-wrap">
+              <div className="mnp-biz-bar">
+                <SectionHead title={pick(lang, "Үйлчилгээ ба бизнесийн чиглэлүүд", "Services and business units", "서비스 및 사업 분야")} />
+                <div className="mnp-filters" role="group" aria-label={pick(lang, "Компаниар шүүх", "Filter by company", "회사별 보기")}>
+                  <button type="button" className={selected === "all" ? "is-active" : ""} aria-pressed={selected === "all"} onClick={() => choose("all")}>{pick(lang, "Бүгд", "All", "전체")}</button>
+                  {businesses.map(b => <button type="button" key={b.id} className={selected === b.id ? "is-active" : ""} aria-pressed={selected === b.id} onClick={() => choose(b.id)}>{b.brand}</button>)}
+                </div>
+              </div>
+              <div className="mnp-biz-list">
+                {shown.map((item, index) => (
+                  <article key={item.id} className="mnp-biz-item" data-biz={item.id}>
+                    <figure className="mnp-media mnp-biz-media"><img src={item.photo} alt={item.title[lang]} loading={index === 0 ? "eager" : "lazy"} /></figure>
+                    <div className="mnp-biz-copy">
+                      <p className="mnp-eyebrow">{item.code} · {item.brand}</p>
+                      <h2>{item.title[lang]}</h2>
+                      {item.year && <p className="mnp-meta">{pick(lang, `${item.year} оноос`, `Since ${item.year}`, `${item.year}년부터`)}</p>}
+                      <p className="mnp-text">{item.description[lang]}</p>
+                      <div className="mnp-tags">{item.tags[lang].map(tag => <span key={tag}>{tag}</span>)}</div>
+                      <ol className="mnp-biz-steps" aria-label={pick(lang, "Үйлчилгээний чиглэл", "Service areas", "사업 내용")}>
+                        {item.stages[lang].map((stage, n) => <li key={stage}><span>0{n + 1}</span>{stage}</li>)}
+                      </ol>
+                      <div className="mnp-actions">
+                        {item.link && <Link className="mnp-btn" href={item.link}>{linkLabel(item)} <span aria-hidden="true">→</span></Link>}
+                        {item.more && <Link className="mnp-btn is-ghost" href={item.more.href}>{item.more.label[lang]}</Link>}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
-          <div className="mn-programs-subnav">
-            <div className="mn-programs-container mn-programs-subnav-inner">
-              <a href="#mn-programs-list" aria-current="page">{pick(lang,"Үйл ажиллагааны чиглэлүүд","Business areas","사업 분야")}</a>
-              <Link href="/tours">{pick(lang,"Аяллын хөтөлбөр","Tour programs","여행 상품")}</Link>
-
-            </div>
-          </div>
-          <main id="mn-programs-list" className="mn-programs-main mn-programs-container" data-mn-section="services.list">
-            <div className="mn-programs-head">
-              <div>
-                <p className="mn-programs-eyebrow">PROGRAMS · MONGOL NAMSHIN</p>
-                <h2>{pick(lang,"Бидний үйл ажиллагаа","Our business areas","주요 사업 분야")}</h2>
-              </div>
-              <div className="mn-programs-filters" aria-label={pick(lang,"Ангиллаар шүүх","Filter by category","분야별 보기")}>
-                <button type="button" className={selected === "all" ? "is-active" : ""} aria-pressed={selected === "all"} onClick={() => setSelected("all")}>{pick(lang,"Бүгд","All","전체")}</button>
-                {businesses.map((b) => <button type="button" key={b.id} className={selected === b.id ? "is-active" : ""} aria-pressed={selected === b.id} onClick={() => setSelected(b.id)}>{b.brand}</button>)}
-              </div>
-            </div>
-            <div className="mn-programs-group-heading">
-              <h3>{pick(lang,"Үйлчилгээ ба бизнесийн чиглэлүүд","Services and business units","서비스 및 사업 분야")}</h3>
-            </div>
-            <div className="mn-programs-list">
-              {shown.map((item, index) => (
-                <article key={item.id} className="mn-programs-item">
-                  <div className="mn-programs-row">
-                    <div className="mn-programs-copy">
-                      <p className="mn-programs-eyebrow">{item.code} · {item.brand}</p>
-                      <h4>{item.title[lang]}</h4>
-                      <p className="mn-programs-meta">{item.year ? pick(lang,`${item.year} оноос`,`Since ${item.year}`,`${item.year}년부터`) : item.brand}</p>
-                      <p className="mn-programs-description">{item.description[lang]}</p>
-                      <div className="mn-programs-tags">{item.tags[lang].map(tag => <span key={tag}>{tag}</span>)}</div>
-                      {item.link && <Link className="mn-programs-link" href={item.link}>{item.id === "travel" ? pick(lang,"Аяллын хөтөлбөр үзэх","View tour programs","여행 상품 보기") : item.id === "company" ? pick(lang,"Компанийн танилцуулга","Company overview","회사 소개") : pick(lang,"Дэлгэрэнгүй","Learn more","자세히 보기")} <span aria-hidden="true">↗</span></Link>}
-                    </div>
-                    <div className="mn-programs-photo"><img src={item.photo} alt={item.title[lang]} loading={index === 0 ? "eager" : "lazy"}/></div>
-                  </div>
-                  <div className="mn-programs-steps" aria-label={pick(lang,"Үйл ажиллагааны чиглэлүүд","Service areas","사업 내용")}>
-                    {item.stages[lang].map((stage, stepIndex) => <div className="mn-programs-step" key={stage}>
-                      <span>0{stepIndex + 1}</span><strong>{stage}</strong>
-                    </div>)}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </main>
-        </div>
+        </main>
       </Shell>
     </CmsTree>
   );

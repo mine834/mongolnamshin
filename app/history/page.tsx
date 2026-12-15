@@ -1,15 +1,10 @@
 "use client";
 
-import "./mn-history-year-fixed.css";
-
 import { CmsTree } from "../../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 import { Shell, SubHero, useLang, pick, type Lang } from "../../components/site";
-import "./mn-history-reference.css";
 import PageNav from "../../components/PageNav";
 
-import AboutSectionNav from "../../components/AboutSectionNav";
-
-import "./history.css";
+import { SectionHead } from "../../components/mn-ui";
 
 type Trilingual = { mn: string; en: string; ko: string };
 const t = (lang: Lang, item: Trilingual) => item[lang];
@@ -82,39 +77,37 @@ export default function HistoryPage() {
     <CmsTree route="/history" lang={lang}><Shell lang={lang} setLang={setLang} active={3}>
       <SubHero section="history.hero"
         label="MONGOL NAMSHIN · SINCE 2005"
+        parent={{ label: pick(lang, "Бидний тухай", "About us", "회사 소개"), href: "/about" }}
         title={pick(lang, "Түүхэн замнал", "Our history", "회사 연혁")}
         description={pick(lang, "Өчигдөр эхэлсэн зам. Маргаашийн боломж.", "A journey of experience, a future of opportunity.", "경험으로 이어온 길, 가능성으로 열어갈 내일.")}
         photo="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2200&q=85"
       />
- <PageNav lang={lang} /> {/* MN_ALL_PAGE_TABS_INTEGRATION_20261208 */}
-
-
-      <section className="mn-year-timeline" data-mn-section="history.timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}> {/* MN_YEAR_TIMELINE_20261208 */}
-        <div className="nm-container mn-year-timeline__container">
-          <p className="mn-year-timeline__intro">{pick(lang,
+      <PageNav lang={lang} />
+      <main className="mnp">
+      <section className="mnp-section is-soft" data-mn-section="history.timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}>
+        <div className="mnp-wrap">
+          <SectionHead title={pick(lang, "Гол үе шатууд", "Key milestones", "주요 연혁")} intro={pick(lang,
             "2005 оноос өнөөдрийг хүртэлх Монгол Намшины үйл ажиллагааны гол үе шатууд.",
             "Key stages of Mongol Namshin’s activities since 2005.",
-            "2005년부터 이어온 몽골남신의 주요 활동 기록입니다.")}</p>
-          <div className="mn-year-timeline__groups">
+            "2005년부터 이어온 몽골남신의 주요 활동 기록입니다.")} />
+          <ol className="mnp-tl">
             {timelineGroups.map(group => (
-              <section className="mn-year-timeline__group" key={group.year}>
-                <div className="mn-year-timeline__year">{group.year}</div>
-                <div className="mn-year-timeline__events">
+              <li className="mnp-tl-group" key={group.year}>
+                <div className="mnp-tl-year">{group.year}</div>
+                <div className="mnp-tl-events">
                   {group.events.map((event, i) => (
-                    <article className="mn-year-timeline__event" key={`${group.year}-${i}`}>
-                      <span className="mn-year-timeline__dot" aria-hidden="true" />
-                      <div className="mn-year-timeline__copy">
-                        <strong>{t(lang, event.title)}</strong>
-                        <p>{t(lang, event.detail)}</p>
-                      </div>
+                    <article className="mnp-tl-card" key={`${group.year}-${i}`}>
+                      <h3>{t(lang, event.title)}</h3>
+                      <p>{t(lang, event.detail)}</p>
                     </article>
                   ))}
                 </div>
-              </section>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
+      </main>
     </Shell></CmsTree>
   );
 }

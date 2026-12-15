@@ -11,10 +11,12 @@ const labels = {
 } as const;
 export default function PageNav({lang}:{lang:Lang}) {
  const path = usePathname() || "/";
- const family = (path.startsWith("/about") || path==="/history") ? "about" : (path==="/tours" || path==="/services") ? "business" : path.startsWith("/news") ? "news" : path==="/contact" ? "contact" : null;
+ // Only the About family has sibling pages. Tours, Business areas, News and Contact are reached from the header,
+ // so their extra tab bars (duplicates of the header menu) are no longer shown.
+ const family = (path.startsWith("/about") || path==="/history") ? "about" : null;
  if (!family) return null;
  const t=labels[lang][family];
- const links = family==="about" ? ["/about","/about/message","/history"] : family==="business" ? ["/tours","/services"] : family==="contact" ? ["/contact","/tours"] : ["/news","/tours","/services"];
+ const links = ["/about","/about/message","/history"];
  return <nav className="mn-page-tabs" aria-label={lang==="mn"?"Хуудасны дэд цэс":lang==="en"?"Section navigation":"페이지 하위 메뉴"}>
   <div className="mn-page-tabs__inner">
    {links.map((url,i)=><Link key={url} href={url} className={path===url?"is-active":""}>{t[i]}</Link>)}
