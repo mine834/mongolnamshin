@@ -30,6 +30,7 @@ export const NAV = [
   { href: '/admin', label: 'Хяналтын самбар', en: 'Dashboard', icon: Icon.dashboard },
   { href: '/admin/pages', label: 'Хуудсууд', en: 'Pages', icon: Icon.pages },
   { href: '/admin/companies', label: 'Компаниуд', en: 'Company pages', icon: Icon.pages },
+  { href: '/admin/balida-menu', label: 'BALIDA цэс', en: 'BALIDA menu', icon: Icon.menu },
   { href: '/admin/tours', label: 'Аялал, хөтөлбөр', en: 'Tours & Programmes', icon: Icon.tours },
   { href: '/admin/news', label: 'Мэдээ', en: 'News', icon: Icon.news },
   { href: '/admin/media', label: 'Зургийн сан', en: 'Media Library', icon: Icon.media },
@@ -38,7 +39,7 @@ export const NAV = [
   { href: '/admin/design', label: 'Дизайны тохиргоо', en: 'Design Settings', icon: Icon.design },
   { href: '/admin/settings', label: 'Сайтын тохиргоо', en: 'Website Settings', icon: Icon.settings },
 ];
-const FLUSH = ['/admin/pages', '/admin/companies', '/admin/navigation', '/admin/design', '/admin/footer'];
+const FLUSH = ['/admin/pages', '/admin/companies', '/admin/balida-menu', '/admin/navigation', '/admin/design', '/admin/footer'];
 
 function readResetToken() {
   if (typeof window === 'undefined') return '';

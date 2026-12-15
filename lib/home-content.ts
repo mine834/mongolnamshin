@@ -38,28 +38,28 @@ export const HOME_COMPANIES: HomeCompany[] = [
     type: { mn: 'Охин компани', en: 'Subsidiary', ko: '자회사' },
     desc: { mn: 'Ажиллах хүчний аутсорсинг, худалдаа болон холбогдох бизнесийн үйлчилгээ.', en: 'Workforce outsourcing, trade and related business services.', ko: '인력 아웃소싱, 무역 및 관련 비즈니스 서비스.' },
     image: u('1672380135241-c024f7fbfa13', 800), imageAlt: { mn: 'Бизнесийн уулзалт', en: 'Business meeting', ko: '비즈니스 미팅' },
-    href: '/services?company=ogct',
+    href: '/services/ogct',
   },
   {
     id: 'balida', name: 'BALIDA',
     type: { mn: 'OGCT-ийн хоол үйлчилгээ', en: 'OGCT food service', ko: 'OGCT 외식 사업' },
     desc: { mn: 'Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээний чиглэл.', en: 'Food production, dining and hospitality operations.', ko: '식음료 제조, 외식 및 접객 서비스.' },
     image: u('1675419092955-3dfff1351e01', 800), imageAlt: { mn: 'Пабын дотоод орчин', en: 'Pub interior', ko: '펍 내부' },
-    href: '/services?company=balida',
+    href: '/services/balida',
   },
   {
     id: 'ezvisa', name: 'EZ-VISA & TOUR',
     type: { mn: 'Визийн үйлчилгээний нэгж', en: 'Visa service unit', ko: '비자 서비스 부서' },
     desc: { mn: 'Визийн материалтай холбоотой зөвлөгөө, үйлчилгээ хариуцсан нэгж. Элчин сайдын яамны албан ёсны төлөөлөгч гэж ойлгож болохгүй.', en: 'Visa documentation advice and related services; not an official embassy representative.', ko: '비자 서류 상담 및 관련 서비스. 대사관 공식 대리기관이라는 의미는 아닙니다.' },
     image: u('1655722725332-9925c96dd627', 800), imageAlt: { mn: 'Паспорт ба виз', en: 'Passport and visas', ko: '여권과 비자' },
-    href: '/services?company=visa',
+    href: '/services/ez-visa',
   },
   {
     id: 'gmt', name: 'Good Morning Tour',
     type: { mn: 'Аяллын брэнд', en: 'Tourism brand', ko: '관광 브랜드' },
     desc: { mn: 'Аялал жуулчлалын хөтөлбөр, аяллын үйлчилгээг хариуцсан брэнд.', en: 'Travel programme and tourism service brand.', ko: '관광 프로그램과 여행 서비스를 담당하는 브랜드.' },
     image: u('1575415868394-e3b78f3e9b3f', 800), imageAlt: { mn: 'Хээр талын гэр бааз', en: 'Ger camp on the steppe', ko: '초원의 게르 캠프' },
-    href: '/services?company=travel',
+    href: '/services/good-morning-tour',
   },
 ];
 

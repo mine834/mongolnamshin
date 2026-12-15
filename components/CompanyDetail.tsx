@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCmsData } from './MnCmsRender';
 import { useLayoutOffset } from './MnDesignStyle';
+import BalidaMenu from './BalidaMenu';
 import { Shell, useLang, type Lang } from './site';
 import {
   COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
@@ -127,7 +128,8 @@ export type CompanyAction = { href: string; label: string; ghost?: boolean };
  * followed by the company's visible sections in their saved order. Used by the detail pages and the Business Areas
  * overview, so both always look the same. Render it inside an element with class "mnc".
  */
-export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean }) {
+/** `withMenu`: BALIDA's digital menu section — shown on the detail page only, not in the Business Areas overview. */
+export function CompanyView({ c, lang, actions, crumbCurrent, withMenu }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean; withMenu?: boolean }) {
   const crumbX = useLayoutOffset('breadcrumb').x; // shared CMS breadcrumb offset, same as the inner pages
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
@@ -167,6 +169,8 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
         if (!filled.length) return null;
         return <Block key={s.id} s={s} lang={lang}><dl className="mnc-venue">{filled.map(([icon, label, value]) => <div key={label}><span className="mnc-ic"><CIcon name={icon} /></span><dt>{label}</dt><dd>{label === u(lang, 'phone') ? <a href={`tel:${value.replace(/[^\d+]/g, '')}`}>{value}</a> : value}</dd></div>)}</dl></Block>;
       }
+      case 'menu':
+        return <Block key={s.id} s={s} lang={lang}><BalidaMenu lang={lang} /></Block>;
       case 'services': case 'extras':
         if (!list.length) return null;
         return <Block key={s.id} s={s} lang={lang} tone={s.id === 'services' ? 'soft' : undefined}><div className="mnc-cards" data-n={Math.min(list.length, 9)}>{list.map(i => <article key={i.id} className={`mnc-card${i.image ? ' has-image' : ''}`}>
@@ -265,7 +269,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
         {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
       </div>
     </section>
-    {c.sections.filter(s => s.visible).map(sectionView)}
+    {c.sections.filter(s => s.visible && (withMenu || s.id !== 'menu')).map(sectionView)}
   </>;
 }
 
@@ -277,7 +281,7 @@ export default function CompanyDetail({ id }: { id: CompanyId }) {
   const others = COMPANY_IDS.filter(x => x !== id);
   return <Shell lang={lang} setLang={setLang} active={2}>
     <main className="mnc" data-company={id}>
-      <CompanyView c={c} lang={lang} />
+      <CompanyView c={c} lang={lang} withMenu />
       <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
         <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
       </nav>

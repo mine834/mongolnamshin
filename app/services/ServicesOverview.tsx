@@ -13,7 +13,7 @@ import { CompanyView, CIcon, useCompany } from "../../components/CompanyDetail";
 import { GROUP_COMPANY, companyPath, type Company, type CompanyId } from "../../lib/company-content";
 import "./company.css";
 
-// Filter ids are the existing query values (homepage cards link to /services?company=<id>).
+// Filter ids are the existing query values (/services?company=<id>); homepage cards link straight to /services/<slug>.
 const FILTERS = [
   { id: "company", label: "MONGOL NAMSHIN LLC" },
   { id: "ogct", label: "OGCT LLC", cid: "ogct" },

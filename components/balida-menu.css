@@ -1,0 +1,97 @@
+/* BALIDA digital menu (components/BalidaMenu.tsx), inside the company page (.mnc variables from app/services/company.css).
+   White / soft-gray surfaces, navy headings, gold only as an accent; the gold marble artwork appears only in the page viewer. */
+.bm{--bm-radius:16px}
+.bm-intro{margin:-8px 0 18px;color:var(--muted);font-size:14px}
+.bm-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* search + category pills (stick to the top of the screen on phones, where the pills are one scrolling row) */
+.bm-tools{position:relative;z-index:4;display:flex;flex-direction:column;gap:12px;margin:0 0 8px;padding:12px 0;background:#fff;border-bottom:1px solid transparent}
+.bm-search{position:relative;display:flex;align-items:center;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 14px;transition:border-color .2s,box-shadow .2s}
+.bm-search:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,38,75,.12)}
+.bm-search svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.bm-search input{flex:1;min-width:0;height:44px;border:0;background:transparent;padding:0 10px;font-size:15px;color:var(--ink);outline:none}
+.bm-search input::-webkit-search-cancel-button{display:none}
+.bm-search button{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:4px}
+.bm-pills{display:flex;flex-wrap:wrap;gap:8px}
+.bm-pill{flex:none;min-height:38px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.bm-pill:hover{border-color:var(--navy)}
+.bm-pill.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.bm-pill small{font-size:11px;font-weight:700;color:var(--gold)}
+.bm-pill:focus-visible,.bm-card-media:focus-visible,.bm-thumbs button:focus-visible,.bm-linkbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bm-count{margin:4px 0 0;color:var(--muted);font-size:13px}
+.bm-empty{padding:40px 0;color:var(--muted);text-align:center}
+
+/* groups and cards */
+.bm-group{margin-top:clamp(22px,3vw,34px);scroll-margin-top:150px}
+html body .nm-site .mnc .bm-group-title{margin:0 0 14px;font-size:clamp(19px,1.7vw,22px);line-height:1.25;display:flex;align-items:center;gap:12px}
+.bm-group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.bm-notice{display:flex;gap:12px;align-items:flex-start;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--gold-soft);border:1px solid #f1dfa3;color:var(--ink);font-size:14px;line-height:1.55}
+.bm-notice b{flex:none;display:grid;place-items:center;min-width:38px;height:24px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.bm-grid.is-text{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.bm-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--bm-radius);overflow:hidden;transition:box-shadow .2s,transform .2s}
+.bm-card.has-image:hover{box-shadow:0 10px 26px rgba(20,38,75,.10);transform:translateY(-2px)}
+.bm-card.is-off{opacity:.62}
+.bm-card-media{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;background:var(--soft);cursor:zoom-in;overflow:hidden}
+.bm-card-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.bm-card-media:hover img{transform:scale(1.04)}
+.bm-card-body{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px;flex:1}
+html body .nm-site .mnc .bm-card-name{margin:0;font-size:16px;line-height:1.3;font-weight:700!important}
+.bm-card-alt{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
+.bm-card-desc{margin:2px 0 0;color:var(--ink);font-size:13.5px;line-height:1.5}
+.bm-price{margin:auto 0 0;padding-top:10px}
+.bm-price span{display:inline-block;font-size:17px;font-weight:800;color:var(--navy);border-bottom:2px solid var(--gold);padding-bottom:1px}
+.bm-prices{list-style:none;margin:auto 0 0;padding:10px 0 0;display:grid;gap:4px}
+.bm-prices li{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);border-bottom:1px dashed var(--line);padding-bottom:3px}
+.bm-prices b{color:var(--navy);font-weight:800;font-size:15px}
+.bm-badge{align-self:flex-start;margin-top:8px;padding:3px 10px;border-radius:999px;background:#eef1f6;color:var(--muted);font-size:12px;font-weight:700}
+.bm-linkbtn{align-self:flex-start;margin-top:8px;padding:0;border:0;background:none;color:var(--navy);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.is-text .bm-card-body{padding:12px 14px}
+
+/* original menu pages */
+.bm-pages{margin-top:clamp(34px,4vw,52px)}
+.bm-pages-note{margin:-6px 0 14px;color:var(--muted);font-size:14px}
+.bm-thumbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.bm-thumbs button{display:flex;flex-direction:column;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;cursor:zoom-in;text-align:left;transition:box-shadow .2s,transform .2s}
+.bm-thumbs button:hover{box-shadow:0 8px 20px rgba(20,38,75,.12);transform:translateY(-2px)}
+.bm-thumbs img{display:block;width:100%;aspect-ratio:3359/4750;object-fit:cover;background:var(--soft)}
+.bm-thumbs span{display:flex;gap:6px;padding:8px 10px;font-size:12.5px;line-height:1.35;color:var(--ink)}
+.bm-thumbs span b{color:var(--gold);flex:none}
+
+/* full-screen viewer */
+.bm-viewer{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(9,16,32,.92);padding:56px 12px 16px;touch-action:pan-y pinch-zoom}
+.bm-viewer-img{max-width:min(100%,1100px);max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.4);background:#fff;cursor:zoom-in}
+/* tap/click the image for full size (scroll to read small prices); tap again to fit the screen */
+.bm-viewer.is-zoom{display:block;overflow:auto;padding:56px 0 0}
+.bm-viewer.is-zoom .bm-viewer-img{display:block;max-width:none;max-height:none;width:min(1800px,max(100%,1400px));margin:0 auto;border-radius:0;cursor:zoom-out}
+.bm-viewer.is-zoom .bm-viewer-bar{position:fixed;background:rgba(9,16,32,.85)}
+.bm-viewer.is-zoom .bm-viewer-nav{position:fixed}
+.bm-viewer-bar{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;padding:0 10px 0 18px;color:#fff;font-size:14px}
+.bm-viewer-count{display:flex;gap:12px;align-items:center;min-width:0}
+.bm-viewer-count b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm-viewer-close{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.bm-viewer-nav{position:absolute;top:50%;width:48px;height:64px;margin-top:-32px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:36px;line-height:1;cursor:pointer}
+.bm-viewer-nav.prev{left:12px}.bm-viewer-nav.next{right:12px}
+.bm-viewer-close:hover,.bm-viewer-nav:hover{background:rgba(255,255,255,.26)}
+.bm-viewer button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+@media (max-width:760px){
+  .bm-tools{position:sticky;top:0;margin-inline:-20px;padding:10px 20px;box-shadow:0 1px 0 var(--line)}
+  .bm-search{max-width:none}
+  .bm-pills{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;margin-inline:-20px;padding:0 20px 2px}
+  .bm-pills::-webkit-scrollbar{display:none}
+  .bm-pill{scroll-snap-align:start}
+  .bm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bm-grid.is-text{grid-template-columns:1fr;gap:8px}
+  .bm-card-body{padding:10px 12px 12px}
+  html body .nm-site .mnc .bm-card-name{font-size:14.5px}
+  .bm-card-alt{font-size:13px}
+  .bm-price span{font-size:15.5px}
+  .bm-thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bm-thumbs span{font-size:11px;padding:6px 7px}
+  .bm-viewer{padding:52px 0 0}
+  .bm-viewer-img{border-radius:0;max-width:100%}
+  .bm-viewer.is-zoom .bm-viewer-img{width:220%}
+  .bm-viewer-nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){.bm-card,.bm-card-media img,.bm-thumbs button{transition:none}}

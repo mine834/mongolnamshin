@@ -14,7 +14,7 @@ import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
 
 const LABEL: Record<CompanyId, string> = { ogct: 'OGCT LLC', balida: 'BALIDA Casual Pub', ezvisa: 'EZ-VISA & TOUR', gmt: 'Good Morning Tour' };
 const SECTION_LABEL: Record<SectionId, string> = {
-  about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', categories: 'Аяллын төрлүүд',
+  about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', menu: 'Цэс (хоол, ундаа)', categories: 'Аяллын төрлүүд',
   tours: 'Одоогийн аяллууд (автомат)', extras: 'Нэмэлт үйлчилгээ', process: 'Үйлчилгээний алхам', timeline: 'Түүх / timeline',
   gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
 };
@@ -32,10 +32,10 @@ const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag',
 const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
 const emptyTri = (): Tri => ({ mn: '', en: '', ko: '' });
 const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false });
-const move = <T,>(list: T[], i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; };
+export const move = <T,>(list: T[], i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; };
 const missing = (v: Tri) => (['mn', 'en', 'ko'] as CLang[]).filter(l => !v[l].trim()).map(l => l.toUpperCase());
 
-function TriField({ label, value, lang, onChange, area, hint }: { label: string; value: Tri; lang: CLang; onChange: (v: Tri) => void; area?: boolean; hint?: string }) {
+export function TriField({ label, value, lang, onChange, area, hint }: { label: string; value: Tri; lang: CLang; onChange: (v: Tri) => void; area?: boolean; hint?: string }) {
   const empty = missing(value);
   const h = [hint, value.mn && empty.length && empty.length < 3 ? `Орчуулга дутуу: ${empty.join(', ')}` : ''].filter(Boolean).join(' · ');
   return <Field label={`${label} · ${lang.toUpperCase()}`} hint={h || undefined}>
@@ -44,7 +44,7 @@ function TriField({ label, value, lang, onChange, area, hint }: { label: string;
   </Field>;
 }
 
-function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
+export function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
   const [picker, setPicker] = useState(false);
   return <Field label={label} hint={hint}>
     <div className="mna-stack" style={{ gap: 8 }}>
@@ -155,6 +155,7 @@ export default function CompaniesAdmin() {
       <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
       {section.id === 'about' && <Notice kind="info">Танилцуулгын бичвэр, зураг, тоон мэдээллийг “Hero ба үндсэн мэдээлэл”-ээс засна.</Notice>}
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
+      {section.id === 'menu' && <Notice kind="info">Цэсний ангилал, хоол, үнэ, зургийг зүүн цэсний “BALIDA цэс” хэсгээс засна. Энд зөвхөн хэсгийн гарчиг, байрлал, харагдах эсэхийг тохируулна.</Notice>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
         <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй.</Notice>
