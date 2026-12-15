@@ -12,22 +12,22 @@ html body .nm-site .nm-menu,html body .mn .navlinks{gap:clamp(12px,1.75vw,28px)!
 html body .nm-site .nm-menu>a,html body .nm-site .nm-nav-dropdown summary,html body .mn .navlinks>a,html body .mn .mn-about-dropdown summary{font-size:13px!important;font-weight:700!important;letter-spacing:0!important;line-height:1.45!important;color:#263345!important;text-decoration:none!important;padding:24px 0 22px!important;border:0!important;border-bottom:2px solid transparent!important;background:transparent!important;cursor:pointer!important}
 html body .nm-site .nm-menu>a:hover,html body .nm-site .nm-menu>a.active,html body .nm-site .nm-nav-dropdown summary:hover,html body .nm-site .nm-nav-dropdown summary.active,html body .mn .navlinks>a:hover,html body .mn .mn-about-dropdown summary:hover{border-bottom-color:var(--mnu-green)!important;color:var(--mnu-navy)!important;text-decoration:none!important}
 html body .nm-site .nm-about-submenu,html body .mn .mn-about-submenu{top:calc(100% - 2px)!important;border-radius:0 0 9px 9px!important;background:#fff!important;border:1px solid var(--mnu-line)!important;box-shadow:0 16px 35px rgba(13,35,61,.1)!important;min-width:210px!important;padding:10px!important;z-index:130!important}
-html body .nm-site .nm-about-submenu a,html body .mn .mn-about-submenu a{color:#243750!important;font:600 13px/1.5 var(--mn-font-body)!important;padding:10px 13px!important;border-radius:5px!important}
+html body .nm-site .nm-about-submenu a,html body .mn .mn-about-submenu a{color:#243750!important;font:600 13px/1.5 var(--font-body)!important;padding:10px 13px!important;border-radius:5px!important}
 html body .nm-site .nm-about-submenu a:hover,html body .mn .mn-about-submenu a:hover{color:var(--mnu-navy)!important;background:#edf5f2!important}
 /* Make mouse hover navigation behave consistently while retaining click and keyboard <details>. */
 @media(hover:hover) and (min-width:851px){
 html body .nm-site .nm-nav-dropdown:hover .nm-about-submenu,html body .mn .mn-about-dropdown:hover .mn-about-submenu{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 }
-html body .nm-site .nm-lang button,html body .mn .lang button{font:700 11px var(--mn-font-body)!important;border-radius:4px!important;color:#46556a!important;min-height:30px!important}
+html body .nm-site .nm-lang button,html body .mn .lang button{font:700 11px var(--font-body)!important;border-radius:4px!important;color:#46556a!important;min-height:30px!important}
 html body .nm-site .nm-lang button.selected,html body .mn .lang button.selected{background:var(--mnu-navy)!important;color:#fff!important}
 /* Interior banner corresponds to KHAYAH's narrow dark image band. */
 html body .nm-site .nm-subhero{min-height:215px!important;background-color:#17283b!important;background-image:linear-gradient(90deg,rgba(13,25,41,.9),rgba(13,25,41,.72))!important;box-shadow:none!important;border-radius:0!important}
 html body .nm-site .nm-subhero::before{background:rgba(6,17,30,.22)!important}
 html body .nm-site .nm-subhero-inner{padding:40px 0 44px!important;min-height:215px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important}
-html body .nm-site .nm-subhero .nm-breadcrumb{font:500 12px/1.5 var(--mn-font-body)!important;color:#fff!important;opacity:.86!important;margin:0 0 22px!important}
-html body .nm-site .nm-subhero .nm-overline{color:#b7dbc9!important;font:800 10px/1.4 var(--mn-font-body)!important;letter-spacing:.13em!important;margin:0 0 6px!important}
-html body .nm-site .nm-subhero h1{color:#fff!important;font:800 clamp(27px,3vw,41px)/1.2 var(--mn-font-body)!important;letter-spacing:-.025em!important;margin:0!important}
-html body .nm-site .nm-subhero p{color:#e4e8ec!important;font:400 13px/1.6 var(--mn-font-body)!important;margin:7px 0 0!important}
+html body .nm-site .nm-subhero .nm-breadcrumb{font:500 12px/1.5 var(--font-body)!important;color:#fff!important;opacity:.86!important;margin:0 0 22px!important}
+html body .nm-site .nm-subhero .nm-overline{color:#b7dbc9!important;font:800 10px/1.4 var(--font-body)!important;letter-spacing:.13em!important;margin:0 0 6px!important}
+html body .nm-site .nm-subhero h1{color:#fff!important;font:800 clamp(27px,3vw,41px)/1.2 var(--font-body)!important;letter-spacing:-.025em!important;margin:0!important}
+html body .nm-site .nm-subhero p{color:#e4e8ec!important;font:400 13px/1.6 var(--font-body)!important;margin:7px 0 0!important}
 /* Shared typography, content width and cards; structure remains the same for each language. */
 html body .nm-site .nm-container,html body .mn .wrap{max-width:1220px!important;width:calc(100% - 48px)!important;margin-inline:auto!important}
 html body .nm-site .nm-section{padding-block:clamp(52px,6vw,90px)!important}

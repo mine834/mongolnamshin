@@ -1,5 +1,5 @@
 /* KHAYAH-inspired programmes composition, scoped strictly to /services. */
-.mn-programs{background:#fff;color:#1c2c4e;font-family:Arial,"Noto Sans KR",sans-serif}
+.mn-programs{background:#fff;color:#1c2c4e;}
 .mn-programs *{box-sizing:border-box}
 .mn-programs-container{width:min(1120px,calc(100% - 48px));margin:0 auto}
 .mn-programs-hero{min-height:205px;display:flex;align-items:center;background:linear-gradient(110deg,rgba(14,28,47,.95),rgba(15,32,50,.82)),url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=75') center/cover;color:white}

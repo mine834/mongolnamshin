@@ -32,12 +32,12 @@ export default function DesignAdmin() {
     const empty = JSON.stringify(next) === JSON.stringify(EMPTY_DESIGN);
     draft.set(REF, empty ? null : JSON.stringify(next));
   };
-  const font = (key: 'headingFont' | 'bodyFont', label: string) => <Field label={label} hint={`Одоогийн: ${DESIGN_HINTS[key]}`}>
+  const font = (key: 'displayFont' | 'headingFont' | 'bodyFont', label: string) => <Field label={label} hint={`Одоогийн: ${DESIGN_HINTS[key]}`}>
     <select value={design[key]} onChange={e => update({ [key]: e.target.value })}>
       <option value="">Одоогийн фонт (өөрчлөхгүй)</option>
       {FONT_OPTIONS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
     </select>
-    {design[key] && <span style={{ fontFamily: FONT_OPTIONS.find(f => f.id === design[key])?.stack, fontSize: 18, fontWeight: key === 'headingFont' ? 700 : 400, color: '#172033' }}>Монгол Намшин · Mongol Namshin · 몽골남신</span>}
+    {design[key] && <span style={{ fontFamily: FONT_OPTIONS.find(f => f.id === design[key])?.stack, fontSize: 18, fontWeight: key === 'bodyFont' ? 400 : 700, color: '#172033' }}>Монгол Намшин · Mongol Namshin · 몽골남신</span>}
   </Field>;
 
   return <div className="mna-editor is-two">
@@ -58,8 +58,9 @@ export default function DesignAdmin() {
       <div className="mna-inspector">
         {draft.error && <Notice kind="bad">{draft.error}</Notice>}
         <Notice kind="info">Хоосон үлдээсэн утга нь сайтын одоогийн брэнд загварыг хэвээр хадгална. Зөвхөн өөрчилсөн утга л нөлөөлнө.</Notice>
-        <h3>Фонт (зөвхөн 2 гэр бүл)</h3>
-        {font('headingFont', 'Гарчгийн фонт')}
+        <h3>Фонт (3 үүрэг)</h3>
+        {font('displayFont', 'Том гарчиг, компанийн нэрийн фонт (Display)')}
+        {font('headingFont', 'Гарчгийн фонт (хэсэг, карт)')}
         {font('bodyFont', 'Үндсэн бичвэрийн фонт')}
         <p className="mna-small mna-muted">Элемент бүр дээр зөвхөн хэмжээ, жин, мөрийн зай, өнгө, тэгшлэлийг өөрчилнө. Шинэ фонт нэмэхгүй.</p>
         <div className="mna-sep" />

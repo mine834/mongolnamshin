@@ -106,7 +106,7 @@ export default function CompanyHistorySection() {
           line-height: 0.98;
           letter-spacing: -0.04em;
           font-weight: 500;
-          font-family: Georgia, "Times New Roman", serif;
+          font-family: var(--font-display);
         }
 
         .history-head h2 em {

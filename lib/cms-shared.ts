@@ -164,7 +164,7 @@ export const FONT_OPTIONS: FontOption[] = [
 export const fontById = (id: string) => FONT_OPTIONS.find(f => f.id === id);
 
 export type DesignSettings = {
-  headingFont: string; bodyFont: string;
+  displayFont: string; headingFont: string; bodyFont: string;
   primary: string; secondary: string; accent: string;
   heading: string; text: string; muted: string;
   background: string; surface: string;
@@ -172,9 +172,9 @@ export type DesignSettings = {
   radius: number | null; sectionSpacing: number | null;
 };
 // Empty string / null = keep the site's current value. Hints show the current identity.
-export const EMPTY_DESIGN: DesignSettings = { headingFont: '', bodyFont: '', primary: '', secondary: '', accent: '', heading: '', text: '', muted: '', background: '', surface: '', buttonBg: '', buttonText: '', radius: null, sectionSpacing: null };
+export const EMPTY_DESIGN: DesignSettings = { displayFont: '', headingFont: '', bodyFont: '', primary: '', secondary: '', accent: '', heading: '', text: '', muted: '', background: '', surface: '', buttonBg: '', buttonText: '', radius: null, sectionSpacing: null };
 export const DESIGN_HINTS: Record<keyof DesignSettings, string> = {
-  headingFont: 'Georgia', bodyFont: 'Nunito Sans',
+  displayFont: 'Georgia', headingFont: 'Arial', bodyFont: 'Nunito Sans',
   primary: '#20347f', secondary: '#168b73', accent: '#38ad90',
   heading: '#14264b', text: '#334155', muted: '#526174',
   background: '#ffffff', surface: '#fbf9f5',
@@ -184,6 +184,7 @@ const COLOR_KEYS = ['primary', 'secondary', 'accent', 'heading', 'text', 'muted'
 export function sanitizeDesign(input: unknown): DesignSettings {
   const d = input && typeof input === 'object' ? input as Record<string, unknown> : {};
   const out: DesignSettings = { ...EMPTY_DESIGN };
+  out.displayFont = typeof d.displayFont === 'string' && fontById(d.displayFont) ? d.displayFont : '';
   out.headingFont = typeof d.headingFont === 'string' && fontById(d.headingFont) ? d.headingFont : '';
   out.bodyFont = typeof d.bodyFont === 'string' && fontById(d.bodyFont) ? d.bodyFont : '';
   for (const k of COLOR_KEYS) out[k] = typeof d[k] === 'string' && HEX.test(d[k] as string) ? (d[k] as string).toLowerCase() : '';
@@ -214,8 +215,9 @@ export function designCss(design: DesignSettings): { css: string; fonts: string[
   if (vars.length) rules.push(`:root,html body ${SCOPE}{${vars.map(v => v + '!important').join(';')}}`);
   const body = d.bodyFont ? fontById(d.bodyFont) : undefined;
   const head = d.headingFont ? fontById(d.headingFont) : undefined;
-  // The two global fonts: the public typography system (app/globals.css, MN TYPOGRAPHY SYSTEM) reads these variables.
-  const fontVars = [head && `--mn-font-heading:${head.stack}`, body && `--mn-font-body:${body.stack}`].filter(Boolean);
+  const display = d.displayFont ? fontById(d.displayFont) : undefined;
+  // The three font roles: the public typography system (app/globals.css, MN TYPOGRAPHY SYSTEM) reads these variables.
+  const fontVars = [display && `--font-display:${display.stack}`, head && `--font-heading:${head.stack}`, body && `--font-body:${body.stack}`].filter(Boolean);
   if (fontVars.length) rules.push(`:root:root{${fontVars.join(';')}}`);
   if (d.heading) rules.push(`html body ${SCOPE} ${HEADINGS}:not([style*="color"]){color:${d.heading}}`);
   if (d.text) rules.push(`html body ${SCOPE} :is(p,li):not([style*="color"]){color:${d.text}}`);
@@ -228,7 +230,7 @@ export function designCss(design: DesignSettings): { css: string; fonts: string[
     rules.push(`html body ${SCOPE} ${BUTTONS}{${b.join(';')}}`);
   }
   if (d.sectionSpacing !== null) rules.push(`html body ${SCOPE} ${SECTIONS}{padding-top:${d.sectionSpacing}px!important;padding-bottom:${d.sectionSpacing}px!important}`);
-  const fonts = [head, body].filter((f): f is FontOption => Boolean(f?.google)).map(f => f.google as string);
+  const fonts = [display, head, body].filter((f): f is FontOption => Boolean(f?.google)).map(f => f.google as string);
   return { css: rules.join('\n'), fonts: [...new Set(fonts)] };
 }
 

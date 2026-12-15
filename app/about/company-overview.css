@@ -40,7 +40,7 @@
 .mn-overview-identity #mn-overview-identity-heading,
 .mn-overview-identity #mn-overview-identity-heading span {
   color: #172651;
-  font-family: Arial, "Noto Sans", sans-serif;
+  
 }
 
 
@@ -121,7 +121,7 @@
 
 /* VALUES HEADING MATCH IDENTITY */
 .mn-overview-values .mn-overview-section-label h2 {
-  font-family: Arial, "Noto Sans", sans-serif !important;
+  
   font-size: clamp(28px, 3vw, 45px) !important;
   font-weight: 800 !important;
   line-height: 1.35 !important;
@@ -149,7 +149,7 @@
 }
 
 .mn-overview-intro .mn-overview-intro__copy h2 {
-  font-family: Arial, "Noto Sans", sans-serif !important;
+  
   font-size: clamp(28px, 3vw, 45px) !important;
   font-weight: 800 !important;
   line-height: 1.35 !important;
