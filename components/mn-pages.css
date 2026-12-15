@@ -126,7 +126,7 @@ html body .nm-site .mnp-biz-copy h2{margin:0 0 6px!important;font-size:clamp(23p
 .mnp-dir-photo .mn-director-photo-frame{border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#eef2f7,#e3e9f1);box-shadow:var(--p-shadow-lg);aspect-ratio:4/5}
 html body .nm-site .mnp-dir-photo img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;display:block;background:none!important}
 .mnp-quote{position:relative;margin:0 auto;max-width:880px;padding:clamp(26px,3.4vw,40px) clamp(24px,4vw,56px);border-radius:20px;background:#fff;border:1px solid var(--p-line);box-shadow:var(--p-shadow);text-align:center}
-.mnp-quote>span{display:block;font:700 56px/0.6 var(--font-display);color:var(--p-gold);margin:10px 0 14px}
+.mnp-quote>span{display:block;font-style:normal;font-weight:700;font-size:56px;line-height:0.6;color:var(--p-gold);margin:10px 0 14px}
 html body .nm-site .mnp-quote p{margin:0!important;font-size:clamp(18px,1.9vw,24px)!important;line-height:1.55!important;font-weight:600;color:var(--p-navy)!important}
 .mnp-letter{max-width:720px;margin-inline:auto}
 html body .nm-site .mnp-letter p{margin:0 0 1.15em!important;font-size:17px!important;line-height:1.9!important;color:var(--p-ink)!important}
@@ -170,7 +170,7 @@ html body .nm-site .mnp-tour-panel h4{margin:0 0 14px!important;font-size:17px!i
 .mnp-news-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,38,75,.12)}
 .mnp-news-media{aspect-ratio:16/10;background:linear-gradient(135deg,#eef2f7,#dfe6f0);display:grid;place-items:center;overflow:hidden}
 .mnp-news-media img{width:100%;height:100%;object-fit:cover;display:block}
-.mnp-news-media b{font:700 30px var(--font-display);color:#b8c3d4;letter-spacing:.08em}
+.mnp-news-media b{font-style:normal;font-weight:700;font-size:30px;line-height:normal;color:#b8c3d4;letter-spacing:.08em}
 .mnp-news-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
 .mnp-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--p-muted)}
 .mnp-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--p-gold-soft);color:#6e520a;font-size:12px;font-weight:800;letter-spacing:.03em}

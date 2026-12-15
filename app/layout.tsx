@@ -5,20 +5,11 @@ import MnDesignStyle from "../components/MnDesignStyle";
 import { loadCmsInitial } from "./cms-initial";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./khayah-unified.css";
 import "./header-stable.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // Avoid streaming an empty HTML shell while the CMS snapshot resolves.
 export const instant = false;
@@ -63,7 +54,7 @@ export default async function RootLayout({
   return (
     <html
       lang={initialLang}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
 
       <body className="min-h-full flex flex-col">

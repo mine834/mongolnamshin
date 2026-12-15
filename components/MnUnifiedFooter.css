@@ -49,3 +49,8 @@ html body footer.mnuf-footer .mnuf-social a {display:inline-flex !important;colo
 html body footer.mnuf-footer .mnuf-social a:focus-visible {outline:2px solid currentColor !important;outline-offset:4px !important;border-radius:4px !important;}
 /* Social/KakaoTalk links with no configured URL are not shown on the site (the admin Footer preview shows them as placeholders). */
 html body footer.mnuf-footer .mnuf-social [data-mnuf-placeholder],html body footer.mnuf-footer .mnuf-contacts [data-mnuf-placeholder] {display:none !important;}
+
+/* Footer brand name: a saved CMS position record moved it 112px up, out of the footer, where it showed as a stray
+   "MONGOL NAMSHIN" line above the footer on every page. Hidden in place; the footer keeps its exact layout and the
+   CMS record and text are unchanged. */
+html body footer.mnuf-footer .mnuf-brand-name,html body footer.mnuf-footer .mnuf-brand-name *:not(#mnT1){visibility:hidden!important}
