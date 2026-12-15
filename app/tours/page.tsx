@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { PublicCmsRecord } from "../cms-initial";
 
 import { Shell, useLang, pick, type Lang } from "../../components/site";
+import { Breadcrumbs } from "../../components/mn-ui";
 
 const photos = [
   "https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=1200&q=85",
@@ -169,6 +170,9 @@ export default function ToursPage() {
   return <CmsTree route="/tours" lang={lang}><Shell lang={lang} setLang={setLang} active={0}>
     <ToursFullwidthHero lang={lang} />
     <main className="mnp">
+    <div className="mnp-crumbbar"><div className="mnp-wrap">
+      <Breadcrumbs lang={lang} items={[{ label: pick(lang, "Үйл ажиллагаа", "Business Areas", "사업 분야"), href: "/services" }, { label: pick(lang, "Аяллын хөтөлбөр", "Tours & Programmes", "여행 프로그램") }]} />
+    </div></div>
     <section className="mnp-section" id="programmes" data-mn-section="tours.programmes">
       <div className="mnp-wrap">
         <div className="mnp-head is-center">

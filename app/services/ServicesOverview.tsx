@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CmsSubtree, CmsTree } from "../../components/MnCmsRender";
 import { Shell, useLang, pick, type Lang } from "../../components/site";
 import { PageHero } from "../../components/mn-ui";
+import { useSiteSettings } from "../../components/MnDesignStyle";
 import { CompanyView, CIcon, useCompany } from "../../components/CompanyDetail";
 import { GROUP_COMPANY, companyPath, type Company, type CompanyId } from "../../lib/company-content";
 import "./company.css";
@@ -34,7 +35,10 @@ const L = (lang: Lang, v: { mn: string; en: string; ko: string }) => v[lang] || 
 function useCompanies(lang: Lang): Record<FilterId, Company> {
   const ogct = useCompany("ogct"), balida = useCompany("balida"), visa = useCompany("ezvisa"), travel = useCompany("gmt");
   // Parent company name per language (same wording as the OGCT "Parent company" fact).
-  const company = { ...GROUP_COMPANY, name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사") };
+  // Its social links are the group's own (Admin → Сайтын тохиргоо); phone and e-mail stay in the footer only.
+  const site = useSiteSettings();
+  const company = { ...GROUP_COMPANY, name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사"),
+    social: { ...GROUP_COMPANY.social, facebook: site.facebook, instagram: site.instagram } };
   return { company, ogct, balida, visa, travel };
 }
 const detailHref = (f: (typeof FILTERS)[number]) => ("cid" in f ? companyPath(f.cid) : "/about");
@@ -83,7 +87,7 @@ export default function ServicesOverview({ initial }: { initial: string }) {
 
   const filters = <div className="mnp-biz-filterbar" id="mnp-biz-filters">
     <div className="mnp-wrap mnp-biz-filterbar-inner">
-      <p className="mnp-eyebrow">{pick(lang, "Үйл ажиллагаа", "Business areas", "사업 분야")}</p>
+      <p className="mnp-eyebrow">{pick(lang, "Үйл ажиллагаа", "Business Areas", "사업 분야")}</p>
       <div className="mnp-filters" role="group" aria-label={pick(lang, "Компаниар шүүх", "Filter by company", "회사별 보기")}>
         <button type="button" className={selected === "all" ? "is-active" : ""} aria-pressed={selected === "all"} onClick={() => choose("all")}>{pick(lang, "Бүгд", "All", "전체")}</button>
         {FILTERS.map(f => <button type="button" key={f.id} className={selected === f.id ? "is-active" : ""} aria-pressed={selected === f.id} onClick={() => choose(f.id)}>{f.label}</button>)}
@@ -96,7 +100,7 @@ export default function ServicesOverview({ initial }: { initial: string }) {
       <Shell lang={lang} setLang={setLang} active={2}>
         <main className="mnp mnp-biz">
           {!current && <PageHero lang={lang} section="services.hero"
-            crumbs={[{ label: pick(lang, "Үйл ажиллагаа", "Business areas", "사업 분야") }]}
+            crumbs={[{ label: pick(lang, "Үйл ажиллагаа", "Business Areas", "사업 분야") }]}
             kickerKey="services.hero.kicker" kicker="MONGOL NAMSHIN · BUSINESS"
             titleKey="services.hero.title" title={pick(lang, "Үйл ажиллагаа", "Our business", "주요 사업")}
             intro={pick(lang,

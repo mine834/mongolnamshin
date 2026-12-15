@@ -5,13 +5,13 @@
 .mnc a{color:inherit}
 .mnc-wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
 html body .nm-site .mnc :is(h1,h2,h3){color:var(--navy)!important;letter-spacing:-.01em}
-html body .nm-site .mnc h1{font-family:Georgia,"Times New Roman",serif!important;font-weight:700!important}
+html body .nm-site .mnc h1{font-weight:700!important}
 html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 
 /* hero */
 .mnc-hero{padding:clamp(22px,3vw,40px) 0 clamp(30px,4vw,54px);background:linear-gradient(180deg,#fff 0%,var(--soft) 100%)}
 .mnc-hero-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(22px,4vw,56px);align-items:center}
-.mnc-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:clamp(16px,2.4vw,28px)}
+.mnc-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:clamp(16px,2.4vw,28px);transform:translateX(var(--mn-crumb-x,0))}
 .mnc-crumb a{text-decoration:none}.mnc-crumb a:hover{color:var(--navy);text-decoration:underline}
 .mnc-crumb span:last-child{color:var(--navy);font-weight:600}
 .mnc-logo{display:block;max-height:64px;max-width:200px;object-fit:contain;margin-bottom:14px}

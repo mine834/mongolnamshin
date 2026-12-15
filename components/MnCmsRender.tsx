@@ -73,9 +73,8 @@ function styleFrom(raw?: string): React.CSSProperties | undefined {
     if (d.align === 'left' || d.align === 'center' || d.align === 'right') { result.textAlign = d.align; if (d.align !== 'left' && !(x || y)) result.display = 'block'; }
     if (typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color)) vars['--mn-fc'] = d.color;
     if (typeof d.fontWeight === 'number' && [300, 400, 500, 600, 700, 800, 900].includes(d.fontWeight)) vars['--mn-fw'] = String(d.fontWeight);
-    // Legacy per-element families stay readable for old records; the editor only offers the two global fonts.
-    const fonts = ['Arial', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS', 'system-ui', 'serif', 'sans-serif'];
-    if (typeof d.fontFamily === 'string' && fonts.includes(d.fontFamily)) vars['--mn-ff'] = d.fontFamily;
+    // Font families come only from the two global settings (Design Settings); a family stored in an old
+    // per-element record is kept in the data but no longer applied.
     Object.assign(result, vars);
     return Object.keys(result).length ? result : undefined;
   } catch { return undefined; }

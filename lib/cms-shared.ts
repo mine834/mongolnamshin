@@ -174,7 +174,7 @@ export type DesignSettings = {
 // Empty string / null = keep the site's current value. Hints show the current identity.
 export const EMPTY_DESIGN: DesignSettings = { headingFont: '', bodyFont: '', primary: '', secondary: '', accent: '', heading: '', text: '', muted: '', background: '', surface: '', buttonBg: '', buttonText: '', radius: null, sectionSpacing: null };
 export const DESIGN_HINTS: Record<keyof DesignSettings, string> = {
-  headingFont: 'Montserrat / Arial', bodyFont: 'Arial, Noto Sans',
+  headingFont: 'Georgia', bodyFont: 'Nunito Sans',
   primary: '#20347f', secondary: '#168b73', accent: '#38ad90',
   heading: '#14264b', text: '#334155', muted: '#526174',
   background: '#ffffff', surface: '#fbf9f5',
@@ -214,8 +214,9 @@ export function designCss(design: DesignSettings): { css: string; fonts: string[
   if (vars.length) rules.push(`:root,html body ${SCOPE}{${vars.map(v => v + '!important').join(';')}}`);
   const body = d.bodyFont ? fontById(d.bodyFont) : undefined;
   const head = d.headingFont ? fontById(d.headingFont) : undefined;
-  if (body) rules.push(`html body ${SCOPE},html body ${SCOPE} *{font-family:${body.stack}!important}`);
-  if (head) rules.push(`html body ${SCOPE} ${HEADINGS},html body ${SCOPE} ${HEADINGS} *{font-family:${head.stack}!important}`);
+  // The two global fonts: the public typography system (app/globals.css, MN TYPOGRAPHY SYSTEM) reads these variables.
+  const fontVars = [head && `--mn-font-heading:${head.stack}`, body && `--mn-font-body:${body.stack}`].filter(Boolean);
+  if (fontVars.length) rules.push(`:root:root{${fontVars.join(';')}}`);
   if (d.heading) rules.push(`html body ${SCOPE} ${HEADINGS}:not([style*="color"]){color:${d.heading}}`);
   if (d.text) rules.push(`html body ${SCOPE} :is(p,li):not([style*="color"]){color:${d.text}}`);
   if (d.background) rules.push(`html body,html body :is(.mn,.nm-site,#mn-ds){background-color:${d.background}!important}`);

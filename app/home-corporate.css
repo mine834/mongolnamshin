@@ -1,7 +1,7 @@
 /* MN_HOME_CORPORATE_V1 — homepage only (main.mnh). Header and footer keep their own shared styles. */
 
 /* Base rules the shared header/footer inherited from the previous homepage; kept identical. */
-.mn{--ink:#000d10;--muted:#6c7276;--line:#d8dcdd;--clay:#bc7155;--navy:#0f0f1c;font-family:Arial,"Noto Sans",sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+.mn{--ink:#000d10;--muted:#6c7276;--line:#d8dcdd;--clay:#bc7155;--navy:#0f0f1c;color:var(--ink);background:#fff;overflow-x:clip}
 .mn *{box-sizing:border-box}.mn a{color:inherit;text-decoration:none}.mn button{font:inherit;cursor:pointer}
 
 .mnh{--mnh-navy:#14264b;--mnh-navy-2:#1b2f5c;--mnh-gold:#e9b824;--mnh-text:#26324a;--mnh-muted:#5b6476;--mnh-line:#e3e6ec}
@@ -16,11 +16,11 @@
 .mnh-hero-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.38) 26%,rgba(255,255,255,0) 52%)}
 .mnh-hero-copy{padding-top:clamp(26px,3.2vw,46px);text-align:center}
-.mnh-hero h1{margin:0 auto;max-width:880px;color:var(--mnh-navy);font:700 clamp(28px,3.55vw,52px)/1.16 Georgia,"Times New Roman","Noto Serif",serif;letter-spacing:-.01em;text-wrap:balance;
+.mnh-hero h1{margin:0 auto;max-width:880px;color:var(--mnh-navy);font:700 clamp(28px,3.55vw,52px)/1.16 var(--mn-font-heading);letter-spacing:-.01em;text-wrap:balance;
   text-shadow:0 0 18px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.9)}
 
 /* The site-wide heading font (Design Settings, !important) is sans; the reference hero headline is serif. */
-html body main.mnh .mnh-hero h1{font-family:Georgia,"Times New Roman","Noto Serif",serif!important;font-weight:700!important;color:var(--mnh-navy)!important}
+html body main.mnh .mnh-hero h1{font-weight:700!important;color:var(--mnh-navy)!important}
 /* Reference headings are bold; the site-wide rule sets 500. Font family stays the site's (Design Settings). */
 html body main.mnh :is(.mnh-section-head h2,.mnh-accent){font-weight:700!important;color:var(--mnh-navy)!important}
 html body main.mnh .mnh-card-brand h3{font-weight:800!important;color:var(--mnh-navy)!important}
@@ -29,7 +29,7 @@ html body main.mnh .mnh-card-brand h3{font-weight:800!important;color:var(--mnh-
 .mnh-companies{padding:clamp(40px,4.6vw,62px) 0 clamp(38px,4vw,56px)}
 .mnh-section-head{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,36px)}
 .mnh-rule{flex:0 1 210px;height:3px;border-radius:2px;background:var(--mnh-gold)}
-.mnh-section-head h2{margin:0;color:var(--mnh-navy);font:700 clamp(26px,2.75vw,38px)/1.2 Inter,Arial,"Noto Sans",sans-serif;text-align:center}
+.mnh-section-head h2{margin:0;color:var(--mnh-navy);font:700 clamp(26px,2.75vw,38px)/1.2 var(--mn-font-body);text-align:center}
 .mnh-section-sub{margin:14px auto 0;max-width:760px;text-align:center;color:var(--mnh-text);font-size:clamp(14px,1.25vw,17px);line-height:1.6}
 .mnh-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.7vw,22px);margin-top:clamp(28px,3.2vw,44px)}
 .mnh-card{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;
@@ -42,7 +42,7 @@ html body main.mnh .mnh-card-brand h3{font-weight:800!important;color:var(--mnh-
 .mnh-card-body{position:relative;display:flex;flex-direction:column;flex:1;padding:0 18px 18px;margin-top:-30px;z-index:1}
 .mnh-card-brand{display:flex;align-items:center;gap:9px;min-height:40px}
 .mnh-card-logo{height:36px;width:auto;max-width:56%;object-fit:contain}
-.mnh-card-brand h3{margin:0;color:var(--mnh-navy);font:800 clamp(17px,1.55vw,21px)/1.15 Inter,Arial,"Noto Sans",sans-serif;letter-spacing:-.01em}
+.mnh-card-brand h3{margin:0;color:var(--mnh-navy);font:800 clamp(17px,1.55vw,21px)/1.15 var(--mn-font-body);letter-spacing:-.01em}
 .mnh-card-type{margin:6px 0 0;color:#a37a12;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .mnh-card-desc{margin:8px 44px 0 0;color:var(--mnh-text);font-size:14.5px;line-height:1.5}
 .mnh-card-link{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;background:var(--mnh-navy);color:#fff!important;
@@ -58,7 +58,7 @@ html[data-mn-cms-preview] .mnh-card-link::after{display:none}
 .mnh-lower{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1.3fr);gap:clamp(24px,3vw,40px);
   padding:clamp(34px,4vw,52px) 0 clamp(56px,6vw,90px);border-top:1px solid var(--mnh-line)}
 .mnh-about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(24px,3vw,40px)}
-.mnh-accent{position:relative;margin:0;padding-left:16px;color:var(--mnh-navy);font:700 clamp(22px,2.1vw,28px)/1.25 Inter,Arial,"Noto Sans",sans-serif}
+.mnh-accent{position:relative;margin:0;padding-left:16px;color:var(--mnh-navy);font:700 clamp(22px,2.1vw,28px)/1.25 var(--mn-font-body)}
 .mnh-accent::before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:5px;border-radius:2px;background:var(--mnh-gold)}
 .mnh-about-copy p{margin:22px 0 0;color:var(--mnh-text);font-size:clamp(15px,1.3vw,17px);line-height:1.65}
 .mnh-button{display:inline-flex;align-items:center;gap:18px;margin-top:30px;padding:12px 28px;border-radius:999px;background:var(--mnh-navy);color:#fff!important;font-weight:600;font-size:16px;transition:background .2s ease}

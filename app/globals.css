@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap");
+/* Body font (Nunito Sans) and the admin dashboard's heading font (Montserrat). Fonts chosen in CMS Design Settings load separately. */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&display=swap");
 @import "./footer-icon-size-fix.css";
 @import "tailwindcss";
 
@@ -24,7 +25,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  
 }
 
 
@@ -45,7 +46,7 @@ body {
 .mn .mn-journey-wrap { max-width:1100px; }
 .mn .mn-journey-header { max-width:760px; text-align:center; margin:0 auto 65px; }
 .mn .mn-journey-header .eyebrow { color:#9d7642; }
-.mn .mn-journey-header .heading { font-family:Georgia,serif; font-weight:500; font-size:clamp(38px,5vw,64px); margin:18px 0; line-height:1.1; }
+.mn .mn-journey-header .heading {  font-weight:500; font-size:clamp(38px,5vw,64px); margin:18px 0; line-height:1.1; }
 .mn .mn-journey-header p { color:#65717a; font-size:16px; line-height:1.65; }
 .mn .mn-journey-timeline { position:relative; }
 .mn .mn-journey-timeline::before { content:""; position:absolute; left:50%; top:0; bottom:0; background:#c5beb2; width:1px; }
@@ -53,7 +54,7 @@ body {
 .mn .mn-journey-item:nth-child(even) { margin-left:50%; padding:0 0 48px 55px; }
 .mn .mn-journey-entry { max-width:400px; text-align:right; margin-left:auto; }
 .mn .mn-journey-item:nth-child(even) .mn-journey-entry { margin-left:0; text-align:left; }
-.mn .mn-journey-year { font:500 clamp(25px,3vw,36px)/1.2 Georgia,serif; color:#152b40; }
+.mn .mn-journey-year { font:500 clamp(25px,3vw,36px)/1.2 var(--mn-font-heading); color:#152b40; }
 .mn .mn-journey-entry p { margin:10px 0 0; color:#646c75; line-height:1.7; font-size:15px; }
 .mn .mn-journey-dot { width:13px; height:13px; border-radius:50%; background:#b78a4d; border:3px solid #faf9f6; box-shadow:0 0 0 1px #b78a4d; position:absolute; right:-7px; top:12px; }
 .mn .mn-journey-item:nth-child(even) .mn-journey-dot { left:-6px; right:auto; }
@@ -173,7 +174,7 @@ section:has(> .heroScrollArrow) {
   letter-spacing: -0.065em !important;
   line-height: 0.98 !important;
   font-weight: 800 !important;
-  font-family: "Arial Rounded MT Bold", "Nunito", Arial, sans-serif !important;
+  
   white-space: nowrap;
   margin-top: 24px !important;
 }
@@ -461,12 +462,12 @@ section:has(> .heroScrollArrow) {
 /* END MN CINEMATIC HOME 2026 */
 
 /* MN SLASH STYLE BEGIN · HOME */
-:root{--mn-obsidian:#08080a;--mn-onyx:#040406;--mn-carbon:#121317;--mn-graphite:#1c1d22;--mn-slate:#2e3038;--mn-copper:#cc9166;--mn-fog:#9194a1;--mn-bone:#e2e3e9;--mn-serif:Georgia,"Times New Roman",serif;--mn-sans:Inter,"Geist",Arial,"Noto Sans",sans-serif}
+:root{--mn-obsidian:#08080a;--mn-onyx:#040406;--mn-carbon:#121317;--mn-graphite:#1c1d22;--mn-slate:#2e3038;--mn-copper:#cc9166;--mn-fog:#9194a1;--mn-bone:#e2e3e9;--mn-serif:var(--mn-font-heading);--mn-sans:var(--mn-font-body)}
 body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);color:var(--mn-bone)}
-.mn{--ink:#fff!important;--muted:#acafb9!important;--line:#2e3038!important;--clay:#cc9166!important;--navy:#08080a!important;color:#e2e3e9!important;background:#08080a!important;font-family:var(--mn-sans)!important}
-.mn :is(p,li,span,a,button,input,textarea,select,label,small){font-family:var(--mn-sans)}
-.mn :is(h1,h2,h3,.heading,.mn-journey-year){font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important}
-.mn .hero-brand,.mn .brand,.mn .navlinks,.mn .footbrand,.mn .why-large{font-family:var(--mn-sans)!important}
+.mn{--ink:#fff!important;--muted:#acafb9!important;--line:#2e3038!important;--clay:#cc9166!important;--navy:#08080a!important;color:#e2e3e9!important;background:#08080a!important;}
+.mn :is(p,li,span,a,button,input,textarea,select,label,small){}
+.mn :is(h1,h2,h3,.heading,.mn-journey-year){font-weight:400!important;letter-spacing:.01em!important}
+.mn .hero-brand,.mn .brand,.mn .navlinks,.mn .footbrand,.mn .why-large{}
 .mn .eyebrow,.mn .mn-cinema-photo-label{color:#cc9166!important;letter-spacing:.13em}
 .mn .navbox{background:rgba(8,8,10,.84)!important;border-bottom:1px solid #2e3038;backdrop-filter:blur(16px)}
 .mn .navlinks a,.mn .navlinks summary,.mn .brand{color:#fff!important}
@@ -479,8 +480,8 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
 .mn .hero-inner,.mn .hero-bottom{z-index:3;position:relative}
 .mn .hero-image{inset:0!important;background-position:center 55%!important}
 .mn .hero-image:before{background:linear-gradient(180deg,rgba(8,8,10,.65),transparent 40%,rgba(8,8,10,.6))!important}
-.mn .hero-brand{font-family:var(--mn-sans)!important;font-size:clamp(54px,8vw,126px)!important;line-height:.90!important;letter-spacing:-.075em!important;color:#fff!important}
-.mn .hero-right h1{font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important;font-size:clamp(46px,5.9vw,88px)!important;line-height:1.02!important;color:#fff!important}
+.mn .hero-brand{font-size:clamp(54px,8vw,126px)!important;line-height:.90!important;letter-spacing:-.075em!important;color:#fff!important}
+.mn .hero-right h1{font-weight:400!important;letter-spacing:.01em!important;font-size:clamp(46px,5.9vw,88px)!important;line-height:1.02!important;color:#fff!important}
 .mn .hero-right p{color:#e2e3e9!important}
 .mn .hero-dot{color:#cc9166!important}
 .mn .heroScrollArrow{color:#fff!important}
@@ -491,7 +492,7 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
 .mn .gallery,.mn .mn-cinema-feature-photo{border-radius:10px!important}
 .mn .panel{border-radius:8px!important}
 .mn .tourbuttons button{background:#121317!important;border:1px solid #464853!important;color:#fff!important}
-.mn .panel-content h3{font-family:var(--mn-serif)!important;font-weight:400!important;letter-spacing:.01em!important}
+.mn .panel-content h3{font-weight:400!important;letter-spacing:.01em!important}
 .mn .panel-content button,.mn .pill:not(.ghost),.mn .mn-cinema-button{background:#fff!important;color:#08080a!important;border:1px solid #fff!important;border-radius:9999px!important;box-shadow:none!important}
 .mn .pill.ghost{color:#e2e3e9!important;border-color:#777a88!important;background:transparent!important}
 .mn .services-showcase{background:#08080a!important}
@@ -552,14 +553,14 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
   min-width: 0;
 }
 .mn .mn-editorial-hero-copy .eyebrow {
-  font-family: Inter, "Geist", Arial, sans-serif !important;
+  
   font-size: 12px !important;
   letter-spacing: .20em !important;
   color: #cc9166 !important;
   font-weight: 600 !important;
 }
 .mn .mn-editorial-hero-title {
-  font-family: "Montserrat", Arial, sans-serif !important;
+  
   font-size: clamp(58px, 6vw, 100px) !important;
   font-weight: 500 !important;
   letter-spacing: .008em !important;
@@ -571,7 +572,7 @@ body:has(> .mn),body:has(.mn),body:has(.nm-site){background:var(--mn-obsidian);c
   overflow-wrap: normal;
 }
 .mn .mn-editorial-hero-description {
-  font-family: "Nunito Sans", "Noto Sans KR", Arial, sans-serif !important;
+  
   font-size: clamp(16px, 1.3vw, 19px) !important;
   font-weight: 400 !important;
   line-height: 1.55 !important;
@@ -1690,7 +1691,7 @@ html body footer.nm-footer .nm-footer-social a svg:not([fill="none"]) {
 .nm-site .nm-tour-feature-media img { display:block; width:100%; height:100%; min-height:320px; max-height:470px; object-fit:cover; }
 .nm-site .nm-tour-feature-copy { padding:14px 0; min-width:0; }
 .nm-site .nm-tour-feature-kicker { display:block; margin-bottom:18px; color:#188c77; font-size:11px; letter-spacing:.19em; font-weight:800; }
-.nm-site .nm-tour-feature-copy h3 { margin:0 0 18px; color:#18316a; font-family:Georgia,serif; font-size:clamp(29px,3vw,48px); line-height:1.16; letter-spacing:-.025em; }
+.nm-site .nm-tour-feature-copy h3 { margin:0 0 18px; color:#18316a;  font-size:clamp(29px,3vw,48px); line-height:1.16; letter-spacing:-.025em; }
 .nm-site .nm-tour-feature-description { color:#526775; font-size:clamp(14px,1.2vw,16px); line-height:1.8; margin:0 0 23px; }
 .nm-site .nm-tour-feature-tags { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:25px; }
 .nm-site .nm-tour-feature-tag { color:#385b64; border:1px solid #c9dcd9; border-radius:100px; background:rgba(255,255,255,.72); font-size:12px; padding:8px 13px; line-height:1.3; }
@@ -1752,7 +1753,7 @@ html body footer.nm-footer .nm-footer-social a svg:not([fill="none"]) {
 /* The same visual rules apply to mn/en/ko. CMS language-specific text and images are preserved. */
 html body .mn.mn,
 html body .nm-site.nm-site {
-  font-family: Arial, "Noto Sans", "Noto Sans KR", "Noto Sans Mongolian", system-ui, sans-serif;
+  
 }
 /* Prevent a previous text-format edit from making long translations unreadable. */
 html body .mn.mn :is(.mn-cinema-feature-copy,.why-intro,.why-float,.footer,.mn-editorial-hero-copy),
@@ -1842,15 +1843,15 @@ html body .nm-site.nm-site .nm-director-preview img {
 :root{--mn-brand-ink:#172b55;--mn-brand-blue:#20347f;--mn-brand-green:#168b73;--mn-surface:#fff;--mn-cream:#fbf9f5;--mn-hairline:#e8e9ec}
 html{scroll-behavior:smooth}
 .nm-site,.mn{background:#fff!important;color:var(--mn-brand-ink)}
-.nm-site{font-family:Arial,"Noto Sans KR","Noto Sans",system-ui,sans-serif!important}
+.nm-site{}
 .nm-site .nm-container{width:min(calc(100% - 64px),1180px)}
 /* Compact white header, thin underline, dropdown menus */
 .nm-site .nm-nav,.mn .navbox{position:relative!important;background:white!important;border-bottom:1px solid #edf0f2!important;color:var(--mn-brand-ink)!important;box-shadow:none!important;z-index:110!important}
 .nm-site .nm-nav-inner{min-height:73px!important;gap:28px!important}
-.nm-site .nm-logo{font:800 20px/1.15 Arial,system-ui,sans-serif!important;letter-spacing:-.03em!important;color:var(--mn-brand-blue)!important}
-.nm-site .nm-logo small{color:var(--mn-brand-green)!important;font:700 9px Arial,system-ui,sans-serif!important;letter-spacing:.23em!important;margin-top:4px!important}
+.nm-site .nm-logo{font:800 20px/1.15 var(--mn-font-body)!important;letter-spacing:-.03em!important;color:var(--mn-brand-blue)!important}
+.nm-site .nm-logo small{color:var(--mn-brand-green)!important;font:700 9px var(--mn-font-body)!important;letter-spacing:.23em!important;margin-top:4px!important}
 .nm-site .nm-menu{gap:clamp(17px,2vw,32px)!important}
-.nm-site .nm-menu>a,.nm-site .nm-nav-dropdown summary{color:#1e2c43!important;font:700 13px Arial,system-ui,sans-serif!important;padding:26px 0 22px!important;border-bottom:2px solid transparent!important}
+.nm-site .nm-menu>a,.nm-site .nm-nav-dropdown summary{color:#1e2c43!important;font:700 13px var(--mn-font-body)!important;padding:26px 0 22px!important;border-bottom:2px solid transparent!important}
 .nm-site .nm-menu>a:hover,.nm-site .nm-menu>a.active,.nm-site .nm-nav-dropdown summary:hover,.nm-site .nm-nav-dropdown summary.active{color:var(--mn-brand-blue)!important;border-bottom-color:var(--mn-brand-green)!important}
 .nm-site .nm-nav-dropdown{position:relative!important}
 .nm-site .nm-about-submenu{background:#fff!important;color:#152b4b!important;min-width:210px!important;padding:9px!important;border:1px solid #e4e8eb!important;border-radius:4px!important;box-shadow:0 20px 50px #0b224423!important;top:calc(100% - 3px)!important}
@@ -1864,10 +1865,10 @@ html{scroll-behavior:smooth}
 .nm-site .nm-subhero-inner{padding:46px 0 45px!important}
 .nm-site .nm-subhero .nm-breadcrumb{color:#f2f5f8!important;margin-bottom:28px!important;font-size:12px!important}
 .nm-site .nm-subhero .nm-overline{color:#8ad3bc!important;letter-spacing:.13em!important;font-size:10px!important}
-.nm-site .nm-subhero h1{font:800 clamp(28px,3vw,43px)/1.2 Arial,"Noto Sans KR",system-ui,sans-serif!important;letter-spacing:-.03em!important;margin:9px 0 8px!important;color:white!important}
-.nm-site .nm-subhero p{font-family:"Nunito Sans","Noto Sans KR",Arial,sans-serif!important;font-size:13px!important;opacity:.87!important;line-height:1.7!important}
+.nm-site .nm-subhero h1{font:800 clamp(28px,3vw,43px)/1.2 var(--mn-font-body)!important;letter-spacing:-.03em!important;margin:9px 0 8px!important;color:white!important}
+.nm-site .nm-subhero p{font-size:13px!important;opacity:.87!important;line-height:1.7!important}
 .nm-site .nm-section{padding:78px 0!important;background:white}
-.nm-site .nm-section-title{font:800 clamp(29px,3.2vw,42px)/1.24 Arial,"Noto Sans KR",system-ui,sans-serif!important;letter-spacing:-.035em!important;color:var(--mn-brand-ink)!important}
+.nm-site .nm-section-title{font:800 clamp(29px,3.2vw,42px)/1.24 var(--mn-font-body)!important;letter-spacing:-.035em!important;color:var(--mn-brand-ink)!important}
 .nm-site .nm-eyebrow,.nm-site .nm-overline{color:var(--mn-brand-green)!important;font-size:11px!important;font-weight:800!important;letter-spacing:.14em!important}
 .nm-site .nm-muted{color:#637188!important}
 .nm-site .nm-btn{background:var(--mn-brand-blue)!important;color:white!important;border-radius:5px!important;padding:14px 22px!important}
@@ -1879,16 +1880,16 @@ html{scroll-behavior:smooth}
 .nm-site .nm-news-card-bottom{border-color:#edf0f3!important}
 .nm-site .nm-news-card-bottom button{color:var(--mn-brand-blue)!important}
 .nm-site .nm-service-row{border:0!important;border-bottom:1px solid #e4e7eb!important;border-radius:0!important;box-shadow:none!important;padding:45px 0!important;margin:0!important}
-.nm-site .nm-service-row h2{font:800 clamp(25px,2.7vw,37px)/1.2 Arial,"Noto Sans KR",sans-serif!important;color:var(--mn-brand-ink)!important}
+.nm-site .nm-service-row h2{font:800 clamp(25px,2.7vw,37px)/1.2 var(--mn-font-body)!important;color:var(--mn-brand-ink)!important}
 .nm-site .nm-service-row img{border-radius:8px!important}
 .nm-site .nm-cta{background:var(--mn-brand-ink)!important;border-radius:9px!important;color:#fff!important}
-.nm-site .nm-cta h2{color:#fff!important;font-family:Arial,"Noto Sans KR",sans-serif!important;font-size:clamp(25px,2.8vw,38px)!important;font-weight:800!important}
+.nm-site .nm-cta h2{color:#fff!important;font-size:clamp(25px,2.8vw,38px)!important;font-weight:800!important}
 .nm-site .nm-cta a{background:#fff!important;color:var(--mn-brand-blue)!important;border-radius:4px!important}
 /* Unified footer inspired by the reference site's compact bottom zone */
 .nm-site .nm-footer,.mn .footer{background:var(--mn-brand-blue)!important;color:white!important;border:0!important}
 .nm-site .nm-footer{padding:48px 0 20px!important}
 .nm-site .nm-footer-main{grid-template-columns:1.6fr .8fr 1.2fr!important;gap:48px!important;padding-bottom:38px!important}
-.nm-site .nm-footer-logo{font:800 21px Arial,system-ui,sans-serif!important;color:white!important}
+.nm-site .nm-footer-logo{font:800 21px var(--mn-font-body)!important;color:white!important}
 .nm-site .nm-footer-main p,.nm-site .nm-footer-main span,.nm-site .nm-footer-bottom{color:#e3eafb!important}
 .nm-site .nm-footer-main strong{font-weight:800!important;color:white!important}
 .nm-site .nm-footer-main a{color:white!important}
@@ -1943,12 +1944,12 @@ html body .nm-site .nm-expedition-section .nm-expedition-heading .nm-eyebrow {
   display: block !important;
   margin: 0 0 14px !important;
   color: #188f7e !important;
-  font: 800 10px/1.5 Arial,sans-serif !important;
+  font: 800 10px/1.5 var(--mn-font-body) !important;
   letter-spacing: .18em !important;
 }
 html body .nm-site .nm-expedition-section .nm-expedition-heading .nm-section-title {
   color: #1b294a !important;
-  font: 800 clamp(26px, 3.2vw, 41px)/1.3 Arial,sans-serif !important;
+  font: 800 clamp(26px, 3.2vw, 41px)/1.3 var(--mn-font-body) !important;
   letter-spacing: -.022em !important;
   margin: 0 !important;
 }
@@ -1956,7 +1957,7 @@ html body .nm-site .nm-expedition-section .nm-reference-intro {
   margin: 14px auto 0 !important;
   max-width: 690px !important;
   color: #58647b !important;
-  font: 400 15px/1.75 "Nunito Sans", "Noto Sans KR", Arial, sans-serif !important;
+  font: 400 15px/1.75 var(--mn-font-body) !important;
 }
 html body .nm-site .nm-expedition-section .nm-tour-features {
   display: block !important;
@@ -2017,7 +2018,7 @@ html body .nm-site .nm-expedition-section .nm-tour-feature-copy h3 {
   display: block !important;
   width: 100% !important;
   color: #18294e !important;
-  font: 800 clamp(23px, 2.2vw, 29px)/1.34 Arial,'Helvetica Neue',sans-serif !important;
+  font: 800 clamp(23px, 2.2vw, 29px)/1.34 var(--mn-font-body) !important;
   letter-spacing: -.025em !important;
   margin: 0 0 17px !important;
   text-wrap: pretty !important;
@@ -2035,12 +2036,12 @@ html body .nm-site .nm-expedition-section .nm-tour-feature-tag {
   background: #f3f4f5 !important;
   color: #3d4a60 !important;
   padding: 7px 10px !important;
-  font: 500 12px/1.4 Arial,sans-serif !important;
+  font: 500 12px/1.4 var(--mn-font-body) !important;
 }
 html body .nm-site .nm-expedition-section .nm-tour-feature-description {
   display: block !important;
   color: #46536a !important;
-  font: 400 15px/1.85 "Nunito Sans", "Noto Sans KR", Arial, sans-serif !important;
+  font: 400 15px/1.85 var(--mn-font-body) !important;
   margin: 0 0 10px !important;
   max-width: 100% !important;
   white-space: normal !important;
@@ -2059,7 +2060,7 @@ html body .nm-site .nm-expedition-section .nm-tour-feature-action {
   margin: 6px 0 0 !important;
   width: auto !important;
   min-height: 0 !important;
-  font: 700 13px/1.5 Arial,sans-serif !important;
+  font: 700 13px/1.5 var(--mn-font-body) !important;
   cursor: pointer !important;
   transform: none !important;
 }
@@ -2749,7 +2750,7 @@ html body section.mn-overview-identity {
 html body section.mn-overview-identity #mn-overview-identity-heading,
 html body section.mn-overview-identity #mn-overview-identity-heading * {
   color: #172651 !important;
-  font-family: Arial, "Noto Sans", sans-serif !important;
+  
 }
 /* IDENTITY_DIRECTION_FIX_END */
 
@@ -2801,7 +2802,8 @@ html body section.mn-overview-identity #mn-overview-identity-heading * {
 /* CONTACT DETAILS GRID END */
 
 
-/* MN FINAL TYPOGRAPHY START */
+/* MN BASE TYPOGRAPHY START — outside the public site (admin dashboard). The public site uses the
+   MN TYPOGRAPHY SYSTEM block at the end of this file. */
 
 /* Бүх үндсэн бичвэр */
 html body,
@@ -2840,7 +2842,7 @@ html body :is(
   font-weight: inherit !important;
 }
 
-/* MN FINAL TYPOGRAPHY END */
+/* MN BASE TYPOGRAPHY END */
 
 
 /* MN HEADER BRAND ANIMATION START */
@@ -2859,7 +2861,7 @@ html body a.mn-unified-logo.nm-logo {
 
 /* MONGOL NAMSHIN */
 html body a.mn-unified-logo.nm-logo > span {
-  font-family: "Nunito Sans", Arial, sans-serif !important;
+  
   font-size: 15px !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
@@ -2890,7 +2892,7 @@ a.mn-unified-logo.nm-logo > span:first-child {
   gap: 10px !important;
   white-space: nowrap !important;
 
-  font-family: "Nunito Sans", Arial, sans-serif !important;
+  
   font-size: 15px !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
@@ -2926,48 +2928,13 @@ a.mn-unified-logo.nm-logo > span:first-child::before {
 /* MN GLOBAL BRAND END */
 
 
-/* MN ALL HEADINGS ARIAL START */
-
-/* Бүх үндсэн гарчиг */
-html body :is(.mn, .nm-site)
-:is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title,.mn-editorial-hero-title),
-html body :is(.mn, .nm-site)
-:is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title,.mn-editorial-hero-title) * {
-  font-family: Arial, system-ui, sans-serif !important;
-  font-weight: 500 !important;
-  font-style: normal !important;
-}
-
-/* MN ALL HEADINGS ARIAL END */
 
 
-/* MN ARIAL HEADINGS CORRECTED START */
-
-/* Бүх хуудсын гарчиг болон гарчиг доторх текст */
-html body :is(.mn, .nm-site)
-:is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title)
-:not(#fontFixA):not(#fontFixB):not(#fontFixC),
-
-html body :is(.mn, .nm-site)
-:is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title)
-:not(#fontFixA):not(#fontFixB):not(#fontFixC) *,
-
-html body :is(.mn, .nm-site)
-:is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title)
-*:not(#fontFixA):not(#fontFixB):not(#fontFixC) {
-  font-family: Arial, system-ui, sans-serif !important;
-  font-weight: 500 !important;
-  font-style: normal !important;
-}
-
-/* MN ARIAL HEADINGS CORRECTED END */
 
 
-/* MN HOME HERO SPECIAL FONT */
-html body .mn.mn h1.mn-editorial-hero-title {
-  font-family: "Montserrat", Arial, sans-serif !important;
-  font-weight: 700 !important;
-}
+
+
+
 
 
 /* MN TOURS CTA THREE LANG FIX START */
@@ -2990,7 +2957,7 @@ html body .nm-site .mn-tours-cta-fixed .nm-cta {
 
 html body .nm-site .mn-tours-cta-fixed .nm-cta h2 {
   color: #ffffff !important;
-  font-family: Arial, system-ui, sans-serif !important;
+  
   font-weight: 500 !important;
   opacity: 1 !important;
   visibility: visible !important;
@@ -3001,7 +2968,7 @@ html body .nm-site .mn-tours-cta-fixed .nm-cta a {
   background: #f5e7cb !important;
   color: #153047 !important;
   border: 1px solid #f5e7cb !important;
-  font-family: "Nunito Sans", Arial, sans-serif !important;
+  
   font-weight: 700 !important;
   opacity: 1 !important;
   visibility: visible !important;
@@ -3023,7 +2990,7 @@ html body .nm-site .mn-tours-cta-fixed .nm-cta a {
    (inherit from its parent) unless the editor set a value. Values arrive as CSS variables because the
    theme above forces heading fonts and colours with !important. */
 html body [data-mn-cms-rendered]:not(#mnCmsA):not(#mnCmsB):not(#mnCmsC):not(#mnCmsD) {
-  font-family: var(--mn-ff, inherit) !important;
+  
   font-weight: var(--mn-fw, inherit) !important;
   font-style: inherit !important;
   font-size: var(--mn-fs, inherit) !important;
@@ -3031,3 +2998,29 @@ html body [data-mn-cms-rendered]:not(#mnCmsA):not(#mnCmsB):not(#mnCmsC):not(#mnC
   color: var(--mn-fc, inherit) !important;
 }
 /* MN CMS RENDERED TEXT END */
+
+
+/* MN TYPOGRAPHY SYSTEM START
+   The public site uses exactly two font families, set in Admin → Design Settings (Гарчгийн фонт / Үндсэн бичвэрийн фонт):
+   --mn-font-heading for headings (page titles, section titles, company names, card titles) and --mn-font-body for
+   everything else (paragraphs, navigation, breadcrumbs, buttons, forms, tags, labels, footer, dates).
+   The defaults below are the fonts the site already used; Design Settings override the two variables (lib/cms-shared.ts).
+   Each stack ends with Korean and generic fallbacks so MN/EN/KO glyphs render consistently. No other rule sets a font
+   family on the public site; the three :not(#id) raise specificity above the older theme layers. */
+:root{
+  --mn-font-heading:Georgia,"Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic","Times New Roman",serif;
+  --mn-font-body:"Nunito Sans","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+}
+html body :is(.nm-site,.mn,.mnuf-footer,.mn-unified-header):not(#mnT1):not(#mnT2):not(#mnT3),
+html body :is(.nm-site,.mn,.mnuf-footer,.mn-unified-header) *:not(#mnT1):not(#mnT2):not(#mnT3){
+  font-family:var(--mn-font-body)!important;
+}
+html body :is(.nm-site,.mn,.mnuf-footer,.mn-unified-header) :is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title,.mn-editorial-hero-title):not(#mnT1):not(#mnT2):not(#mnT3),
+html body :is(.nm-site,.mn,.mnuf-footer,.mn-unified-header) :is(h1,h2,h3,h4,h5,h6,.heading,.nm-section-title,.mn-editorial-hero-title) *:not(#mnT1):not(#mnT2):not(#mnT3){
+  font-family:var(--mn-font-heading)!important;
+}
+/* Footer brand name: a saved CMS position record moved it 112px up, out of the footer, where it showed as a stray
+   "MONGOL NAMSHIN" line above the footer on every page. Hidden in place (the footer keeps its exact layout;
+   the record and the CMS text are unchanged). */
+html body footer.mnuf-footer .mnuf-brand-name,html body footer.mnuf-footer .mnuf-brand-name *:not(#mnT1){visibility:hidden!important}
+/* MN TYPOGRAPHY SYSTEM END */

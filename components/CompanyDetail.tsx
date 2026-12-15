@@ -2,9 +2,9 @@
 // Company detail page (/services/<slug>). Content: one CMS record per company (lib/company-content.ts),
 // edited in Admin → Компаниуд. In the admin preview the editor's draft arrives through CmsDataProvider.
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCmsData } from './MnCmsRender';
-import { useSiteSettings } from './MnDesignStyle';
+import { useLayoutOffset } from './MnDesignStyle';
 import { Shell, useLang, type Lang } from './site';
 import {
   COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
@@ -19,7 +19,7 @@ type Tour = { id: number | string; date?: string; duration?: string; route?: str
 const L = (lang: Lang, v: Tri | undefined) => (v ? v[lang] || v.mn || '' : '');
 const UI = {
   home: { mn: 'Нүүр', en: 'Home', ko: '홈' },
-  business: { mn: 'Үйл ажиллагаа', en: 'Business', ko: '사업 분야' },
+  business: { mn: 'Үйл ажиллагаа', en: 'Business Areas', ko: '사업 분야' },
   contact: { mn: 'Холбоо барих', en: 'Contact us', ko: '문의하기' },
   more: { mn: 'Дэлгэрэнгүй', en: 'Details', ko: '자세히' },
   doc: { mn: 'Баримт бичиг', en: 'Document', ko: '관련 문서' },
@@ -40,7 +40,6 @@ const UI = {
   people: { mn: 'хүн', en: 'guests', ko: '명' },
   email: { mn: 'И-мэйл', en: 'E-mail', ko: '이메일' },
   inquiry: { mn: 'Хүсэлт илгээх', en: 'Send an inquiry', ko: '문의 보내기' },
-  group: { mn: 'Монгол Намшин группийн холбоо барих', en: 'Mongol Namshin Group contact', ko: '몽골남신 그룹 연락처' },
   contactLead: { mn: 'Асуулт, хүсэлтээ бидэнд илгээнэ үү.', en: 'Send us your questions and requests.', ko: '궁금한 점이나 요청 사항을 보내 주세요.' },
   others: { mn: 'Группийн бусад компаниуд', en: 'Other group companies', ko: '그룹 내 다른 회사' },
 };
@@ -129,7 +128,7 @@ export type CompanyAction = { href: string; label: string; ghost?: boolean };
  * overview, so both always look the same. Render it inside an element with class "mnc".
  */
 export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean }) {
-  const site = useSiteSettings();
+  const crumbX = useLayoutOffset('breadcrumb').x; // shared CMS breadcrumb offset, same as the inner pages
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
   const sectionView = (s: Section): ReactNode => {
@@ -228,16 +227,13 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
         if (!list.length) return null;
         return <Block key={s.id} s={s} lang={lang} tone="soft"><div className="mnc-faq">{list.map(i => <details key={i.id}><summary>{L(lang, i.title)}</summary><p>{L(lang, i.text)}</p></details>)}</div></Block>;
       case 'contact': {
+        // Only this company's own contacts and social links. The group's phone, e-mail and Facebook are in the
+        // footer on every page, so they are not repeated here (nor shown as if they belonged to this company).
         const own = c.social;
-        const useGroup = c.groupContact;
-        const phone = own.phone || (useGroup ? site.phone : '');
-        const email = own.email || (useGroup ? site.email : '');
-        const facebook = own.facebook || (useGroup ? site.facebook : '');
-        const instagram = own.instagram || (useGroup ? site.instagram : '');
-        const groupLabel = useGroup && !(own.phone || own.email || own.facebook || own.instagram);
+        const { phone, email, facebook, instagram } = own;
         return <section key={s.id} className="mnc-section mnc-contact" data-mnc-section="contact" aria-labelledby="mnc-contact">
           <div className="mnc-wrap mnc-contact-inner">
-            <div><h2 id="mnc-contact">{L(lang, s.title)}</h2><p>{L(lang, s.intro) || u(lang, 'contactLead')}</p>{groupLabel && <small>{u(lang, 'group')}</small>}</div>
+            <div><h2 id="mnc-contact">{L(lang, s.title)}</h2><p>{L(lang, s.intro) || u(lang, 'contactLead')}</p></div>
             <div className="mnc-contact-actions">
               {phone && <a className="mnc-chip" href={`tel:${phone.replace(/[^\d+]/g, '')}`}><CIcon name="chat" size={17} />{phone}</a>}
               {email && <a className="mnc-chip" href={`mailto:${email}`}><CIcon name="doc" size={17} />{email}</a>}
@@ -255,7 +251,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
       <section className="mnc-hero" aria-labelledby="mnc-title">
       <div className="mnc-wrap mnc-hero-inner">
         <div className="mnc-hero-text">
-          <nav className="mnc-crumb" aria-label="Breadcrumb"><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
+          <nav className="mnc-crumb" aria-label="Breadcrumb" data-mn-layout="breadcrumb" style={crumbX ? { '--mn-crumb-x': `${crumbX}px` } as CSSProperties : undefined}><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
           {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
           <p className="mnc-kicker">{L(lang, c.kicker)}</p>
           <h1 id="mnc-title">{c.name}</h1>
