@@ -11,7 +11,7 @@ import {
   type Company, type CompanyId, type IconName, type Item, type Section, type Tri,
 } from '../lib/company-content';
 import bundledTours from '../data/tours.json';
-import { BALIDA_MENU_PATH } from '../lib/menu-content';
+import { BALIDA_MENU_BACK_KEY, BALIDA_MENU_PATH } from '../lib/menu-content';
 import { tourMeta } from '../lib/tour-meta';
 import '../app/services/company.css';
 
@@ -122,7 +122,7 @@ export function useCompany(id: CompanyId): Company {
   return useMemo(() => readCompany(id, raw), [id, raw]);
 }
 
-export type CompanyAction = { href: string; label: string; ghost?: boolean };
+export type CompanyAction = { href: string; label: string; ghost?: boolean; onClick?: () => void };
 
 /**
  * The BALIDA-style company presentation: hero (breadcrumb, gold kicker, serif name, intro, navy button, rounded image)
@@ -261,7 +261,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
           <div className="mnc-hero-actions">
             {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')
               ? <a key={a.href} className={`mnc-btn${a.ghost ? ' is-ghost' : ''}`} href={a.href}>{a.label}{a.ghost ? null : ARROW}</a>
-              : <Link key={a.href} className={`mnc-btn${a.ghost ? ' is-ghost' : ''}`} href={a.href}>{a.label}{a.ghost ? null : ARROW}</Link>)}
+              : <Link key={a.href} className={`mnc-btn${a.ghost ? ' is-ghost' : ''}`} href={a.href} onClick={a.onClick} scroll={false}>{a.label}{a.ghost ? null : ARROW}</Link>)}
           </div>
         </div>
         {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} fetchPriority="high" /></figure>}
@@ -271,6 +271,9 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
   </>;
 }
 
+/** The BALIDA menu opens over this page; remember that so closing it can go straight back. */
+const markMenuFromBalida = () => { try { sessionStorage.setItem(BALIDA_MENU_BACK_KEY, '1'); } catch { /* storage blocked */ } };
+
 export default function CompanyDetail({ id }: { id: CompanyId }) {
   const [lang, setLang] = useLang();
   const cms = useCmsData();
@@ -279,8 +282,8 @@ export default function CompanyDetail({ id }: { id: CompanyId }) {
   const others = COMPANY_IDS.filter(x => x !== id);
   return <Shell lang={lang} setLang={setLang} active={2}>
     <main className="mnc" data-company={id}>
-      {/* BALIDA: the digital menu has its own page; the detail page only links to it. */}
-      <CompanyView c={c} lang={lang} actions={id === 'balida' ? [{ href: BALIDA_MENU_PATH, label: u(lang, 'viewMenu') }, { href: '#mnc-contact', label: u(lang, 'contact'), ghost: true }] : undefined} />
+      {/* BALIDA: “Меню үзэх” opens the picture-book menu (/services/balida/menu) over this page. */}
+      <CompanyView c={c} lang={lang} actions={id === 'balida' ? [{ href: BALIDA_MENU_PATH, label: u(lang, 'viewMenu'), onClick: markMenuFromBalida }, { href: '#mnc-contact', label: u(lang, 'contact'), ghost: true }] : undefined} />
       <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
         <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
       </nav>

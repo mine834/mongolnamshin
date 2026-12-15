@@ -11,6 +11,8 @@ import type { CLang, Tri } from './company-content';
 
 /** The dedicated menu page (the BALIDA detail page links to it with a “View Menu” button). */
 export const BALIDA_MENU_PATH = '/services/balida/menu';
+/** sessionStorage flag set when the menu is opened from the BALIDA page, so closing it can simply go back. */
+export const BALIDA_MENU_BACK_KEY = 'mn-balida-menu-back';
 export const MENU = '__MN_MENU_V1__:';
 export const MENU_INDEX = MENU + 'index';
 export const menuItemsSource = (categoryId: string) => `${MENU}items:${categoryId}`;

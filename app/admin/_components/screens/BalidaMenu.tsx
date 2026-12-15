@@ -129,14 +129,14 @@ export default function BalidaMenuAdmin() {
       <TriField label="Үнийн тайлбар (цэсний дээр)" value={index.intro} lang={lang} onChange={v => setIndex({ ...index, intro: v })} hint="Хоосон бол харагдахгүй." />
       <TriField label="Согтууруулах ундааны анхааруулга (21+)" value={index.notice} lang={lang} area onChange={v => setIndex({ ...index, notice: v })}
         hint="Хэвлэмэл цэсний санамжаас. Тухайн хэл хоосон бол өөр хэлээр харагдана." />
-      <Notice kind="info">Цэс “/services/balida/menu” хуудсанд харагдана; BALIDA хуудсанд “Меню үзэх” товч л байна. Утас, Facebook, Instagram, и-мэйл, ажиллах цаг, хаяг, ширээ захиалгын мэдээллийг “Компаниуд → BALIDA” (Холбоо барих, Байршил хэсэг)-аас засна — цэсний хуудасны “Захиалга өгөх”, “Ширээ захиалах” үүнийг ашиглана.</Notice>
+      <Notice kind="info">Сайт дээр BALIDA хуудасны “Меню үзэх” товч “Хуудсууд” дахь цэсний зургуудыг ном шиг (бүтэн дэлгэцээр) нээнэ. Ангилал, хоол, үнийн мэдээлэл энд хадгалагдана, гэхдээ одоогоор сайт дээр карт хэлбэрээр харагдахгүй.</Notice>
     </>;
   } else if (sel === 'pages') {
     const pages = index.pages;
     const setPages = (next: MenuPage[]) => setIndex({ ...index, pages: next });
     inspector = <>
       <h3>Хэвлэмэл цэсний хуудсууд ({pages.length})</h3>
-      <Notice kind="info">Эх хэвлэмэл цэсний хуудсуудыг энд хадгална (засварын эх сурвалж). Олон нийтийн цэсний хуудсанд харагдахгүй.</Notice>
+      <Notice kind="info">Эдгээр хуудас яг энэ дарааллаар сайтын “Меню үзэх” номд харагдана (сум, thumbnail-аар солигдоно). Дарааллыг сумаар өөрчилнө.</Notice>
       {pages.map((p, n) => <div key={p.id} className="mna-card mna-stack" style={{ padding: 10, gap: 8 }}>
         <Row index={n} count={pages.length} title={label(p.title)} onMove={d => setPages(move(pages, n, d))}
           onDelete={() => { if (window.confirm(`“${label(p.title)}” хуудсыг цэснээс хасах уу? (Зураг өөрөө устахгүй.)`)) setPages(pages.filter((_, k) => k !== n)); }} />
@@ -208,7 +208,7 @@ export default function BalidaMenuAdmin() {
           <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
         </div>
         <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
-        <a className="mna-btn small ghost" href={`${PATH}#menu`} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
+        <a className="mna-btn small ghost" href={PATH} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
         <span className="mna-top-spacer" style={{ flex: 1 }} />
         <PublishBar draft={draft} label="BALIDA цэс" onHistory={() => setHistory(true)} />
       </div>
