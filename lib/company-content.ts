@@ -20,7 +20,10 @@ export type IconName = (typeof ICONS)[number];
 /** One card / timeline entry / photo / question. Unused fields stay empty. */
 export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image: string; date: string; doc: string; tag: Tri; icon: IconName | ''; active: boolean;
   /** Longer secondary text (visa cards: points to note). Optional in stored records. */
-  note: Tri };
+  note: Tri;
+  /** Visa cards: extra explanation, ordered photos (shared by all languages) and whether the card's material is public. */
+  extra: Tri; images: string[]; published: boolean };
+export const MAX_ITEM_IMAGES = 12;
 export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact', 'visa', 'news'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 /** Sections that hold an editable list of items. */
@@ -43,7 +46,7 @@ const t = (mn: string, en: string, ko: string): Tri => ({ mn, en, ko });
 const E: Tri = t('', '', '');
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 type ItemInit = Partial<Omit<Item, 'id'>> & { title: Tri };
-const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, note: E, ...init });
+const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, note: E, extra: E, images: [], published: false, ...init });
 const sec = (id: SectionId, title: Tri, intro: Tri = E, visible = true): Section => ({ id, visible, title, intro });
 const NO_VENUE: Venue = { capacity: '', privateCapacity: '', seating: E, hours: E, address: E, phone: '', reservation: '', mapUrl: '' };
 const NO_SOCIAL: Social = { facebook: '', instagram: '', phone: '', email: '', inquiry: '/contact' };
@@ -163,10 +166,7 @@ const ezvisa: Company = {
     'EZ-VISA & TOUR is the visa service unit of Mongol Namshin Group. Since 2016 it has provided document translation, visa-document support and flight and hotel booking.',
     'EZ-VISA & TOUR는 몽골남신 그룹의 비자 서비스 부서입니다. 2016년부터 각종 서류 번역, 비자 신청 서류 지원, 항공권 및 호텔 예약 서비스를 제공하고 있습니다.'),
   aboutImage: u('1655722725332-9925c96dd627', 1200),
-  notice: t(
-    'EZ-VISA & TOUR нь элчин сайдын яам, засгийн газрын албан ёсны төлөөлөгч биш. Визийн шийдвэрийг холбогдох элчин сайдын яам, консулын газар гаргах бөгөөд бид виз олгогдохыг баталгаажуулахгүй.',
-    'EZ-VISA & TOUR is not an official embassy or government representative. Visa decisions are made by the relevant embassy or consulate; approval is never guaranteed.',
-    'EZ-VISA & TOUR는 대사관 또는 정부의 공식 대행기관이 아닙니다. 비자 결정은 해당 대사관·영사관이 내리며, 비자 발급을 보장하지 않습니다.'),
+  notice: E,
   facts: [
     item('since', { title: t('Үйлчилгээ', 'Services since', '서비스 시작'), text: t('2016 оноос', '2016', '2016년부터') }),
     item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Визийн үйлчилгээний нэгж', 'Visa service unit', '비자 서비스 부서') }),
@@ -343,6 +343,9 @@ const href = (v: unknown) => (typeof v === 'string' && isSafeHref(v.trim()) ? v.
 const ID_RE = /^[\w-]{1,40}$/;
 const MAX_ITEMS = 40;
 
+/** The EZ-VISA disclaimer banner was removed from the site (Dec 2026); a record saved before keeps the text but it is not shown. */
+const retiredNotice = (v: unknown) => { const m = obj(v).mn; return typeof m === 'string' && m.trim().startsWith('EZ-VISA & TOUR нь элчин сайдын яам'); };
+
 function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   const o = obj(v);
   let id = typeof o.id === 'string' && ID_RE.test(o.id) ? o.id : `item-${i + 1}`;
@@ -350,8 +353,9 @@ function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   seen.add(id);
   return {
     id, visible: o.visible !== false, title: tri(o.title, 200), text: tri(o.text, 2000), image: img(o.image),
-    date: str(o.date, 40), doc: href(o.doc), tag: tri(o.tag, 60),
+    date: str(o.date, 40), doc: href(o.doc), tag: tri(o.tag, 200),
     icon: (ICONS as readonly string[]).includes(o.icon as string) ? o.icon as IconName : '', active: o.active === true, note: tri(o.note, 2000),
+    extra: tri(o.extra, 2000), images: Array.isArray(o.images) ? o.images.filter(isSafeImage).slice(0, MAX_ITEM_IMAGES) : [], published: o.published === true,
   };
 }
 const items = (v: unknown, fb: Item[]): Item[] => { if (!Array.isArray(v)) return fb; const seen = new Set<string>(); return v.slice(0, MAX_ITEMS).map((x, i) => sanitizeItem(x, i, seen)); };
@@ -392,7 +396,7 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     name: str(o.name, 80) || d.name, logo: img(o.logo), kicker: tri(o.kicker, 120, d.kicker), intro: tri(o.intro, 600, d.intro),
     heroImage: o.heroImage === undefined ? d.heroImage : img(o.heroImage), heroAlt: tri(o.heroAlt, 160, d.heroAlt),
     aboutText: tri(o.aboutText, 3000, d.aboutText), aboutImage: o.aboutImage === undefined ? d.aboutImage : img(o.aboutImage),
-    notice: tri(o.notice, 600, d.notice), facts: items(o.facts, d.facts),
+    notice: retiredNotice(o.notice) ? E : tri(o.notice, 600, d.notice), facts: items(o.facts, d.facts),
     sections, items: lists,
     venue: { capacity: normalizeCapacity(str(v.capacity, 20)), privateCapacity: num(v.privateCapacity), seating: tri(v.seating, 300), hours: tri(v.hours, 300), address: tri(v.address, 300), phone: phone(v.phone), reservation: str(v.reservation, 200), mapUrl: validMapUrl(str(v.mapUrl, 300)) ? str(v.mapUrl, 300) : '' },
     social: { facebook: social('facebook'), instagram: social('instagram'), phone: phone(so.phone), email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : '', inquiry: so.inquiry === undefined ? '/contact' : href(so.inquiry) },

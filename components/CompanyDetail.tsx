@@ -55,7 +55,11 @@ const UI = {
   close: { mn: 'Хаах', en: 'Close', ko: '닫기' },
   visaOpen: { mn: 'Материал харах', en: 'View checklist', ko: '서류 보기' },
   visaDocs: { mn: 'Бүрдүүлэх материал', en: 'Required documents', ko: '준비 서류' },
-  visaNoDocs: { mn: 'Материалын дэлгэрэнгүй жагсаалтыг одоогоор нийтлээгүй байна. Зөвлөхөөс тодруулна уу.', en: 'The detailed checklist has not been published yet. Please ask a consultant.', ko: '상세 서류 목록은 아직 게시되지 않았습니다. 상담을 통해 확인해 주세요.' },
+  visaPending: { mn: 'Мэдээлэл бэлтгэгдэж байна', en: 'Information in preparation', ko: '안내 준비 중' },
+  visaPrev: { mn: 'Өмнөх зураг', en: 'Previous image', ko: '이전 이미지' },
+  visaNext: { mn: 'Дараагийн зураг', en: 'Next image', ko: '다음 이미지' },
+  visaFull: { mn: 'Бүтэн хэмжээгээр үзэх', en: 'View full size', ko: '원본 크기로 보기' },
+  visaImage: { mn: 'зураг', en: 'image', ko: '이미지' },
   visaNotes: { mn: 'Анхаарах зүйлс', en: 'Points to note', ko: '유의사항' },
   visaUpdated: { mn: 'Сүүлд шинэчилсэн', en: 'Last updated', ko: '최종 업데이트' },
   visaSource: { mn: 'Эх сурвалж', en: 'Source', ko: '출처' },
@@ -165,8 +169,12 @@ function CompanyNews({ s, lang, company }: { s: Section; lang: Lang; company: Ne
 const lines = (v: string) => v.split('\n').map(x => x.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean);
 
 /** EZ-VISA “visa information” cards; a card opens its checklist in a dialog. */
+/** A card opens only when its material is published and has something to show in this language (text or photos). */
+const visaReady = (i: Item, lang: Lang) => i.published && (i.images.length > 0 || [i.tag, i.text, i.extra, i.note].some(v => L(lang, v).trim()));
+
 function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; list: Item[] }) {
   const [open, setOpen] = useState<Item | null>(null);
+  const [shot, setShot] = useState(0);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open && ref.current && !ref.current.open) ref.current.showModal(); }, [open]);
   const close = () => { ref.current?.close(); };
@@ -174,20 +182,47 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
   const consult = c.social.inquiry || '#mnc-contact';
   const docs = open ? lines(L(lang, open.text)) : [];
   const notes = open ? lines(L(lang, open.note)) : [];
+  const extra = open ? L(lang, open.extra).trim() : '';
+  const sub = open ? L(lang, open.tag).trim() : '';
+  const imgs = open?.images || [];
+  const n = imgs.length;
+  const go = (d: number) => setShot(k => (k + d + n) % n);
   return <Block s={s} lang={lang}>
-    <div className="mnc-visa">{list.map(i => <button key={i.id} type="button" className="mnc-visa-card" onClick={() => setOpen(i)} aria-haspopup="dialog">
-      <span className="mnc-ic"><CIcon name={i.icon || 'passport'} /></span>
-      <span className="mnc-visa-title">{L(lang, i.title)}</span>
-      <span className="mnc-visa-more">{u(lang, 'visaOpen')}{ARROW}</span>
-    </button>)}</div>
-    <dialog ref={ref} className="mnc-dialog" aria-labelledby="mnc-visa-title" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+    <div className="mnc-visa">{list.map(i => {
+      const ready = visaReady(i, lang);
+      return <button key={i.id} type="button" className={`mnc-visa-card${ready ? '' : ' is-pending'}`} disabled={!ready} onClick={() => { setShot(0); setOpen(i); }} aria-haspopup={ready ? 'dialog' : undefined}>
+        <span className="mnc-ic"><CIcon name={i.icon || 'passport'} /></span>
+        <span className="mnc-visa-title">{L(lang, i.title)}</span>
+        {ready ? <span className="mnc-visa-more">{u(lang, 'visaOpen')}{ARROW}</span> : <span className="mnc-visa-pending">{u(lang, 'visaPending')}</span>}
+      </button>;
+    })}</div>
+    <dialog ref={ref} className="mnc-dialog" aria-labelledby="mnc-visa-title" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) close(); }}
+      onKeyDown={e => { if (n > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1); } }}>
       {open && <div className="mnc-dialog-inner">
         <div className="mnc-dialog-head">
-          <h3 id="mnc-visa-title">{L(lang, open.title)}</h3>
+          <div><h3 id="mnc-visa-title">{L(lang, open.title)}</h3>{sub && <p className="mnc-dialog-sub">{sub}</p>}</div>
           <button type="button" className="mnc-dialog-close" onClick={close} aria-label={u(lang, 'close')}>×</button>
         </div>
-        <h4>{u(lang, 'visaDocs')}</h4>
-        {docs.length ? <ul className="mnc-visa-list">{docs.map((d, k) => <li key={k}>{d}</li>)}</ul> : <p className="mnc-dialog-empty">{u(lang, 'visaNoDocs')}</p>}
+        {n > 0 && <figure className="mnc-shots">
+          <div className="mnc-shot">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imgs[shot]} alt={`${L(lang, open.title)} — ${u(lang, 'visaImage')} ${shot + 1}/${n}`} />
+            {n > 1 && <>
+              <button type="button" className="mnc-shot-nav is-prev" onClick={() => go(-1)} aria-label={u(lang, 'visaPrev')}>‹</button>
+              <button type="button" className="mnc-shot-nav is-next" onClick={() => go(1)} aria-label={u(lang, 'visaNext')}>›</button>
+            </>}
+          </div>
+          <figcaption className="mnc-shot-bar">
+            {n > 1 && <span>{shot + 1} / {n}</span>}
+            <a href={imgs[shot]} target="_blank" rel="noopener noreferrer">{u(lang, 'visaFull')} ↗</a>
+          </figcaption>
+          {n > 1 && <div className="mnc-shot-thumbs">{imgs.map((x, k) => <button key={`${k}-${x}`} type="button" className={k === shot ? 'is-active' : ''} onClick={() => setShot(k)} aria-label={`${u(lang, 'visaImage')} ${k + 1}`} aria-current={k === shot || undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={x} alt="" />
+          </button>)}</div>}
+        </figure>}
+        {docs.length > 0 && <><h4>{u(lang, 'visaDocs')}</h4><ul className="mnc-visa-list">{docs.map((d, k) => <li key={k}>{d}</li>)}</ul></>}
+        {extra && <p className="mnc-dialog-extra">{extra}</p>}
         {notes.length > 0 && <><h4>{u(lang, 'visaNotes')}</h4><ul className="mnc-visa-list is-notes">{notes.map((d, k) => <li key={k}>{d}</li>)}</ul></>}
         <dl className="mnc-dialog-meta">
           {open.date && <div><dt>{u(lang, 'visaUpdated')}</dt><dd>{open.date}</dd></div>}
