@@ -32,6 +32,9 @@ const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag',
 const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
 const emptyTri = (): Tri => ({ mn: '', en: '', ko: '' });
 const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false });
+/** Section slots this company does not use: hidden in its defaults and still hidden. They stay in the saved record
+ *  (and render nothing on the site); the editor just does not list them. One an admin has switched on stays listed. */
+const unusedSection = (cid: CompanyId, s: Section) => !s.visible && COMPANY_DEFAULTS[cid].sections.find(d => d.id === s.id)?.visible === false;
 export const move = <T,>(list: T[], i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; };
 const missing = (v: Tri) => (['mn', 'en', 'ko'] as CLang[]).filter(l => !v[l].trim()).map(l => l.toUpperCase());
 
@@ -116,8 +119,17 @@ export default function CompaniesAdmin() {
     draft.set(ref(id), JSON.stringify(next) === JSON.stringify(COMPANY_DEFAULTS[id]) ? null : JSON.stringify(next));
   };
   const setSection = (sid: SectionId, patch: Partial<Section>) => update({ sections: c.sections.map(s => (s.id === sid ? { ...s, ...patch } : s)) });
-  const section = sel === 'basic' ? null : c.sections.find(s => s.id === sel) || null;
-  const sIndex = section ? c.sections.indexOf(section) : -1;
+  const listed = c.sections.filter(s => !unusedSection(id, s));
+  const section = sel === 'basic' ? null : listed.find(s => s.id === sel) || null;
+  const sIndex = section ? listed.indexOf(section) : -1;
+  /** Move the selected section past its listed neighbour (unlisted slots keep their place). */
+  const moveSection = (d: -1 | 1) => {
+    const other = listed[sIndex + d];
+    if (!section || !other) return;
+    const i = c.sections.indexOf(section), j = c.sections.indexOf(other);
+    const next = [...c.sections]; [next[i], next[j]] = [next[j], next[i]];
+    update({ sections: next });
+  };
   const counts: Record<string, number> = Object.fromEntries(LIST_SECTIONS.map(k => [k, c.items[k].filter(i => i.visible).length]));
 
   let inspector: ReactNode;
@@ -146,8 +158,8 @@ export default function CompaniesAdmin() {
       <div className="mna-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ margin: 0 }}>{SECTION_LABEL[section.id]}</h3>
         <div className="mna-actions">
-          <button type="button" className="mna-btn small ghost" title="Дээш" disabled={sIndex === 0} onClick={() => update({ sections: move(c.sections, sIndex, -1) })}>{Icon.up}</button>
-          <button type="button" className="mna-btn small ghost" title="Доош" disabled={sIndex === c.sections.length - 1} onClick={() => update({ sections: move(c.sections, sIndex, 1) })}>{Icon.down}</button>
+          <button type="button" className="mna-btn small ghost" title="Дээш" disabled={sIndex === 0} onClick={() => moveSection(-1)}>{Icon.up}</button>
+          <button type="button" className="mna-btn small ghost" title="Доош" disabled={sIndex === listed.length - 1} onClick={() => moveSection(1)}>{Icon.down}</button>
         </div>
       </div>
       <label className="mna-row mna-small"><input type="checkbox" checked={section.visible} onChange={e => setSection(section.id, { visible: e.target.checked })} />Сайт дээр харуулах</label>
@@ -193,7 +205,7 @@ export default function CompaniesAdmin() {
       <div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
       <div className="mna-sections">
         <button type="button" className={`mna-section-btn${sel === 'basic' ? ' is-active' : ''}`} onClick={() => { setSel('basic'); setShowLeft(false); }}><span className="num">★</span><span className="grow">Hero ба үндсэн мэдээлэл</span></button>
-        {c.sections.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel === s.id ? ' is-active' : ''}${s.visible ? '' : ' is-hidden'}`} onClick={() => { setSel(s.id); setShowLeft(false); }}>
+        {listed.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel === s.id ? ' is-active' : ''}${s.visible ? '' : ' is-hidden'}`} onClick={() => { setSel(s.id); setShowLeft(false); }}>
           <span className="num">{i + 1}</span><span className="grow">{SECTION_LABEL[s.id]}{s.id in counts ? ` (${counts[s.id]})` : ''}</span>
           {!s.visible && <span className="mna-pill bad">нуусан</span>}
         </button>)}
