@@ -28,23 +28,11 @@ export function HistoryEditor({ draft, lang }: { draft: CmsDraft; lang: HLang })
   const entries = data.entries;
   const setEntries = (list: HistoryEntry[]) => update({ ...data, entries: list });
   const set = (i: number, patch: Partial<HistoryEntry>) => setEntries(entries.map((x, k) => (k === i ? { ...x, ...patch } : x)));
-  const band = data.band;
   const shown = entries.filter(e => e.published).length;
 
   return <div className="mna-stack" style={{ gap: 10 }}>
     <h3>Түүхэн замнал ({entries.length} бичлэг · {shown} нийтэлсэн)</h3>
-    <Notice kind="warn">Зөвхөн баталгаатай мэдээлэл оруулна: төсөв, ажилтны тоо, гэрээний статус, үр дүнг эх сурвалжгүйгээр бичихгүй. Ижил онтой зэрэгцээ бичлэгүүд сайт дээр нэг жилийн блокт харагдана; дарааллыг сумаар солино.</Notice>
-
-    <div className="mna-card mna-stack" style={{ padding: 12, gap: 8 }}>
-      <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={band.on} onChange={e => update({ ...data, band: { ...band, on: e.target.checked } })} />Онцлох үеийг тусад нь тодруулах</label>
-      {band.on && <>
-        <div className="mna-grid mna-grid-2">
-          <Field label="Эхлэх он"><input inputMode="numeric" value={band.from} onChange={e => update({ ...data, band: { ...band, from: Number(e.target.value.replace(/\D/g, '').slice(0, 4)) || 0 } })} /></Field>
-          <Field label="Дуусах он"><input inputMode="numeric" value={band.to} onChange={e => update({ ...data, band: { ...band, to: Number(e.target.value.replace(/\D/g, '').slice(0, 4)) || 0 } })} /></Field>
-        </div>
-        <TriField label="Онцлох үеийн шошго" value={band.label} lang={lang} onChange={v => update({ ...data, band: { ...band, label: v } })} hint="Эхлэх он нь энэ хооронд байх жилийн блокууд зөөлөн өнгөтэй хэсэгт харагдана." />
-      </>}
-    </div>
+    <Notice kind="warn">Зөвхөн баталгаатай мэдээлэл оруулна: төсөв, ажилтны тоо, гэрээний статус, үр дүнг эх сурвалжгүйгээр бичихгүй. Ижил онтой зэрэгцээ бичлэгүүд сайт дээр нэг жилийн блокт харагдана; дарааллыг сумаар солино. Солонгос (KO) гарчиг нь компанийн “몽골 남신(유) 연혁” хуудасны эх бичвэр.</Notice>
 
     {entries.map((e, i) => {
       const isOpen = open === e.id;
@@ -65,13 +53,13 @@ export function HistoryEditor({ draft, lang }: { draft: CmsDraft; lang: HLang })
         {isOpen && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
           <div className="mna-row" style={{ gap: 16, flexWrap: 'wrap' }}>
             <label className="mna-row mna-small"><input type="checkbox" checked={e.published} onChange={x => set(i, { published: x.target.checked })} />Нийтлэх (сайт дээр харагдана)</label>
-            <label className="mna-row mna-small"><input type="checkbox" checked={e.featured} onChange={x => set(i, { featured: x.target.checked })} />Онцлох (зөөлөн өнгөтэй)</label>
+            <label className="mna-row mna-small"><input type="checkbox" checked={e.featured} onChange={x => set(i, { featured: x.target.checked })} />Онцлох (бүтэн мөрийг цайвар цэнхэр дэвсгэртэй харуулна)</label>
           </div>
           <Field label="Он эсвэл хугацаа" hint={badPeriod || !e.period ? 'Он-оор эхэлнэ: 2016, 2016–2024, 2016– . Буруу бол сайт дээр харагдахгүй.' : 'Жишээ: 2016, 2016–2024, 2016–'}><input value={e.period} maxLength={20} onChange={x => set(i, { period: x.target.value })} /></Field>
           <TriField label="Ажлын нэр" value={e.title} lang={lang} onChange={v => set(i, { title: v })} />
           <TriField label="Богино тайлбар (заавал биш)" value={e.summary} lang={lang} area onChange={v => set(i, { summary: v })} />
-          <TriField label="Дэлгэрэнгүй тайлбар (заавал биш)" value={e.detail} lang={lang} area onChange={v => set(i, { detail: v })} hint="Карт дээр дарахад нээгдэх цонхонд харагдана." />
-          <ImagesField label="Зургууд (бүх хэлэнд ижил)" value={e.images} onChange={v => set(i, { images: v })} hint="Эхний зураг жилийн блокийн зүүн талд, бүгд дэлгэрэнгүй цонхонд харагдана." />
+          <TriField label="Дэлгэрэнгүй тайлбар (заавал биш)" value={e.detail} lang={lang} area onChange={v => set(i, { detail: v })} hint="Картын доор шууд харагдана." />
+          <ImagesField label="Зургууд (бүх хэлэнд ижил)" value={e.images} onChange={v => set(i, { images: v })} hint="Жилийн блокийн зүүн талд эхний зураг харагдана." />
           <TriField label="Холбогдох байгууллага (заавал биш)" value={e.org} lang={lang} onChange={v => set(i, { org: v })} />
           <Field label="Холбогдох компанийн нэгж"><select value={e.unit} onChange={x => set(i, { unit: x.target.value as HistoryEntry['unit'] })}>
             {HISTORY_UNITS.map(k => <option key={k || 'none'} value={k}>{k ? HISTORY_UNIT_LABEL[k].mn : '—'}</option>)}

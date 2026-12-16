@@ -65,9 +65,9 @@ export default function HistoryPage() {
       <section className="mnp-section is-soft" data-mn-section="history.timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}>
         <div className="mnp-wrap">
           <SectionHead title={pick(lang, "Гол үе шатууд", "Key milestones", "주요 연혁")} intro={pick(lang,
-            "2005 оноос өнөөдрийг хүртэлх Монгол Намшины үйл ажиллагааны гол үе шатууд. “Дэлгэрэнгүй” гэсэн ажил дээр дарж үзнэ үү.",
-            "Key stages of Mongol Namshin’s activities since 2005. Select an item marked “Details” to read more.",
-            "2005년부터 이어온 몽골남신의 주요 활동 기록입니다. ‘자세히’ 표시가 있는 항목을 누르면 상세 내용을 볼 수 있습니다.")} />
+            "2005 оноос өнөөдрийг хүртэлх Монгол Намшины үйл ажиллагааны гол үе шатууд.",
+            "Key stages of Mongol Namshin’s activities since 2005.",
+            "2005년부터 이어온 몽골남신의 주요 활동 기록입니다.")} />
           <HistoryTimeline lang={lang} />
         </div>
       </section>
