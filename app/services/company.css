@@ -1,5 +1,5 @@
 /* Company detail pages (/services/<slug>) — same visual language as the homepage (app/home-corporate.css). */
-.mnc{--navy:#14264b;--navy-2:#1d3566;--gold:#e9b824;--gold-soft:#fbf3d9;--ink:#24324d;--muted:#5d6b82;--line:#e6e9f0;--soft:#f6f8fb;
+.mnc{--navy:#14264b;--navy-2:#1d3566;--gold:#38ad90;--gold-soft:#e7f5f0;--ink:#24324d;--muted:#5d6b82;--line:#e6e9f0;--soft:#f6f8fb;
   background:#fff;color:var(--ink);font-family:inherit;overflow-x:clip}
 .mnc *,.mnc *::before,.mnc *::after{box-sizing:border-box}
 .mnc a{color:inherit}
@@ -25,7 +25,7 @@ html body .nm-site .mnc .mnc-title-row.has-logo.is-wrapped h1{white-space:normal
 .mnc-title-row.has-size{font-size:min(var(--mnc-title-size),9vw)}
 html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 .mnc-title-row.has-logo-size .mnc-logo{height:min(var(--mnc-logo-size),22vw);max-width:45%}
-.mnc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a7410}
+.mnc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#238b73}
 .mnc-kicker::before{content:"";width:28px;height:2px;background:var(--gold)}
 .mnc-hero h1{margin:0 0 14px;font-size:clamp(32px,4.4vw,54px);line-height:1.08}
 .mnc-intro{margin:0;font-size:clamp(16px,1.35vw,18.5px);line-height:1.65;color:var(--muted);max-width:52ch}
@@ -40,7 +40,7 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 .mnc-btn.is-ghost{background:#fff;color:var(--navy)!important;border:1px solid #cdd4e1}
 .mnc-btn.is-ghost:hover{background:#fff;border-color:var(--navy)}
 .mnc-btn.gold{background:var(--gold);color:var(--navy)!important}
-.mnc-btn.gold:hover{background:#f2c63c}
+.mnc-btn.gold:hover{background:#55c9aa}
 
 /* sections */
 .mnc-section{padding:clamp(40px,5.5vw,76px) 0}
@@ -55,8 +55,8 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 .mnc-lead{margin:0 0 20px;font-size:17px;line-height:1.75}
 .mnc-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .mnc-points li{display:flex;gap:12px;align-items:flex-start;font-weight:600;color:var(--navy);line-height:1.45}
-.mnc-points li span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:#9a7410;margin-top:-1px}
-.mnc-notice{margin:22px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.6;color:#4b4020}
+.mnc-points li span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold-soft);color:#238b73;margin-top:-1px}
+.mnc-notice{margin:22px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.6;color:#1f4038}
 .mnc-about-side{display:grid;gap:16px}
 .mnc-about-media{margin:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 12px 28px rgba(20,38,75,.12)}
 .mnc-about-media img{width:100%;height:100%;object-fit:cover;display:block}
@@ -85,11 +85,11 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 /* categories */
 .mnc-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
 .mnc-cat{position:relative;border-radius:16px;background:#fff;border:1px solid var(--line);overflow:hidden;box-shadow:0 6px 18px rgba(20,38,75,.06)}
-.mnc-cat.is-active{border-color:var(--gold);box-shadow:0 10px 26px rgba(233,184,36,.18)}
+.mnc-cat.is-active{border-color:var(--gold);box-shadow:0 10px 26px rgba(56,173,144,.18)}
 .mnc-cat-media{aspect-ratio:16/9;overflow:hidden}.mnc-cat-media img{width:100%;height:100%;object-fit:cover;display:block}
 .mnc-cat-body{padding:22px;display:grid;gap:10px;justify-items:start}
 .mnc-cat h3{margin:0;font-size:18px}.mnc-cat p{margin:0;color:var(--muted);line-height:1.55;font-size:15px}
-.mnc-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--gold-soft);color:#7a5c08;font-size:12.5px;font-weight:700}
+.mnc-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--gold-soft);color:#1d7562;font-size:12.5px;font-weight:700}
 .mnc-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#2e9d5b}
 
 /* tours */
@@ -117,14 +117,14 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 
 /* timeline (alternating on desktop) */
 .mnc-timeline{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:22px}
-.mnc-timeline::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),#e8dcb4);transform:translateX(-1px)}
+.mnc-timeline::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--gold),#cfe8df);transform:translateX(-1px)}
 .mnc-timeline li{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px}
 .mnc-timeline li article{grid-column:1;padding:20px 22px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,38,75,.06)}
 .mnc-timeline li:nth-child(even) article{grid-column:2}
 .mnc-dot{position:absolute;left:50%;top:24px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--gold);transform:translateX(-50%)}
 .mnc-tl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
 .mnc-tl-meta time{padding:4px 12px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:13.5px}
-.mnc-tl-meta span{font-size:12.5px;font-weight:700;color:#9a7410;text-transform:uppercase;letter-spacing:.05em}
+.mnc-tl-meta span{font-size:12.5px;font-weight:700;color:#238b73;text-transform:uppercase;letter-spacing:.05em}
 .mnc-timeline h3{margin:0 0 6px;font-size:18px}.mnc-timeline p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
 .mnc-timeline img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:14px}
 .mnc-doc{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;color:var(--navy);font-size:14px}
@@ -149,7 +149,7 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
 .mnc-faq details{border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 20px}
 .mnc-faq summary{cursor:pointer;list-style:none;padding:18px 30px 18px 0;font-weight:700;color:var(--navy);position:relative}
 .mnc-faq summary::-webkit-details-marker{display:none}
-.mnc-faq summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:22px;color:#9a7410}
+.mnc-faq summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:22px;color:#238b73}
 .mnc-faq details[open] summary::after{content:"–"}
 .mnc-faq p{margin:0 0 18px;color:var(--muted);line-height:1.65}
 
@@ -159,7 +159,7 @@ html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
   padding:clamp(26px,3.2vw,40px) clamp(24px,3.6vw,48px);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -28px rgba(20,38,75,.35)}
 .mnc-contact-inner::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--gold)}
 html body .nm-site .mnc .mnc-contact h2{color:var(--navy)!important;margin:0 0 8px;font-size:clamp(24px,2.4vw,30px)}
-html body .nm-site .mnc .mnc-contact p{margin:0;color:var(--muted)!important}.mnc-contact small{display:block;margin-top:8px;color:#9a7410;font-size:12.5px;letter-spacing:.04em}
+html body .nm-site .mnc .mnc-contact p{margin:0;color:var(--muted)!important}.mnc-contact small{display:block;margin-top:8px;color:#238b73;font-size:12.5px;letter-spacing:.04em}
 .mnc-contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .mnc-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid #cdd4e1;color:var(--navy);text-decoration:none;font-weight:600;font-size:14.5px}
 .mnc-chip:hover{border-color:var(--gold);background:var(--gold-soft)}
@@ -183,7 +183,7 @@ html body .nm-site .mnc .mnc-contact p{margin:0;color:var(--muted)!important}.mn
 .mnc-news-media img{display:block;width:100%;height:100%;object-fit:cover}
 .mnc-news-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
 .mnc-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:12.5px;color:var(--muted)}
-.mnc-news-meta span{padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#7a5c0c;font-weight:700}
+.mnc-news-meta span{padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#1d7562;font-weight:700}
 html body .nm-site .mnc .mnc-news-card h3{margin:0;font-size:18px;line-height:1.35}
 .mnc-news-card h3 a{text-decoration:none}
 .mnc-news-card h3 a::after{content:"";position:absolute;inset:0}
@@ -199,7 +199,7 @@ html body .nm-site .mnc .mnc-news-card h3{margin:0;font-size:18px;line-height:1.
 .mnc-visa-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,38,75,.12)}
 .mnc-visa-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .mnc-visa-title{font-size:16.5px;font-weight:700;line-height:1.4;color:var(--navy)}
-.mnc-visa-more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:14px;font-weight:700;color:#9a7410}
+.mnc-visa-more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:14px;font-weight:700;color:#238b73}
 .mnc-visa-pending{display:inline-flex;align-items:center;margin-top:auto;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600;color:var(--muted)}
 .mnc-visa-card.is-pending{cursor:default}
 .mnc-visa-card.is-pending:hover{transform:none;box-shadow:none}

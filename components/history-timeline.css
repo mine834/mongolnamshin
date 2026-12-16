@@ -1,12 +1,9 @@
 /* /history timeline (components/HistoryTimeline.tsx). Same look as the former .mnp-tl: navy year pills, gold line, white cards. */
 .mnh-tl{--yw:130px;--gap:40px;--mw:0px;--line:calc(var(--yw) + var(--gap) / 2 - 1px);position:relative;display:grid;gap:clamp(16px,2vw,22px);margin:0;padding:0;list-style:none}
 .mnh-tl.with-media{--mw:clamp(150px,16vw,210px);--line:calc(var(--mw) + var(--gap) + var(--yw) + var(--gap) / 2 - 1px)}
-.mnh-tl::before{content:"";position:absolute;z-index:1;left:var(--line);top:8px;bottom:8px;width:2px;background:linear-gradient(var(--p-gold),#e6d7a6 60%,var(--p-line))}
+.mnh-tl::before{content:"";position:absolute;z-index:1;left:var(--line);top:8px;bottom:8px;width:2px;background:linear-gradient(var(--p-gold),#c4e3d9 60%,var(--p-line))}
 .mnh-group{position:relative;display:grid;grid-template-columns:var(--yw) minmax(0,1fr);column-gap:var(--gap);align-items:center;list-style:none}
 .with-media .mnh-group{grid-template-columns:var(--mw) var(--yw) minmax(0,1fr)}
-/* Contents above the line; the row highlight below it, so the line runs through highlighted rows too. */
-.mnh-group>*{position:relative;z-index:2}
-.mnh-group.is-featured::before{content:"";position:absolute;z-index:0;inset:-10px -16px;border-radius:16px;background:#cfe9f2;border:1px solid #9fd0e0}
 .mnh-media img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--p-line);box-shadow:var(--p-shadow);background:#fff}
 /* Equal badges: same width and height for every period, centred on the year column; the dot sits on the line. */
 .mnh-year{position:relative;justify-self:stretch;display:flex;justify-content:flex-end;align-self:start;margin-top:14px}
@@ -30,7 +27,6 @@ html body .nm-site .mnh-card h3{margin:0!important;font-size:17px!important;line
   .mnh-year::after{right:auto;left:-29px}
   .mnh-media img{aspect-ratio:16/9;max-height:220px}
   .mnh-media:empty{display:none}
-  .mnh-group.is-featured::before{inset:-10px -10px}
 }
 @media (max-width:640px){
   .mnh-card{padding:16px 18px}

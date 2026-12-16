@@ -2,7 +2,7 @@
 // /history timeline, read from the CMS history record (lib/history-content) with the code defaults as fallback.
 // Entries with the same period next to each other share one year block; a block's first photo sits on its left.
 // Each entry shows its period, title, optional organisation / company tags and optional description inline
-// (no detail links). A featured entry's whole row gets a soft highlighted background.
+// (no detail links). Every row looks the same; none gets a special background.
 import { useMemo } from 'react';
 import { useCmsData } from './MnCmsRender';
 import type { Lang } from './site';
@@ -39,7 +39,7 @@ export default function HistoryTimeline({ lang }: { lang: Lang }) {
   return <ol className={`mnh-tl${withMedia ? ' with-media' : ''}`} lang={lang} data-cms-ignore>
     {groups.map(g => {
       const photo = g.entries.find(e => e.images.length)?.images[0];
-      return <li className={`mnh-group${g.entries.some(e => e.featured) ? ' is-featured' : ''}`} key={`${g.period}-${g.entries[0].id}`}>
+      return <li className="mnh-group" key={`${g.period}-${g.entries[0].id}`}>
         {withMedia && <div className="mnh-media">{photo && <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo} alt="" loading="lazy" />

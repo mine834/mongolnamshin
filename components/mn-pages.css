@@ -2,7 +2,7 @@
    tours, news, contact). Same tokens as the homepage (app/home-corporate.css) and company pages (app/services/company.css).
    Font families are not set here (except the serif page title, as on the homepage and company pages), so the
    site-wide Heading/Body font settings from the CMS keep applying. The header and footer are not touched. */
-.nm-site{--p-navy:#14264b;--p-navy-2:#1d3566;--p-gold:#e9b824;--p-gold-ink:#9a7410;--p-gold-soft:#fbf3d9;--p-green:#189b80;
+.nm-site{--p-navy:#14264b;--p-navy-2:#1d3566;--p-gold:#38ad90;--p-gold-ink:#238b73;--p-gold-soft:#e7f5f0;--p-green:#189b80;
   --p-ink:#24324d;--p-muted:#5d6b82;--p-line:#e6e9f0;--p-soft:#f6f8fb;--p-shadow:0 6px 18px rgba(20,38,75,.06);--p-shadow-lg:0 18px 40px rgba(20,38,75,.14)}
 .mnp,.mnp-hero{color:var(--p-ink);overflow-x:clip}
 .mnp{background:#fff}
@@ -136,7 +136,7 @@ html body .nm-site .mnp-letter p:first-child{font-weight:700;color:var(--p-navy)
 
 /* ======================= History (/history) ======================= */
 .mnp-tl{position:relative;display:grid;gap:clamp(16px,2vw,22px);margin:0;padding:0;list-style:none}
-.mnp-tl::before{content:"";position:absolute;left:150px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--p-gold),#e6d7a6 60%,var(--p-line))}
+.mnp-tl::before{content:"";position:absolute;left:150px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--p-gold),#c4e3d9 60%,var(--p-line))}
 .mnp-tl-group{display:grid;grid-template-columns:130px minmax(0,1fr);gap:40px;align-items:start}
 .mnp-tl-year{position:relative;justify-self:end;margin-top:14px;padding:6px 14px;border-radius:999px;background:var(--p-navy);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;white-space:nowrap}
 .mnp-tl-year::after{content:"";position:absolute;right:-27px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;border:3px solid var(--p-gold)}
@@ -154,7 +154,7 @@ html body .nm-site .mnp-tl-card h3{margin:0 0 6px!important;font-size:17.5px!imp
 .mnp-tour-copy{padding:clamp(4px,1vw,12px)}
 html body .nm-site .mnp-tour-copy h3{margin:0 0 14px!important;font-size:clamp(24px,2.5vw,32px)!important;line-height:1.2!important;overflow-wrap:anywhere}
 .mnp-tour-copy .mnp-text{margin:16px 0 0;color:var(--p-muted)}
-.mnp-tour-tags .is-price{background:var(--p-gold-soft);border-color:#f0dc9c;color:#6e520a}
+.mnp-tour-tags .is-price{background:var(--p-gold-soft);border-color:#bfe6da;color:#1b6b59}
 .mnp-tour-panel{margin:0 clamp(14px,1.8vw,20px) clamp(14px,1.8vw,20px);padding:clamp(18px,2.4vw,26px);border-radius:14px;background:var(--p-soft)}
 html body .nm-site .mnp-tour-panel h4{margin:0 0 14px!important;font-size:17px!important}
 .mnp-tour-panel ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
@@ -173,7 +173,7 @@ html body .nm-site .mnp-tour-panel h4{margin:0 0 14px!important;font-size:17px!i
 .mnp-news-media b{font-style:normal;font-weight:700;font-size:30px;line-height:normal;color:#b8c3d4;letter-spacing:.08em}
 .mnp-news-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
 .mnp-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--p-muted)}
-.mnp-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--p-gold-soft);color:#6e520a;font-size:12px;font-weight:800;letter-spacing:.03em}
+.mnp-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--p-gold-soft);color:#1b6b59;font-size:12px;font-weight:800;letter-spacing:.03em}
 html body .nm-site .mnp-news-card h3{font-size:18.5px!important;line-height:1.35!important}
 .mnp-news-card h3 a{color:inherit!important;text-decoration:none!important}
 .mnp-news-card h3 a::after{content:"";position:absolute;inset:0;border-radius:16px}

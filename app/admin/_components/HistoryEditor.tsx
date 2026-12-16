@@ -43,7 +43,6 @@ export function HistoryEditor({ draft, lang }: { draft: CmsDraft; lang: HLang })
           <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : e.id)} aria-expanded={isOpen}>
             {i + 1}. {e.period || '—'} · {title}
             {!e.published && <span className="mna-pill warn" style={{ marginLeft: 6 }}>ноорог</span>}
-            {e.featured && <span className="mna-pill ok" style={{ marginLeft: 6 }}>онцлох</span>}
             {(!e.period || badPeriod) && <span className="mna-pill bad" style={{ marginLeft: 6 }}>он дутуу</span>}
           </button>
           <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => setEntries(move(entries, i, -1))}>{Icon.up}</button>
@@ -53,7 +52,6 @@ export function HistoryEditor({ draft, lang }: { draft: CmsDraft; lang: HLang })
         {isOpen && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
           <div className="mna-row" style={{ gap: 16, flexWrap: 'wrap' }}>
             <label className="mna-row mna-small"><input type="checkbox" checked={e.published} onChange={x => set(i, { published: x.target.checked })} />Нийтлэх (сайт дээр харагдана)</label>
-            <label className="mna-row mna-small"><input type="checkbox" checked={e.featured} onChange={x => set(i, { featured: x.target.checked })} />Онцлох (бүтэн мөрийг цайвар цэнхэр дэвсгэртэй харуулна)</label>
           </div>
           <Field label="Он эсвэл хугацаа" hint={badPeriod || !e.period ? 'Он-оор эхэлнэ: 2016, 2016–2024, 2016– . Буруу бол сайт дээр харагдахгүй.' : 'Жишээ: 2016, 2016–2024, 2016–'}><input value={e.period} maxLength={20} onChange={x => set(i, { period: x.target.value })} /></Field>
           <TriField label="Ажлын нэр" value={e.title} lang={lang} onChange={v => set(i, { title: v })} />
