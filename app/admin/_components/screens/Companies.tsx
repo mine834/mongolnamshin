@@ -70,7 +70,7 @@ export function ImageField({ label, value, onChange, hint }: { label: string; va
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Ordered photo list: preview, reorder, replace, remove, add from the media library or a new upload (Supabase Storage). */
-function ImagesField({ label, value, onChange, hint }: { label: string; value: string[]; onChange: (v: string[]) => void; hint?: string }) {
+export function ImagesField({ label, value, onChange, hint }: { label: string; value: string[]; onChange: (v: string[]) => void; hint?: string }) {
   const [picker, setPicker] = useState<number | 'add' | null>(null);
   const full = value.length >= MAX_ITEM_IMAGES;
   const put = (url: string) => {

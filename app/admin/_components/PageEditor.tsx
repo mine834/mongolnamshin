@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   EMPTY_SECTION_STYLE, HIDDEN, LANGS, LAYOUT, LAYOUT_ITEMS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
   isEmptyStyle, isSafeHref, isSafeImage, sanitizeElementStyle, sanitizeOffset, sanitizeRich, sanitizeSectionStyle,
@@ -338,7 +338,9 @@ function SectionInspector({ section, page, draft, order, move }: { section: Sect
   </div>;
 }
 
-export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { pages: PageDef[]; scopeFor: (p: PageDef) => string; allow: (sectionId: string) => boolean; emptyHint?: string }) {
+export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionPanel }: { pages: PageDef[]; scopeFor: (p: PageDef) => string; allow: (sectionId: string) => boolean; emptyHint?: string;
+  /** Extra editor shown above a section's settings (e.g. the history timeline list). */
+  sectionPanel?: (sectionId: string, draft: CmsDraft, lang: Lang) => ReactNode }) {
   const [pagePath, setPagePath] = useState(() => {
     // Deep link from the dashboard: /admin/pages?path=/about (the admin renders only on the client, after the session check)
     const wanted = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('path');
@@ -506,6 +508,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint }: { page
           </div>
           {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} /> : <>
             {section.id === TOURS_HERO_SECTION && <><ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /><div className="mna-sep" /></>}
+            {(() => { const extra = sectionPanel?.(section.id, draft, lang); return extra ? <>{extra}<div className="mna-sep" /></> : null; })()}
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />
             {layoutPanels(false)}
             <div className="mna-sep" />

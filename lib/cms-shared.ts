@@ -3,6 +3,7 @@
 
 import { COMPANY, COMPANY_ROUTE, sanitizeCompanyValue } from './company-content';
 import { MENU, sanitizeMenuValue } from './menu-content';
+import { HISTORY, HISTORY_ROUTE, sanitizeHistoryValue } from './history-content';
 export type Lang = 'mn' | 'en' | 'ko';
 export type Kind = 'text' | 'image' | 'format';
 export const LANGS: Lang[] = ['mn', 'en', 'ko'];
@@ -305,7 +306,8 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
   if (typeof c.source !== 'string' || !c.source.trim() || c.source.length > 5000) return { ok: false, error: 'Агуулгын ID буруу.' };
   const base = { route: c.route, lang: c.lang, kind: c.kind, source: c.source } as const;
   if (c.value === null) return { ok: true, change: { ...base, value: null } };
-  if (typeof c.value !== 'string' || c.value.length > 30000) return { ok: false, error: 'Утга хэт урт эсвэл буруу.' };
+  // The history timeline keeps every entry's MN/EN/KO text in one record, so it may be longer.
+  if (typeof c.value !== 'string' || c.value.length > (c.source === HISTORY ? 200000 : 30000)) return { ok: false, error: 'Утга хэт урт эсвэл буруу.' };
   let value = c.value;
   const src = c.source;
   if (c.kind === 'format') {
@@ -336,6 +338,11 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
       if (c.route !== COMPANY_ROUTE || c.lang !== 'mn') return { ok: false, error: 'Компанийн мэдээлэл зөвхөн /services, MN түвшинд хадгалагдана.' };
       const clean = sanitizeCompanyValue(src, value);
       if (clean === null) return { ok: false, error: 'Компанийн мэдээлэл буруу.' };
+      value = clean;
+    } else if (src === HISTORY) {
+      if (c.route !== HISTORY_ROUTE || c.lang !== 'mn') return { ok: false, error: 'Түүхэн замнал зөвхөн /history, MN түвшинд хадгалагдана.' };
+      const clean = sanitizeHistoryValue(value);
+      if (clean === null) return { ok: false, error: 'Түүхэн замналын мэдээлэл буруу.' };
       value = clean;
     } else if (src.startsWith(MENU)) {
       if (c.route !== COMPANY_ROUTE || c.lang !== 'mn') return { ok: false, error: 'Цэсний мэдээлэл зөвхөн /services, MN түвшинд хадгалагдана.' };
