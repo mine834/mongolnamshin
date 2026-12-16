@@ -238,6 +238,44 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
   </Block>;
 }
 
+/**
+ * Company name in the hero. With a logo that loads: logo left, name right on one row, the name shrunk (down to a floor)
+ * so it fits on one line on wider screens and the logo sized to the text. Without a logo (empty or broken URL) the
+ * name keeps the large heading style and may wrap.
+ */
+function HeroTitle({ name, logo }: { name: string; logo: string }) {
+  const [broken, setBroken] = useState('');
+  const row = useRef<HTMLDivElement>(null);
+  const img = useRef<HTMLImageElement>(null);
+  const withLogo = !!logo && broken !== logo;
+  // An image that failed before hydration fires no onError; check it once mounted.
+  useEffect(() => { const el = img.current; if (el && el.complete && el.naturalWidth === 0) setBroken(logo); }, [logo]);
+  useEffect(() => {
+    const el = row.current;
+    if (!el || !withLogo) return;
+    const h1 = el.querySelector('h1');
+    if (!h1) return;
+    const fit = () => {
+      el.style.fontSize = '';
+      el.classList.remove('is-wrapped');
+      if (window.innerWidth <= 640) return; // phones: CSS size, wrapping allowed
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const floor = 28;
+      while (h1.scrollWidth > h1.clientWidth + 1 && size > floor) { size -= 1; el.style.fontSize = `${size}px`; }
+      if (h1.scrollWidth > h1.clientWidth + 1) el.classList.add('is-wrapped');
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el.parentElement || el);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [withLogo, name]);
+  return <div ref={row} className={`mnc-title-row${withLogo ? ' has-logo' : ''}`}>
+    {withLogo && /* eslint-disable-next-line @next/next/no-img-element */ <img ref={img} className="mnc-logo" src={logo} alt={`${name} logo`} onError={() => setBroken(logo)} />}
+    <h1 id="mnc-title">{name}</h1>
+  </div>;
+}
+
 /** Latest saved CMS record for a company (MN row on /services), read with the code defaults as fallback. */
 export function useCompany(id: CompanyId): Company {
   const cms = useCmsData();
@@ -394,10 +432,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
         <div className="mnc-hero-text">
           <nav className="mnc-crumb" aria-label="Breadcrumb" data-mn-layout="breadcrumb" style={crumbX ? { '--mn-crumb-x': `${crumbX}px` } as CSSProperties : undefined}><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
           <p className="mnc-kicker">{L(lang, c.kicker)}</p>
-          <div className={`mnc-title-row${c.logo ? ' has-logo' : ''}`}>
-            {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
-            <h1 id="mnc-title">{c.name}</h1>
-          </div>
+          <HeroTitle name={c.name} logo={c.logo} />
           <p className="mnc-intro">{L(lang, c.intro)}</p>
           <div className="mnc-hero-actions">
             {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')
