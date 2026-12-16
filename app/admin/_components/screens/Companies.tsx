@@ -3,8 +3,8 @@
 // Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
 import { useState, type ReactNode } from 'react';
 import {
-  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, readCompany, validMapUrl,
-  type CLang, type Company, type CompanyId, type Item, type ListSection, type Section, type SectionId, type Tri,
+  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, validMapUrl,
+  type CLang, type Company, type CompanyId, type HeroStyle, type Item, type ListSection, type Section, type SectionId, type Tri,
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
 import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft } from '../cms';
@@ -99,7 +99,34 @@ function ImagesField({ label, value, onChange, hint }: { label: string; value: s
   </Field>;
 }
 
-function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[]; lang: CLang; onChange: (v: Item[]) => void }) {
+const VENUE_FACT_LABEL: Record<string, string> = { 'venue-capacity': 'Хүлээн авах хүчин чадал', 'venue-hours': 'Ажиллах цаг', 'venue-location': 'Байршил' };
+
+/** Hero heading layout: one slider per setting, 0 = automatic. Same in every language; previewed live on the right. */
+function HeroSettings({ value, hasLogo, onChange }: { value: HeroStyle; hasLogo: boolean; onChange: (v: HeroStyle) => void }) {
+  const rows: [keyof HeroStyle, string, string][] = [
+    ['titleSize', 'Гарчгийн үсгийн хэмжээ', 'Автомат: логотой бол нэг мөрөнд багтахаар, логогүй бол том гарчиг.'],
+    ['logoSize', 'Логоны өндөр', 'Автомат: гарчгийн өндөртэй тэнцүү.'],
+    ['gap', 'Лого ба гарчгийн зай', 'Автомат: 16–24px.'],
+    ['offsetX', 'Гарчгийг баруун тийш шилжүүлэх', '0 = шилжүүлэхгүй. Утсан дээр бага хэмжээгээр үйлчилнэ.'],
+  ];
+  return <div className="mna-stack" style={{ gap: 10 }}>
+    {rows.filter(([k]) => hasLogo || (k !== 'logoSize' && k !== 'gap')).map(([k, label, hint]) => {
+      const [lo, hi] = HERO_LIMITS[k], v = value[k];
+      return <Field key={k} label={`${label}: ${v ? `${v}px` : k === 'offsetX' ? '0' : 'автомат'}`} hint={hint}>
+        <div className="mna-row" style={{ gap: 8, alignItems: 'center' }}>
+          <input type="range" min={k === 'offsetX' ? 0 : lo} max={hi} step={1} value={v || (k === 'offsetX' ? 0 : lo)} style={{ flex: 1 }} onChange={e => onChange({ ...value, [k]: Number(e.target.value) })} aria-label={label} />
+          <button type="button" className="mna-btn small ghost" disabled={!v} onClick={() => onChange({ ...value, [k]: 0 })}>{k === 'offsetX' ? '0' : 'Автомат'}</button>
+        </div>
+      </Field>;
+    })}
+    {!hasLogo && <p className="mna-small mna-muted">Лого оруулбал логоны хэмжээ, зайн тохиргоо гарч ирнэ.</p>}
+    <button type="button" className="mna-btn small ghost" style={{ alignSelf: 'flex-start' }} disabled={JSON.stringify(value) === JSON.stringify(HERO_AUTO)} onClick={() => onChange({ ...HERO_AUTO })}>Анхны тохиргоонд буцаах</button>
+  </div>;
+}
+
+function ItemsEditor({ kind, items, lang, onChange, special }: { kind: Kind; items: Item[]; lang: CLang; onChange: (v: Item[]) => void;
+  /** Built-in cards (facts filled from the venue fields): own value editor, cannot be deleted. */
+  special?: (it: Item) => ReactNode }) {
   const [open, setOpen] = useState<string | null>(null);
   const f = FIELDS[kind];
   // Visa cards keep their “last updated” date current unless the editor sets it.
@@ -108,7 +135,8 @@ function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[
     {items.length === 0 && <p className="mna-small mna-muted">Одоогоор хоосон. Хоосон хэсэг сайт дээр харагдахгүй.</p>}
     {items.map((it, i) => {
       const isOpen = open === it.id;
-      const title = it.title[lang] || it.title.mn || (it.image ? 'Зураг' : '(нэргүй)');
+      const builtIn = kind === 'facts' && isVenueFact(it.id);
+      const title = it.title[lang] || it.title.mn || (builtIn ? VENUE_FACT_LABEL[it.id] : '') || (it.image ? 'Зураг' : '(нэргүй)');
       return <div key={it.id} className="mna-card" style={{ padding: 10, opacity: it.visible ? 1 : .6 }}>
         <div className="mna-row" style={{ gap: 6, alignItems: 'center' }}>
           <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : it.id)} aria-expanded={isOpen}>
@@ -117,9 +145,13 @@ function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[
           <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}>{Icon.up}</button>
           <button type="button" className="mna-btn small ghost" title="Доош" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}>{Icon.down}</button>
           <button type="button" className="mna-btn small ghost" title={it.visible ? 'Нуух' : 'Харуулах'} onClick={() => set(i, { visible: !it.visible })}>{it.visible ? Icon.eye : Icon.eyeOff}</button>
-          <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>
+          {!builtIn && <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>}
         </div>
-        {isOpen && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
+        {isOpen && builtIn && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
+          <TriField label="Картын гарчиг" value={it.title} lang={lang} onChange={v => set(i, { title: v })} hint={`Хоосон бол: “${VENUE_FACT_LABEL[it.id]}”`} />
+          {special?.(it)}
+        </div>}
+        {isOpen && !builtIn && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
           {f.includes('published') && <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={it.published} onChange={e => set(i, { published: e.target.checked })} />Нийтэлсэн — сайт дээр “Материал харах” идэвхжинэ (ноорог бол картанд “Мэдээлэл бэлтгэгдэж байна” гэж харагдана)</label>}
           {f.includes('date') && <Field label={FIELD_LABEL[kind]?.date || 'Он, огноо'} hint={kind === 'visa' ? undefined : 'Жишээ: 2014, 2015–2018, 2016 оноос'}><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
           {f.includes('title') && <TriField label={FIELD_LABEL[kind]?.title || 'Гарчиг'} value={it.title} lang={lang} onChange={v => set(i, { title: v })} />}
@@ -183,12 +215,25 @@ export default function CompaniesAdmin() {
       <ImageField label="Hero зураг" value={c.heroImage} onChange={v => update({ heroImage: v })} />
       <TriField label="Hero зургийн тайлбар (alt)" value={c.heroAlt} lang={lang} onChange={v => update({ heroAlt: v })} />
       <div className="mna-sep" />
+      <h3>Гарчгийн байрлал, хэмжээ</h3>
+      <Notice kind="info">MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Өөрчлөлтийг баруун талын урьдчилсан харагдацаас шууд харна; Desktop / Mobile товчоор шалгана уу.</Notice>
+      <HeroSettings value={c.hero} hasLogo={!!c.logo} onChange={h => update({ hero: h })} />
+      <div className="mna-sep" />
       <h3>Танилцуулгын хэсэг</h3>
       <TriField label="Танилцуулга бичвэр" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} />
       <ImageField label="Танилцуулгын зураг" value={c.aboutImage} onChange={v => update({ aboutImage: v })} />
       <TriField label="Анхааруулга / тайлбар" value={c.notice} lang={lang} area onChange={v => update({ notice: v })} hint="Хоосон бол харагдахгүй." />
-      <h3 style={{ marginTop: 6 }}>Тоон мэдээлэл (баримт)</h3>
-      <ItemsEditor kind="facts" items={c.facts} lang={lang} onChange={v => update({ facts: v })} />
+      <h3 style={{ marginTop: 6 }}>Мэдээллийн картууд</h3>
+      <p className="mna-small mna-muted">Картын гарчиг, утга, харуулах/нуух (нүд), дарааллыг (сум) энд засна. Хүчин чадал, ажиллах цаг, байршил нь утгаа оруулсан үед л харагдана.</p>
+      <ItemsEditor kind="facts" items={c.facts} lang={lang} onChange={v => update({ facts: v })} special={it => {
+        const v = c.venue;
+        if (it.id === 'venue-capacity') return <Field label="Утга (хүн)" hint="Жишээ: 60 эсвэл 50–60. Хоосон бол карт харагдахгүй."><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>;
+        if (it.id === 'venue-hours') return <TriField label="Утга (цагийн хуваарь)" value={v.hours} lang={lang} onChange={t => update({ venue: { ...v, hours: t } })} hint="Хоосон бол карт харагдахгүй." />;
+        return <>
+          <TriField label="Хаяг" value={v.address} lang={lang} onChange={t => update({ venue: { ...v, address: t } })} />
+          <Field label="Google Maps холбоос" hint={v.mapUrl && !validMapUrl(v.mapUrl) ? 'Google Maps холбоос (https://maps.app.goo.gl/… эсвэл https://www.google.com/maps/…) байх ёстой — хадгалахад хасагдана.' : 'Хаяг, холбоос хоёул хоосон бол карт харагдахгүй.'}><input value={v.mapUrl} maxLength={300} onChange={e => update({ venue: { ...v, mapUrl: e.target.value.trim() } })} /></Field>
+        </>;
+      }} />
     </>;
   } else {
     const list = (LIST_SECTIONS as readonly string[]).includes(section.id) ? section.id as ListSection : null;
@@ -211,7 +256,7 @@ export default function CompaniesAdmin() {
       {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Карт бүрийг нээж текст ба/эсвэл зураг оруулаад, ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “Нийтэлсэн”-ийг сонгоно. Ноорог эсвэл хоосон карт сайт дээр “Мэдээлэл бэлтгэгдэж байна” гэж харагдах бөгөөд цонх нээгдэхгүй. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
-        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана.</Notice>
+        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана (гарчиг, дараалал, нуухыг “Hero ба үндсэн мэдээлэл → Мэдээллийн картууд”-аас).</Notice>
         <div className="mna-grid mna-grid-2">
           <Field label="Хүлээн авах хүчин чадал (хүн)" hint="Жишээ: 60 эсвэл 50–60"><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>
           <Field label="Хаалттай арга хэмжээ (хүн)"><input inputMode="numeric" value={v.privateCapacity} onChange={e => update({ venue: { ...v, privateCapacity: e.target.value.replace(/\D/g, '') } })} /></Field>

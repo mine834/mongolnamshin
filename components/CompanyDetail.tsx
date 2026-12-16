@@ -8,7 +8,7 @@ import { useLayoutOffset } from './MnDesignStyle';
 import { Shell, useLang, type Lang } from './site';
 import {
   COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
-  type Company, type CompanyId, type IconName, type Item, type Section, type Tri,
+  type Company, type CompanyId, type HeroStyle, type IconName, type Item, type Section, type Tri,
 } from '../lib/company-content';
 import bundledTours from '../data/tours.json';
 import { BALIDA_MENU_BACK_KEY, BALIDA_MENU_PATH } from '../lib/menu-content';
@@ -243,7 +243,7 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
  * so it fits on one line on wider screens and the logo sized to the text. Without a logo (empty or broken URL) the
  * name keeps the large heading style and may wrap.
  */
-function HeroTitle({ name, logo }: { name: string; logo: string }) {
+function HeroTitle({ name, logo, hero }: { name: string; logo: string; hero: HeroStyle }) {
   const [broken, setBroken] = useState('');
   const row = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -269,8 +269,15 @@ function HeroTitle({ name, logo }: { name: string; logo: string }) {
     ro.observe(el.parentElement || el);
     void document.fonts?.ready.then(fit);
     return () => ro.disconnect();
-  }, [withLogo, name]);
-  return <div ref={row} className={`mnc-title-row${withLogo ? ' has-logo' : ''}`}>
+  }, [withLogo, name, hero.titleSize, hero.logoSize, hero.gap, hero.offsetX]);
+  // Admin overrides (Admin → Компаниуд → Hero): CSS variables, capped on small screens in company.css.
+  const vars: Record<string, string> = {};
+  if (hero.titleSize) vars['--mnc-title-size'] = `${hero.titleSize}px`;
+  if (hero.logoSize) vars['--mnc-logo-size'] = `${hero.logoSize}px`;
+  if (hero.gap) vars['--mnc-gap'] = `${hero.gap}px`;
+  if (hero.offsetX) vars['--mnc-offset'] = `${hero.offsetX}px`;
+  const cls = ['mnc-title-row', withLogo && 'has-logo', hero.titleSize && 'has-size', hero.logoSize && 'has-logo-size'].filter(Boolean).join(' ');
+  return <div ref={row} className={cls} style={vars as CSSProperties}>
     {withLogo && /* eslint-disable-next-line @next/next/no-img-element */ <img ref={img} className="mnc-logo" src={logo} alt={`${name} logo`} onError={() => setBroken(logo)} />}
     <h1 id="mnc-title">{name}</h1>
   </div>;
@@ -301,9 +308,10 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
     const list = s.id in c.items ? shown(c.items[s.id as keyof Company['items']]) : [];
     switch (s.id) {
       case 'about': {
-        const facts = shown(c.facts);
         const v = c.venue, address = L(lang, v.address), hours = L(lang, v.hours);
         const hasLocation = !!(address || v.mapUrl);
+        // Venue cards show only when their venue value is filled in; admins can retitle, hide and reorder all cards.
+        const facts = shown(c.facts).filter(f => f.id === 'venue-capacity' ? !!v.capacity : f.id === 'venue-hours' ? !!hours : f.id === 'venue-location' ? hasLocation : true);
         const notice = L(lang, c.notice);
         return <section key={s.id} className="mnc-section" data-mnc-section="about" aria-labelledby="mnc-about">
           <div className={`mnc-wrap mnc-about${c.aboutImage ? '' : ' no-image'}`}>
@@ -315,14 +323,16 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
             </div>
             <div className="mnc-about-side">
               {c.aboutImage && <figure className="mnc-about-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.aboutImage} alt="" loading="lazy" /></figure>}
-              {(facts.length > 0 || v.capacity || hours || hasLocation) && <dl className="mnc-facts">
-                {facts.map(f => <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>)}
-                {v.capacity && <div><dt>{u(lang, 'capacityFact')}</dt><dd>{v.capacity} {u(lang, 'people')}</dd></div>}
-                {hours && <div><dt>{u(lang, 'hoursFact')}</dt><dd>{hours}</dd></div>}
-                {hasLocation && <div className="is-wide mnc-fact-location"><dt>{u(lang, 'location')}</dt><dd>
-                  {address && <span>{address}</span>}
-                  {v.mapUrl && <a className="mnc-btn small mnc-map-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer"><CIcon name="map" size={16} />{u(lang, 'viewMap')}</a>}
-                </dd></div>}
+              {facts.length > 0 && <dl className="mnc-facts">
+                {facts.map(f => {
+                  if (f.id === 'venue-capacity') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'capacityFact')}</dt><dd>{v.capacity} {u(lang, 'people')}</dd></div>;
+                  if (f.id === 'venue-hours') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'hoursFact')}</dt><dd>{hours}</dd></div>;
+                  if (f.id === 'venue-location') return <div key={f.id} className="is-wide mnc-fact-location"><dt>{L(lang, f.title) || u(lang, 'location')}</dt><dd>
+                    {address && <span>{address}</span>}
+                    {v.mapUrl && <a className="mnc-btn small mnc-map-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer"><CIcon name="map" size={16} />{u(lang, 'viewMap')}</a>}
+                  </dd></div>;
+                  return <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>;
+                })}
               </dl>}
             </div>
           </div>
@@ -432,7 +442,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
         <div className="mnc-hero-text">
           <nav className="mnc-crumb" aria-label="Breadcrumb" data-mn-layout="breadcrumb" style={crumbX ? { '--mn-crumb-x': `${crumbX}px` } as CSSProperties : undefined}><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
           <p className="mnc-kicker">{L(lang, c.kicker)}</p>
-          <HeroTitle name={c.name} logo={c.logo} />
+          <HeroTitle name={c.name} logo={c.logo} hero={c.hero} />
           <p className="mnc-intro">{L(lang, c.intro)}</p>
           <div className="mnc-hero-actions">
             {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')

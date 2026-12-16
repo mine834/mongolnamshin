@@ -14,13 +14,17 @@ html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 .mnc-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:clamp(16px,2.4vw,28px);transform:translateX(var(--mn-crumb-x,0))}
 .mnc-crumb a{text-decoration:none}.mnc-crumb a:hover{color:var(--navy);text-decoration:underline}
 .mnc-crumb span:last-child{color:var(--navy);font-weight:600}
-.mnc-title-row{margin:0 0 14px}
+.mnc-title-row{margin:0 0 14px;padding-left:min(var(--mnc-offset,0px),5vw)}
 html body .nm-site .mnc .mnc-title-row h1{margin:0;overflow-wrap:anywhere}
 /* With a logo: one row, logo sized to the name (1.3em of the row's font size, which the page shrinks to fit). */
-.mnc-title-row.has-logo{display:flex;align-items:center;gap:clamp(16px,1.6vw,24px);font-size:clamp(30px,3.4vw,48px)}
+.mnc-title-row.has-logo{display:flex;align-items:center;gap:var(--mnc-gap,clamp(16px,1.6vw,24px));font-size:clamp(30px,3.4vw,48px)}
 html body .nm-site .mnc .mnc-title-row.has-logo h1{flex:1 1 auto;min-width:0;font-size:1em;white-space:nowrap}
 html body .nm-site .mnc .mnc-title-row.has-logo.is-wrapped h1{white-space:normal}
 .mnc-logo{display:block;flex:0 0 auto;width:auto;height:1.3em;max-width:3.2em;object-fit:contain}
+/* Admin sizes (Admin → Компаниуд → Hero); 0 = the automatic sizes above. */
+.mnc-title-row.has-size{font-size:min(var(--mnc-title-size),9vw)}
+html body .nm-site .mnc .mnc-title-row.has-size h1{font-size:1em}
+.mnc-title-row.has-logo-size .mnc-logo{height:min(var(--mnc-logo-size),22vw);max-width:45%}
 .mnc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a7410}
 .mnc-kicker::before{content:"";width:28px;height:2px;background:var(--gold)}
 .mnc-hero h1{margin:0 0 14px;font-size:clamp(32px,4.4vw,54px);line-height:1.08}
@@ -254,7 +258,9 @@ html body .nm-site .mnc .mnc-dialog h4{margin:20px 0 8px;font-size:13px;letter-s
   .mnc-dot{left:9px}
 }
 @media (max-width:640px){
-  .mnc-title-row.has-logo{font-size:clamp(26px,7.4vw,34px);gap:14px}
+  .mnc-title-row.has-logo{font-size:clamp(26px,7.4vw,34px);gap:min(var(--mnc-gap,14px),14px)}
+  .mnc-title-row.has-size{font-size:min(var(--mnc-title-size),8.5vw)}
+  .mnc-title-row.has-logo-size .mnc-logo{height:min(var(--mnc-logo-size),16vw)}
   html body .nm-site .mnc .mnc-title-row.has-logo h1{white-space:normal}
   .mnc-news,.mnc-visa{grid-template-columns:minmax(0,1fr)}
   .mnc-dialog{width:100%;max-width:100%;max-height:88vh;margin:auto 0 0;inset:auto 0 0 0;border-radius:20px 20px 0 0}

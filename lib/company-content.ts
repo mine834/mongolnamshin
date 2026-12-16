@@ -39,9 +39,25 @@ export type Company = {
   venue: Venue; social: Social;
   /** Show the Mongol Namshin group phone, e-mail and Facebook (labelled as the group's) when the company has none of its own. */
   groupContact: boolean;
+  /** Hero heading layout, same in every language. 0 = automatic. */
+  hero: HeroStyle;
 };
+/** Pixels; 0 means the automatic size (logo sized to the name, name shrunk to fit beside it). */
+export type HeroStyle = { logoSize: number; titleSize: number; offsetX: number; gap: number };
+export const HERO_AUTO: HeroStyle = { logoSize: 0, titleSize: 0, offsetX: 0, gap: 0 };
+export const HERO_LIMITS: Record<keyof HeroStyle, [number, number]> = { logoSize: [24, 160], titleSize: [24, 72], offsetX: [0, 160], gap: [8, 48] };
+/** Info cards filled from the venue fields; they sit in the facts list so admins can retitle, hide and reorder them. */
+export const VENUE_FACTS = ['venue-capacity', 'venue-hours', 'venue-location'] as const;
+export type VenueFact = (typeof VENUE_FACTS)[number];
+export const isVenueFact = (id: string): id is VenueFact => (VENUE_FACTS as readonly string[]).includes(id);
 
 // ---------- builders ----------
+/** Appends the venue info cards (capacity, hours, location) a facts list does not have yet, in their usual order. */
+function withVenueFacts(facts: Item[]): Item[] {
+  const have = new Set(facts.map(f => f.id));
+  return [...facts, ...VENUE_FACTS.filter(id => !have.has(id)).map(id => item(id, { title: E }))];
+}
+const finish = (c: Omit<Company, 'hero'> & { hero?: HeroStyle }): Company => ({ ...c, hero: c.hero || HERO_AUTO, facts: withVenueFacts(c.facts) });
 const t = (mn: string, en: string, ko: string): Tri => ({ mn, en, ko });
 const E: Tri = t('', '', '');
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -63,7 +79,7 @@ const T = {
 const pastTag = t('Түүхэн үйл ажиллагаа', 'Past activity', '과거 활동');
 
 // ---------- verified defaults ----------
-const ogct: Company = {
+const ogct: Omit<Company, 'hero'> = {
   name: 'OGCT LLC', logo: '',
   kicker: t('Монгол Намшин группийн охин компани', 'A Mongol Namshin Group subsidiary', '몽골남신 그룹 자회사'),
   intro: t('Ажиллах хүчний аутсорсинг, боловсон хүчний сонгон шалгаруулалт, хөгжүүлэлт болон бизнесийн холбогдох үйлчилгээ.', 'Workforce outsourcing, personnel recruitment and development, and related business services.', '인력 아웃소싱, 인재 채용·육성 및 관련 비즈니스 서비스.'),
@@ -111,7 +127,7 @@ const ogct: Company = {
   venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
 };
 
-const balida: Company = {
+const balida: Omit<Company, 'hero'> = {
   name: 'BALIDA Casual Pub', logo: '',
   kicker: t('OGCT-ийн хоол үйлчилгээ', 'OGCT food service', 'OGCT 외식 서비스'),
   intro: t('Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээ.', 'Food production, dining and hospitality.', '식음료 제조, 외식 및 접객 서비스.'),
@@ -156,7 +172,7 @@ const balida: Company = {
   social: NO_SOCIAL, groupContact: true,
 };
 
-const ezvisa: Company = {
+const ezvisa: Omit<Company, 'hero'> = {
   name: 'EZ-VISA & TOUR', logo: '',
   kicker: t('Визийн үйлчилгээний нэгж', 'Visa service unit', '비자 서비스 부서'),
   intro: t('Визийн материалын зөвлөгөө, бичиг баримт бүрдүүлэлт, орчуулга болон аяллын зөвлөгөө.', 'Visa-document consultation, document preparation support, translation and travel consultation.', '비자 서류 상담, 서류 준비 지원, 번역 및 여행 상담.'),
@@ -225,7 +241,7 @@ const ezvisa: Company = {
   social: NO_SOCIAL, groupContact: true,
 };
 
-const gmt: Company = {
+const gmt: Omit<Company, 'hero'> = {
   name: 'Good Morning Tour', logo: '',
   kicker: t('Аяллын брэнд', 'Tourism brand', '관광 브랜드'),
   intro: t('Монгол, Солонгосыг холбосон аялал жуулчлал, боловсролын танилцах аяллын хөтөлбөрүүд.', 'Travel and educational programmes connecting Mongolia and Korea.', '몽골과 한국을 잇는 관광 및 교육 탐방 프로그램.'),
@@ -282,13 +298,13 @@ const gmt: Company = {
   venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
 };
 
-export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct, balida, ezvisa, gmt };
+export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct: finish(ogct), balida: finish(balida), ezvisa: finish(ezvisa), gmt: finish(gmt) };
 
 // Parent company, shown in the Business Areas overview in the same layout as the four companies above.
 // Not a CMS company record (Admin → Компаниуд lists only the four companies): every text below is existing site
 // wording — the former /services overview, /about and the director's message — so the Pages editor's
 // text editing on /services applies to it. No new facts.
-export const GROUP_COMPANY: Company = {
+const GROUP_BASE: Omit<Company, 'hero'> = {
   name: 'Монгол Намшин ХХК', logo: '',
   kicker: t('Толгой компани · 2005 оноос', 'Parent company · Since 2005', '모회사 · 2005년부터'),
   intro: t('Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагаа.', 'Connecting Mongolia and Korea through travel, business and services.', '관광과 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.'),
@@ -332,6 +348,7 @@ export const GROUP_COMPANY: Company = {
   },
   venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
 };
+export const GROUP_COMPANY: Company = finish(GROUP_BASE);
 
 // ---------- sanitizer (server validation and every read) ----------
 type Obj = Record<string, unknown>;
@@ -345,6 +362,15 @@ const MAX_ITEMS = 40;
 
 /** The EZ-VISA disclaimer banner was removed from the site (Dec 2026); a record saved before keeps the text but it is not shown. */
 const retiredNotice = (v: unknown) => { const m = obj(v).mn; return typeof m === 'string' && m.trim().startsWith('EZ-VISA & TOUR нь элчин сайдын яам'); };
+
+function sanitizeHero(v: unknown): HeroStyle {
+  const o = obj(v), out = { ...HERO_AUTO };
+  for (const k of Object.keys(HERO_LIMITS) as (keyof HeroStyle)[]) {
+    const n = Math.round(Number(o[k])), [lo, hi] = HERO_LIMITS[k];
+    out[k] = Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : 0;
+  }
+  return out;
+}
 
 function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   const o = obj(v);
@@ -396,11 +422,12 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     name: str(o.name, 80) || d.name, logo: img(o.logo), kicker: tri(o.kicker, 120, d.kicker), intro: tri(o.intro, 600, d.intro),
     heroImage: o.heroImage === undefined ? d.heroImage : img(o.heroImage), heroAlt: tri(o.heroAlt, 160, d.heroAlt),
     aboutText: tri(o.aboutText, 3000, d.aboutText), aboutImage: o.aboutImage === undefined ? d.aboutImage : img(o.aboutImage),
-    notice: retiredNotice(o.notice) ? E : tri(o.notice, 600, d.notice), facts: items(o.facts, d.facts),
+    notice: retiredNotice(o.notice) ? E : tri(o.notice, 600, d.notice), facts: withVenueFacts(items(o.facts, d.facts)),
     sections, items: lists,
     venue: { capacity: normalizeCapacity(str(v.capacity, 20)), privateCapacity: num(v.privateCapacity), seating: tri(v.seating, 300), hours: tri(v.hours, 300), address: tri(v.address, 300), phone: phone(v.phone), reservation: str(v.reservation, 200), mapUrl: validMapUrl(str(v.mapUrl, 300)) ? str(v.mapUrl, 300) : '' },
     social: { facebook: social('facebook'), instagram: social('instagram'), phone: phone(so.phone), email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : '', inquiry: so.inquiry === undefined ? '/contact' : href(so.inquiry) },
     groupContact: o.groupContact === undefined ? d.groupContact : o.groupContact === true,
+    hero: sanitizeHero(o.hero),
   };
 }
 
