@@ -40,6 +40,10 @@ const UI = {
   phone: { mn: 'Утас', en: 'Phone', ko: '전화' },
   reservation: { mn: 'Захиалга', en: 'Reservations', ko: '예약' },
   people: { mn: 'хүн', en: 'guests', ko: '명' },
+  capacityFact: { mn: 'Хүлээн авах хүчин чадал', en: 'Capacity', ko: '수용 인원' },
+  hoursFact: { mn: 'Ажиллах цаг', en: 'Opening hours', ko: '영업시간' },
+  location: { mn: 'Байршил', en: 'Location', ko: '위치' },
+  viewMap: { mn: 'Газрын зураг дээр харах', en: 'View on map', ko: '지도에서 보기' },
   email: { mn: 'И-мэйл', en: 'E-mail', ko: '이메일' },
   inquiry: { mn: 'Хүсэлт илгээх', en: 'Send an inquiry', ko: '문의 보내기' },
   contactLead: { mn: 'Асуулт, хүсэлтээ бидэнд илгээнэ үү.', en: 'Send us your questions and requests.', ko: '궁금한 점이나 요청 사항을 보내 주세요.' },
@@ -138,6 +142,8 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
     switch (s.id) {
       case 'about': {
         const facts = shown(c.facts);
+        const v = c.venue, address = L(lang, v.address), hours = L(lang, v.hours);
+        const hasLocation = !!(address || v.mapUrl);
         const notice = L(lang, c.notice);
         return <section key={s.id} className="mnc-section" data-mnc-section="about" aria-labelledby="mnc-about">
           <div className={`mnc-wrap mnc-about${c.aboutImage ? '' : ' no-image'}`}>
@@ -149,7 +155,15 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
             </div>
             <div className="mnc-about-side">
               {c.aboutImage && <figure className="mnc-about-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.aboutImage} alt="" loading="lazy" /></figure>}
-              {facts.length > 0 && <dl className="mnc-facts">{facts.map(f => <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>)}</dl>}
+              {(facts.length > 0 || v.capacity || hours || hasLocation) && <dl className="mnc-facts">
+                {facts.map(f => <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>)}
+                {v.capacity && <div><dt>{u(lang, 'capacityFact')}</dt><dd>{v.capacity} {u(lang, 'people')}</dd></div>}
+                {hours && <div><dt>{u(lang, 'hoursFact')}</dt><dd>{hours}</dd></div>}
+                {hasLocation && <div className="is-wide mnc-fact-location"><dt>{u(lang, 'location')}</dt><dd>
+                  {address && <span>{address}</span>}
+                  {v.mapUrl && <a className="mnc-btn small mnc-map-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer"><CIcon name="map" size={16} />{u(lang, 'viewMap')}</a>}
+                </dd></div>}
+              </dl>}
             </div>
           </div>
         </section>;
@@ -157,14 +171,12 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
       case 'venue': {
         const v = c.venue;
         const rows: [IconName, string, string][] = [
-          ['group', u(lang, 'capacity'), v.capacity ? `${v.capacity} ${u(lang, 'people')}` : ''],
           ['star', u(lang, 'privateCap'), v.privateCapacity ? `${v.privateCapacity} ${u(lang, 'people')}` : ''],
           ['food', u(lang, 'seating'), L(lang, v.seating)],
-          ['calendar', u(lang, 'hours'), L(lang, v.hours)],
-          ['guide', u(lang, 'address'), L(lang, v.address)],
           ['chat', u(lang, 'phone'), v.phone],
           ['doc', u(lang, 'reservation'), v.reservation],
         ];
+        // Capacity, opening hours and location are shown with the facts in the about section.
         const filled = rows.filter(r => r[2]); // unknown facts stay hidden until an admin enters them
         if (!filled.length) return null;
         return <Block key={s.id} s={s} lang={lang}><dl className="mnc-venue">{filled.map(([icon, label, value]) => <div key={label}><span className="mnc-ic"><CIcon name={icon} /></span><dt>{label}</dt><dd>{label === u(lang, 'phone') ? <a href={`tel:${value.replace(/[^\d+]/g, '')}`}>{value}</a> : value}</dd></div>)}</dl></Block>;
@@ -254,9 +266,11 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
       <div className="mnc-wrap mnc-hero-inner">
         <div className="mnc-hero-text">
           <nav className="mnc-crumb" aria-label="Breadcrumb" data-mn-layout="breadcrumb" style={crumbX ? { '--mn-crumb-x': `${crumbX}px` } as CSSProperties : undefined}><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
-          {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
           <p className="mnc-kicker">{L(lang, c.kicker)}</p>
-          <h1 id="mnc-title">{c.name}</h1>
+          <div className={`mnc-title-row${c.logo ? ' has-logo' : ''}`}>
+            {c.logo && /* eslint-disable-next-line @next/next/no-img-element */ <img className="mnc-logo" src={c.logo} alt={`${c.name} logo`} />}
+            <h1 id="mnc-title">{c.name}</h1>
+          </div>
           <p className="mnc-intro">{L(lang, c.intro)}</p>
           <div className="mnc-hero-actions">
             {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')

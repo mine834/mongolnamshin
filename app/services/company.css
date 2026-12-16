@@ -14,7 +14,9 @@ html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 .mnc-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:clamp(16px,2.4vw,28px);transform:translateX(var(--mn-crumb-x,0))}
 .mnc-crumb a{text-decoration:none}.mnc-crumb a:hover{color:var(--navy);text-decoration:underline}
 .mnc-crumb span:last-child{color:var(--navy);font-weight:600}
-.mnc-logo{display:block;max-height:64px;max-width:200px;object-fit:contain;margin-bottom:14px}
+.mnc-logo{display:block;flex:0 0 auto;width:auto;height:clamp(44px,4.6vw,60px);max-width:120px;object-fit:contain}
+.mnc-title-row{display:flex;align-items:center;gap:clamp(12px,1.4vw,18px);margin:0 0 14px}
+html body .nm-site .mnc .mnc-title-row h1{margin:0}
 .mnc-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a7410}
 .mnc-kicker::before{content:"";width:28px;height:2px;background:var(--gold)}
 .mnc-hero h1{margin:0 0 14px;font-size:clamp(32px,4.4vw,54px);line-height:1.08}
@@ -54,6 +56,9 @@ html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 .mnc-facts div{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;border-top:3px solid var(--gold)}
 .mnc-facts dt{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mnc-facts dd{margin:6px 0 0;font-size:16px;line-height:1.35;font-weight:700;color:var(--navy)}
+.mnc-facts .is-wide{grid-column:1/-1}
+.mnc-fact-location dd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.mnc-map-btn{gap:8px}
 
 /* icon tile */
 .mnc-ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--navy);color:var(--gold);flex:none}

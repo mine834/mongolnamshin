@@ -25,7 +25,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
 export const LIST_SECTIONS = ['about', 'services', 'categories', 'extras', 'process', 'timeline', 'gallery', 'faq'] as const;
 export type ListSection = (typeof LIST_SECTIONS)[number];
 export type Section = { id: SectionId; visible: boolean; title: Tri; intro: Tri };
-export type Venue = { capacity: string; privateCapacity: string; seating: Tri; hours: Tri; address: Tri; phone: string; reservation: string };
+export type Venue = { capacity: string; privateCapacity: string; seating: Tri; hours: Tri; address: Tri; phone: string; reservation: string; mapUrl: string };
 export type Social = { facebook: string; instagram: string; phone: string; email: string; inquiry: string };
 export type Company = {
   name: string; logo: string; kicker: Tri; intro: Tri; heroImage: string; heroAlt: Tri;
@@ -43,7 +43,7 @@ const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?aut
 type ItemInit = Partial<Omit<Item, 'id'>> & { title: Tri };
 const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, ...init });
 const sec = (id: SectionId, title: Tri, intro: Tri = E, visible = true): Section => ({ id, visible, title, intro });
-const NO_VENUE: Venue = { capacity: '', privateCapacity: '', seating: E, hours: E, address: E, phone: '', reservation: '' };
+const NO_VENUE: Venue = { capacity: '', privateCapacity: '', seating: E, hours: E, address: E, phone: '', reservation: '', mapUrl: '' };
 const NO_SOCIAL: Social = { facebook: '', instagram: '', phone: '', email: '', inquiry: '/contact' };
 const emptyLists = (): Record<ListSection, Item[]> => ({ about: [], services: [], categories: [], extras: [], process: [], timeline: [], gallery: [], faq: [] });
 
@@ -116,7 +116,7 @@ const balida: Company = {
     'BALIDA Casual Pub은 몽골남신 그룹의 자회사 OGCT의 식음료 제조·외식·접객 사업 부문입니다.'),
   aboutImage: '', notice: E,
   facts: [
-    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Casual pub', 'Casual pub', '캐주얼 펍') }),
+    item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Casual Pub', 'Casual Pub', '캐주얼 펍') }),
     item('operator', { title: t('Харьяалал', 'Operated by', '운영'), text: t('OGCT ХХК', 'OGCT LLC', 'OGCT') }),
   ],
   sections: [
@@ -144,7 +144,8 @@ const balida: Company = {
       item('events', { visible: false, icon: 'calendar', title: t('Арга хэмжээ, уулзалт', 'Events and gatherings', '행사 및 모임'), text: t('Баталгаажуулсны дараа харуулна.', 'Shown once confirmed.', '확인 후 표시됩니다.') }),
     ],
   },
-  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+  venue: { ...NO_VENUE, capacity: '50–60', hours: t('15:00–03:00', '15:00–03:00', '15:00–03:00'), mapUrl: 'https://maps.app.goo.gl/VLAy1yPFwi3j1w5g8?g_st=ic' },
+  social: NO_SOCIAL, groupContact: true,
 };
 
 const ezvisa: Company = {
@@ -367,10 +368,25 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     aboutText: tri(o.aboutText, 3000, d.aboutText), aboutImage: o.aboutImage === undefined ? d.aboutImage : img(o.aboutImage),
     notice: tri(o.notice, 600, d.notice), facts: items(o.facts, d.facts),
     sections, items: lists,
-    venue: { capacity: num(v.capacity), privateCapacity: num(v.privateCapacity), seating: tri(v.seating, 300), hours: tri(v.hours, 300), address: tri(v.address, 300), phone: phone(v.phone), reservation: str(v.reservation, 200) },
+    venue: { capacity: normalizeCapacity(str(v.capacity, 20)), privateCapacity: num(v.privateCapacity), seating: tri(v.seating, 300), hours: tri(v.hours, 300), address: tri(v.address, 300), phone: phone(v.phone), reservation: str(v.reservation, 200), mapUrl: validMapUrl(str(v.mapUrl, 300)) ? str(v.mapUrl, 300) : '' },
     social: { facebook: social('facebook'), instagram: social('instagram'), phone: phone(so.phone), email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : '', inquiry: so.inquiry === undefined ? '/contact' : href(so.inquiry) },
     groupContact: o.groupContact === undefined ? d.groupContact : o.groupContact === true,
   };
+}
+
+/** “50”, “50-60”, “50 – 60” → “50”, “50–60”; anything else → ''. */
+export function normalizeCapacity(s: string): string {
+  const m = /^(\d{1,6})(?:\s*[–—-]\s*(\d{1,6}))?$/.exec(s.trim());
+  return m ? (m[2] ? `${m[1]}–${m[2]}` : m[1]) : '';
+}
+/** Google Maps links only (maps.app.goo.gl, goo.gl/maps, google.com/maps, maps.google.com), https. */
+export function validMapUrl(s: string): boolean {
+  let u: URL;
+  try { u = new URL(s); } catch { return false; }
+  if (u.protocol !== 'https:' || u.username || u.password) return false;
+  const h = u.hostname.toLowerCase();
+  return h === 'maps.app.goo.gl' || h === 'maps.google.com' || (h === 'goo.gl' && u.pathname.startsWith('/maps'))
+    || ((h === 'google.com' || h === 'www.google.com') && u.pathname.startsWith('/maps'));
 }
 
 /** Parse a stored record; falls back to the defaults when missing or unreadable. */

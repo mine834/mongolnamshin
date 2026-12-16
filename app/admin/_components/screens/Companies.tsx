@@ -3,7 +3,7 @@
 // Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
 import { useState, type ReactNode } from 'react';
 import {
-  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, ICONS, LIST_SECTIONS, companyPath, readCompany,
+  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, ICONS, LIST_SECTIONS, companyPath, readCompany, validMapUrl,
   type CLang, type Company, type CompanyId, type Item, type ListSection, type Section, type SectionId, type Tri,
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
@@ -157,14 +157,15 @@ export default function CompaniesAdmin() {
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
-        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй.</Notice>
+        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана.</Notice>
         <div className="mna-grid mna-grid-2">
-          <Field label="Дээд багтаамж (хүн)"><input inputMode="numeric" value={v.capacity} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/\D/g, '') } })} /></Field>
+          <Field label="Хүлээн авах хүчин чадал (хүн)" hint="Жишээ: 60 эсвэл 50–60"><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>
           <Field label="Хаалттай арга хэмжээ (хүн)"><input inputMode="numeric" value={v.privateCapacity} onChange={e => update({ venue: { ...v, privateCapacity: e.target.value.replace(/\D/g, '') } })} /></Field>
         </div>
         <TriField label="Суудлын мэдээлэл" value={v.seating} lang={lang} onChange={t => update({ venue: { ...v, seating: t } })} />
         <TriField label="Цагийн хуваарь" value={v.hours} lang={lang} onChange={t => update({ venue: { ...v, hours: t } })} />
         <TriField label="Хаяг" value={v.address} lang={lang} onChange={t => update({ venue: { ...v, address: t } })} />
+        <Field label="Google Maps холбоос" hint={v.mapUrl && !validMapUrl(v.mapUrl) ? 'Google Maps холбоос (https://maps.app.goo.gl/… эсвэл https://www.google.com/maps/…) байх ёстой — хадгалахад хасагдана.' : '“Газрын зураг дээр харах” товч шинэ tab-д нээнэ. Хоосон бол товч харагдахгүй.'}><input value={v.mapUrl} maxLength={300} onChange={e => update({ venue: { ...v, mapUrl: e.target.value.trim() } })} /></Field>
         <Field label="Утас"><input value={v.phone} onChange={e => update({ venue: { ...v, phone: e.target.value } })} /></Field>
         <Field label="Захиалгын холбоо барих" hint="Нэр, утас эсвэл тайлбар"><input value={v.reservation} maxLength={200} onChange={e => update({ venue: { ...v, reservation: e.target.value } })} /></Field>
       </>}
