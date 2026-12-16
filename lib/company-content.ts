@@ -18,11 +18,13 @@ export const ICONS = ['people', 'dispatch', 'search', 'book', 'tools', 'briefcas
 export type IconName = (typeof ICONS)[number];
 
 /** One card / timeline entry / photo / question. Unused fields stay empty. */
-export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image: string; date: string; doc: string; tag: Tri; icon: IconName | ''; active: boolean };
-export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact'] as const;
+export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image: string; date: string; doc: string; tag: Tri; icon: IconName | ''; active: boolean;
+  /** Longer secondary text (visa cards: points to note). Optional in stored records. */
+  note: Tri };
+export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact', 'visa', 'news'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 /** Sections that hold an editable list of items. */
-export const LIST_SECTIONS = ['about', 'services', 'categories', 'extras', 'process', 'timeline', 'gallery', 'faq'] as const;
+export const LIST_SECTIONS = ['about', 'services', 'categories', 'extras', 'process', 'timeline', 'gallery', 'faq', 'visa'] as const;
 export type ListSection = (typeof LIST_SECTIONS)[number];
 export type Section = { id: SectionId; visible: boolean; title: Tri; intro: Tri };
 export type Venue = { capacity: string; privateCapacity: string; seating: Tri; hours: Tri; address: Tri; phone: string; reservation: string; mapUrl: string };
@@ -41,11 +43,11 @@ const t = (mn: string, en: string, ko: string): Tri => ({ mn, en, ko });
 const E: Tri = t('', '', '');
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 type ItemInit = Partial<Omit<Item, 'id'>> & { title: Tri };
-const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, ...init });
+const item = (id: string, init: ItemInit): Item => ({ id, visible: true, text: E, image: '', date: '', doc: '', tag: E, icon: '', active: false, note: E, ...init });
 const sec = (id: SectionId, title: Tri, intro: Tri = E, visible = true): Section => ({ id, visible, title, intro });
 const NO_VENUE: Venue = { capacity: '', privateCapacity: '', seating: E, hours: E, address: E, phone: '', reservation: '', mapUrl: '' };
 const NO_SOCIAL: Social = { facebook: '', instagram: '', phone: '', email: '', inquiry: '/contact' };
-const emptyLists = (): Record<ListSection, Item[]> => ({ about: [], services: [], categories: [], extras: [], process: [], timeline: [], gallery: [], faq: [] });
+const emptyLists = (): Record<ListSection, Item[]> => ({ about: [], services: [], categories: [], extras: [], process: [], timeline: [], gallery: [], faq: [], visa: [] });
 
 const T = {
   services: t('Үйлчилгээ', 'Our services', '서비스'),
@@ -81,6 +83,7 @@ const ogct: Company = {
     sec('contact', T.contact),
     sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false),
     sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false), sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+    sec('news', t('Мэдээ', 'News', '소식'), E, false), sec('visa', t('Визийн мэдээлэл', 'Visa information', '비자 안내'), E, false),
   ],
   items: {
     ...emptyLists(),
@@ -123,10 +126,12 @@ const balida: Company = {
     sec('about', t('BALIDA-гийн тухай', 'About BALIDA', 'BALIDA 소개')),
     sec('venue', t('Байршил, цагийн хуваарь', 'Venue information', '매장 정보')),
     sec('services', T.services),
+    sec('news', t('Мэдээ, урамшуулал', 'News & offers', '소식 및 이벤트'), t('Шинэ хоол, урамшуулал, тусгай эвент, ажиллах цагийн мэдээлэл.', 'New dishes, promotions, special events and opening-hour updates.', '신메뉴, 프로모션, 특별 이벤트, 영업시간 안내.')),
     sec('gallery', T.gallery, t('Дотоод орчин, хоол, суудал, арга хэмжээ.', 'Interior, food, seating and events.', '인테리어, 음식, 좌석, 행사.')),
     sec('contact', t('Захиалга, холбоо барих', 'Reservations & contact', '예약 및 문의')),
     sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false), sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false),
     sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('timeline', T.history, E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+    sec('visa', t('Визийн мэдээлэл', 'Visa information', '비자 안내'), E, false),
   ],
   items: {
     ...emptyLists(),
@@ -168,16 +173,26 @@ const ezvisa: Company = {
   ],
   sections: [
     sec('about', t('EZ-VISA-гийн тухай', 'About EZ-VISA', 'EZ-VISA 소개')),
+    sec('visa', t('Виз мэдүүлэхэд хэрэгтэй мэдээлэл', 'Visa application information', '비자 신청 안내'), t('Картыг дарж материалын жагсаалт, анхаарах зүйлсийг үзнэ үү. Шаардлага өөрчлөгдөж болох тул мэдүүлэхээс өмнө зөвлөхөөр баталгаажуулна уу.', 'Open a card for the document checklist and points to note. Requirements can change, so confirm with a consultant before applying.', '카드를 눌러 서류 목록과 유의사항을 확인하세요. 요건은 변경될 수 있으므로 신청 전 상담으로 확인해 주세요.')),
     sec('services', T.services),
     sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), t('Мэдүүлгийг өргөдөл гаргагч өөрөө холбогдох байгууллагад өгнө.', 'Applicants submit their own application to the relevant authority.', '신청은 신청인이 해당 기관에 직접 제출합니다.')),
     sec('faq', t('Түгээмэл асуулт', 'Frequently asked questions', '자주 묻는 질문')),
+    sec('news', t('Мэдэгдэл, заавар', 'Notices & guides', '공지 및 안내')),
     sec('timeline', T.history, T.pastNote),
     sec('contact', t('Зөвлөгөө авах', 'Get advice', '상담 문의')),
-    sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false),
+    sec('venue', t('Ажиллах цаг, байршил', 'Hours & location', '영업시간 및 위치')), sec('categories', t('Ангилал', 'Categories', '카테고리'), E, false), sec('tours', t('Аяллууд', 'Tours', '여행'), E, false),
     sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스'), E, false), sec('gallery', T.gallery, E, false),
   ],
   items: {
     ...emptyLists(),
+    // Titles only: the checklists come from the reference sheets once an admin has checked them against the
+    // embassy / KVAC requirements (“шалгах” flag = active). Empty checklists show “ask a consultant”, nothing invented.
+    visa: [
+      item('v-self-employed', { icon: 'briefcase', active: true, title: t('Хувиараа бизнес эрхлэгч, түрээслэгч', 'Self-employed and rental-income applicants', '개인사업자 및 임대사업자') }),
+      item('v-oecd', { icon: 'plane', active: true, title: t('OECD-ийн гишүүн орнуудад зорчсон иргэний олон удаагийн виз', 'Multiple-entry visa for travellers to OECD countries', 'OECD 회원국 방문 이력자 복수비자') }),
+      item('v-assets', { icon: 'hotel', active: true, title: t('Үл хөдлөх хөрөнгө, хадгаламжийн нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on real estate or savings', '부동산·예금 요건 복수비자') }),
+      item('v-salary', { icon: 'doc', active: true, title: t('Цалингийн орлогын нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on salary income', '급여 소득 요건 복수비자') }),
+    ],
     about: [
       item('a1', { title: t('Визийн материалын зөвлөгөө', 'Visa-related consultation', '비자 관련 상담') }),
       item('a2', { title: t('Бичиг баримт бүрдүүлэхэд дэмжлэг', 'Document preparation support', '서류 준비 지원') }),
@@ -206,7 +221,8 @@ const ezvisa: Company = {
       item('t2016b', { date: '2016', tag: pastTag, title: t('Нислэг, буудлын захиалга', 'Flight and hotel booking', '항공권·호텔 예약'), text: t('Нислэг, зочид буудлын захиалгын үйлчилгээг хөгжүүлсэн.', 'Developed flight and hotel booking services.', '항공권 및 호텔 예약 서비스를 제공했습니다.') }),
     ],
   },
-  venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+  venue: { ...NO_VENUE, hours: t('09:00–18:00', '09:00–18:00', '09:00–18:00'), mapUrl: 'https://maps.app.goo.gl/eXi9grLjCc34KJfZ6?g_st=ic' },
+  social: NO_SOCIAL, groupContact: true,
 };
 
 const gmt: Company = {
@@ -227,11 +243,13 @@ const gmt: Company = {
     sec('about', t('Good Morning Tour-ийн тухай', 'About Good Morning Tour', 'Good Morning Tour 소개')),
     sec('categories', t('Аяллын төрлүүд', 'Tour categories', '여행 카테고리')),
     sec('tours', t('Бүртгэл явагдаж буй аяллууд', 'Current tours', '모집 중인 여행'), t('Аяллын хөтөлбөрийн мэдээллээс автоматаар харуулна.', 'Shown automatically from the tour programme list.', '여행 프로그램 목록에서 자동으로 표시됩니다.')),
+    sec('news', t('Аяллын мэдээ, зөвлөгөө', 'Travel news & tips', '여행 소식 및 팁'), t('Аялалд бэлтгэх зөвлөгөө, шинэ аяллын зар, их сургуулийн танилцах хөтөлбөр.', 'Trip preparation, new tours and university visit programmes.', '여행 준비, 새 여행 안내, 대학 탐방 프로그램.')),
     sec('extras', t('Нэмэлт үйлчилгээ', 'Additional services', '부가 서비스')),
     sec('timeline', t('Өмнөх үйл ажиллагаа', 'Previous activities', '주요 활동'), T.pastNote),
     sec('gallery', t('Аяллын зургууд', 'Travel gallery', '여행 갤러리'), T.galleryIntro),
     sec('contact', T.contact),
     sec('venue', t('Мэдээлэл', 'Details', '정보'), E, false), sec('services', T.services, E, false), sec('process', t('Үйлчилгээний алхам', 'How it works', '진행 절차'), E, false), sec('faq', t('Түгээмэл асуулт', 'FAQ', '자주 묻는 질문'), E, false),
+    sec('visa', t('Визийн мэдээлэл', 'Visa information', '비자 안내'), E, false),
   ],
   items: {
     ...emptyLists(),
@@ -333,7 +351,7 @@ function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   return {
     id, visible: o.visible !== false, title: tri(o.title, 200), text: tri(o.text, 2000), image: img(o.image),
     date: str(o.date, 40), doc: href(o.doc), tag: tri(o.tag, 60),
-    icon: (ICONS as readonly string[]).includes(o.icon as string) ? o.icon as IconName : '', active: o.active === true,
+    icon: (ICONS as readonly string[]).includes(o.icon as string) ? o.icon as IconName : '', active: o.active === true, note: tri(o.note, 2000),
   };
 }
 const items = (v: unknown, fb: Item[]): Item[] => { if (!Array.isArray(v)) return fb; const seen = new Set<string>(); return v.slice(0, MAX_ITEMS).map((x, i) => sanitizeItem(x, i, seen)); };
@@ -341,7 +359,7 @@ const items = (v: unknown, fb: Item[]): Item[] => { if (!Array.isArray(v)) retur
 export function sanitizeCompany(id: CompanyId, input: unknown): Company {
   const d = COMPANY_DEFAULTS[id];
   const o = obj(input);
-  // Section order and visibility: known ids only, each once; any missing section is appended hidden.
+  // Section order and visibility: known ids only, each once.
   const seen = new Set<SectionId>();
   const sections: Section[] = [];
   for (const s of Array.isArray(o.sections) ? o.sections : d.sections) {
@@ -353,7 +371,15 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     seen.add(sid);
     sections.push({ id: sid, visible: so.visible !== false, title: tri(so.title, 120, def.title), intro: tri(so.intro, 500, def.intro) });
   }
-  for (const s of d.sections) if (!seen.has(s.id)) sections.push({ ...s, visible: false });
+  // A saved record lists every section it knew, so a missing one was added to the site later (e.g. 'news', 'visa'):
+  // it gets its default visibility and default place (after the nearest earlier default section).
+  d.sections.forEach((def, k) => {
+    if (seen.has(def.id)) return;
+    let at = 0;
+    for (let j = k - 1; j >= 0; j--) { const p = sections.findIndex(x => x.id === d.sections[j].id); if (p >= 0) { at = p + 1; break; } }
+    sections.splice(at, 0, { ...def });
+    seen.add(def.id);
+  });
   const io = obj(o.items);
   const lists = emptyLists();
   for (const k of LIST_SECTIONS) lists[k] = items(io[k], d.items[k]);

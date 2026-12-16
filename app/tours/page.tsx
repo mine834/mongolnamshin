@@ -159,6 +159,13 @@ export default function ToursPage() {
     return { own: collect(lang), mn: collect('mn') };
   }, [cms, lang]);
   const [openId, setOpenId] = useState<number | null>(null);
+  // A news item can link to one programme (/tours?tour=<id>#programmes): open it and scroll to it once it is listed.
+  const [linked, setLinked] = useState<number | null>(null);
+  useEffect(() => {
+    const v = Number(new URLSearchParams(window.location.search).get("tour"));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (Number.isSafeInteger(v) && v > 0) { setOpenId(v); setLinked(v); }
+  }, []);
 
   // Existing sample tours remain unpublished; editors can explicitly publish them.
   // The previously public Dream Seekers tour remains visible without migration.
@@ -166,6 +173,14 @@ export default function ToursPage() {
     () => tours.filter(t => t.published === true || (t.published === undefined && t.id === 2)),
     [tours]
   );
+  useEffect(() => {
+    if (linked === null) return;
+    const el = document.getElementById(`tour-${linked}`);
+    if (!el) return;
+    el.scrollIntoView({ block: "start" });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLinked(null);
+  }, [linked, filtered]);
 
   return <CmsTree route="/tours" lang={lang}><Shell lang={lang} setLang={setLang} active={0}>
     <ToursFullwidthHero lang={lang} />
@@ -189,7 +204,7 @@ export default function ToursPage() {
             const expanded = openId === t.id;
             const itinerary = (itineraries.own.get(t.id) ?? itineraries.mn.get(t.id) ?? t.itinerary ?? []).filter(day => typeof day === "string" && day.trim());
             const tags = t.tags?.filter(tag => tag.trim()) || [];
-            return <article className="mnp-tour" key={t.id}>
+            return <article className="mnp-tour" key={t.id} id={`tour-${t.id}`}>
               <div className="mnp-tour-row">
                 <figure className="mnp-media mnp-tour-media">
                   <img

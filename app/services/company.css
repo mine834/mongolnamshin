@@ -166,12 +166,60 @@ html body .nm-site .mnc .mnc-contact p{margin:0;color:var(--muted)!important}.mn
 .mnc-others a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:700;color:var(--navy);font-size:14.5px}
 .mnc-others a:hover{border-color:var(--gold);background:var(--gold-soft)}
 
+/* company news (Admin → Мэдээ, “Холбогдох компани”) */
+.mnc-news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px)}
+.mnc-news-card{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,38,75,.06);transition:transform .2s,box-shadow .2s}
+.mnc-news-card:not(.has-image){border-top:3px solid var(--gold)}
+.mnc-news-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,38,75,.12)}
+.mnc-news-media{aspect-ratio:16/10;background:var(--soft);overflow:hidden}
+.mnc-news-media img{display:block;width:100%;height:100%;object-fit:cover}
+.mnc-news-body{display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;flex:1}
+.mnc-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:12.5px;color:var(--muted)}
+.mnc-news-meta span{padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#7a5c0c;font-weight:700}
+html body .nm-site .mnc .mnc-news-card h3{margin:0;font-size:18px;line-height:1.35}
+.mnc-news-card h3 a{text-decoration:none}
+.mnc-news-card h3 a::after{content:"";position:absolute;inset:0}
+.mnc-news-card p{margin:0;color:var(--muted);line-height:1.6;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mnc-news-more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-weight:700;font-size:14px;color:var(--navy)}
+.mnc-news-card:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.mnc-news-all{margin:22px 0 0;text-align:center}
+
+/* EZ-VISA visa information cards + dialog */
+.mnc-visa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,20px)}
+.mnc-visa-card{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px;border-radius:16px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);
+  box-shadow:0 6px 18px rgba(20,38,75,.06);text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.mnc-visa-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,38,75,.12)}
+.mnc-visa-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.mnc-visa-title{font-size:16.5px;font-weight:700;line-height:1.4;color:var(--navy)}
+.mnc-visa-more{display:inline-flex;align-items:center;gap:6px;margin-top:auto;font-size:14px;font-weight:700;color:#9a7410}
+.mnc-dialog{position:fixed;inset:0;margin:auto;width:min(640px,calc(100% - 28px));height:fit-content;overflow:auto;max-height:min(86vh,760px);padding:0;border:0;border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(10,20,40,.35)}
+.mnc-dialog::backdrop{background:rgba(10,18,36,.55)}
+.mnc-dialog-inner{padding:clamp(22px,3vw,32px)}
+.mnc-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:6px}
+html body .nm-site .mnc .mnc-dialog h3{margin:0;font-size:clamp(19px,2vw,22px);line-height:1.35}
+html body .nm-site .mnc .mnc-dialog h4{margin:20px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)!important}
+.mnc-dialog-close{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}
+.mnc-dialog-close:hover{background:var(--soft)}
+.mnc-visa-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.mnc-visa-list li{position:relative;padding-left:22px;line-height:1.55}
+.mnc-visa-list li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.mnc-visa-list.is-notes li::before{border-radius:2px;background:var(--navy)}
+.mnc-dialog-empty{margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--muted);line-height:1.55}
+.mnc-dialog-meta{display:grid;gap:8px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.mnc-dialog-meta div{display:flex;flex-wrap:wrap;gap:4px 12px}
+.mnc-dialog-meta dt{min-width:130px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.mnc-dialog-meta dd{margin:0;overflow-wrap:anywhere}
+.mnc-dialog-meta a{color:var(--navy);font-weight:600}
+.mnc-dialog-note{margin:16px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.mnc-dialog-actions{display:flex;justify-content:flex-end;margin-top:18px}
 .mnc-cards:is([data-n="4"],[data-n="8"]),.mnc-cats:is([data-n="4"],[data-n="8"]){grid-template-columns:repeat(4,minmax(0,1fr))}
 .mnc-cards[data-n="2"],.mnc-cats[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px}
 .mnc-cards[data-n="1"],.mnc-cats[data-n="1"],.mnc-tours[data-n="1"]{grid-template-columns:minmax(0,420px)}
 .mnc-tours[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}
 /* responsive: tablet 2 columns, mobile stacked */
 @media (max-width:1024px){
+  .mnc-news{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mnc-visa{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mnc .mnc-cards,.mnc .mnc-cats,.mnc .mnc-tours{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mnc-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
   .mnc-steps li::after{display:none}
@@ -185,6 +233,9 @@ html body .nm-site .mnc .mnc-contact p{margin:0;color:var(--muted)!important}.mn
   .mnc-dot{left:9px}
 }
 @media (max-width:640px){
+  .mnc-news,.mnc-visa{grid-template-columns:minmax(0,1fr)}
+  .mnc-dialog{width:100%;max-width:100%;max-height:88vh;margin:auto 0 0;inset:auto 0 0 0;border-radius:20px 20px 0 0}
+  .mnc-dialog-actions .mnc-btn{width:100%;justify-content:center}
   .mnc-wrap{width:calc(100% - 32px)}
   .mnc .mnc-cards,.mnc .mnc-cats,.mnc .mnc-tours{grid-template-columns:1fr}
   .mnc-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}

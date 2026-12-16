@@ -188,6 +188,12 @@ html body .nm-site .mnp-article h1,html body .nm-site .mnp-article h2.mnp-articl
 .mnp-article-body p{margin:0 0 1em}
 .mnp-article figure{margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid var(--p-line);box-shadow:var(--p-shadow)}
 .mnp-article figure img{display:block;width:100%;height:auto}
+.mnp-news-updated{color:var(--p-muted)}
+.mnp-news-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:8px 0 24px}
+.mnp-news-gallery figure{margin:0}
+.mnp-news-gallery img{aspect-ratio:4/3;object-fit:cover}
+.mnp-news-links{margin:0 0 24px;padding:16px 20px;list-style:none;display:grid;gap:8px;border-radius:14px;background:#f6f8fb;border:1px solid var(--p-line);overflow-wrap:anywhere}
+.mnp-news-links a{font-weight:700}
 .mnp-article-inline{margin-top:clamp(28px,3vw,40px);padding:clamp(20px,3vw,34px);border:1px solid var(--p-line);border-radius:20px;background:#fff;box-shadow:var(--p-shadow)}
 
 /* ======================= Contact (/contact) ======================= */

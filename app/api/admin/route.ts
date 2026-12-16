@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { clearSession, isAdmin, sameOrigin } from '../../../lib/admin-auth';
 import { isSafeImage } from '../../../lib/cms-shared';
+import { newsExtrasProblem } from '../../../lib/news-shared';
 
 
 // CMS data files only. Source code (TSX/CSS) can no longer be edited from the browser.
@@ -93,6 +94,7 @@ export async function POST(req:NextRequest){
           const x = r as Record<string,unknown>;
           if (typeof x.id !== 'string' || !/^[\w-]{1,80}$/.test(x.id) || typeof x.published !== 'boolean' || typeof x.category !== 'string' || typeof x.date !== 'string' || typeof x.image !== 'string') return true;
           if (x.image !== '' && !isSafeImage(x.image)) return true;
+          if (newsExtrasProblem(x)) return true; // optional company / updated / gallery / pdf / source / tourId
           return ['title','summary','body'].some(k => {const v=x[k] as Record<string,unknown>|undefined;return !v || typeof v !== 'object' || ['mn','en','ko'].some(l=>typeof v[l]!=='string');});
         }))return failure('Мэдээний JSON бүтэц буруу байна.');
       }catch {return failure('Мэдээний JSON буруу байна.');}

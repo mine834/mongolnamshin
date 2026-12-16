@@ -1,6 +1,7 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LANG_LABEL, LANGS, isSafeImage, type Lang } from '../../../../lib/cms-shared';
+import { MAX_NEWS_GALLERY, NEWS_CATEGORIES, NEWS_COMPANIES, NEWS_COMPANY_LABEL, isPdfHref, isSourceHref, newsCompanyOf, newsExtrasProblem, newsCategoryLabel, type NewsCompany, type NewsExtras } from '../../../../lib/news-shared';
 import { useGithubFile } from '../api';
 import { useAdmin, useDirty } from '../AdminShell';
 import { PreviewFrame } from '../cms';
@@ -8,11 +9,20 @@ import { MediaPicker } from '../MediaPicker';
 import { Field, Icon, LangTabs, Notice, PageHead, Spinner, Tabs, useConfirm } from '../ui';
 
 type Text3 = Record<Lang, string>;
-type News = { id: string; category: string; date: string; image: string; published: boolean; title: Text3; summary: Text3; body: Text3 };
-const CATEGORIES: [string, string][] = [['tour', 'Аялал'], ['company', 'Компанийн мэдээ'], ['notice', 'Зарлал']];
+type News = { id: string; category: string; date: string; image: string; published: boolean; title: Text3; summary: Text3; body: Text3 } & NewsExtras;
+const COMPANY_HINT: Record<NewsCompany, string> = { group: 'Группийн мэдээ', balida: 'Меню, урамшуулал, арга хэмжээ', ezvisa: 'Визийн материал, заавар, мэдэгдэл', gmt: 'Аяллын мэдээ, зөвлөгөө' };
+const categoryName = (id: string) => newsCategoryLabel(id, 'mn') || id;
+type Tour = { id: number; mn?: string; date?: string };
 const t3 = (v?: Partial<Text3>): Text3 => ({ mn: v?.mn || '', en: v?.en || '', ko: v?.ko || '' });
 const today = () => new Date().toISOString().slice(0, 10);
-const fresh = (): News => ({ id: `news-${Date.now()}`, category: 'notice', date: today(), image: '', published: false, title: t3(), summary: t3(), body: t3() });
+const fresh = (): News => ({ id: `news-${Date.now()}`, company: 'group', category: 'company', date: today(), updated: '', image: '', gallery: [], pdf: '', source: '', published: false, title: t3(), summary: t3(), body: t3() });
+/** Older records have no company, update date, gallery, PDF or source: read them with empty values. */
+const normalize = (n: News): News => {
+  const out: News = { ...n, image: n.image || '', category: n.category || 'notice', date: n.date || '', published: Boolean(n.published), title: t3(n.title), summary: t3(n.summary), body: t3(n.body),
+    company: newsCompanyOf(n), updated: n.updated || '', gallery: Array.isArray(n.gallery) ? n.gallery.filter(g => typeof g === 'string') : [], pdf: n.pdf || '', source: n.source || '' };
+  if (typeof n.tourId !== 'number') delete out.tourId;
+  return out;
+};
 
 function problems(list: News[]) {
   const out: string[] = [];
@@ -23,6 +33,8 @@ function problems(list: News[]) {
     if (ids.has(n.id)) out.push(`${label}: ID давхардсан.`); ids.add(n.id);
     if (n.image && !isSafeImage(n.image)) out.push(`${label}: Зургийн хаяг зөвшөөрөгдөөгүй.`);
     if (n.published && LANGS.some(l => !n.title[l].trim())) out.push(`${label}: Нийтлэх мэдээний гарчгийг MN/EN/KO гурван хэлээр бөглөнө үү.`);
+    const extra = newsExtrasProblem(n as unknown as Record<string, unknown>);
+    if (extra) out.push(`${label}: ${extra}`);
   }
   return out;
 }
@@ -37,6 +49,10 @@ export default function NewsAdmin() {
   const [view, setView] = useState<'edit' | 'preview'>('edit');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [companyFilter, setCompanyFilter] = useState<'all' | NewsCompany>('all');
+  const [pickFor, setPickFor] = useState<'cover' | 'gallery'>('cover');
+  const [tours, setTours] = useState<Tour[]>([]);
+  useEffect(() => { let off = false; fetch('/api/tours', { cache: 'no-store' }).then(r => r.json()).then(d => { if (!off && Array.isArray(d?.tours)) setTours(d.tours as Tour[]); }).catch(() => {}); return () => { off = true; }; }, []);
   const [picker, setPicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
@@ -46,7 +62,7 @@ export default function NewsAdmin() {
   if (file.items !== source) {
     setSource(file.items);
     if (file.items) {
-      const normalized = file.items.map(n => ({ ...n, image: n.image || '', category: n.category || 'notice', date: n.date || '', published: Boolean(n.published), title: t3(n.title), summary: t3(n.summary), body: t3(n.body) }));
+      const normalized = file.items.map(normalize);
       setItems(normalized); setSaved(JSON.stringify(normalized));
       if (selId === null || !normalized.some(n => n.id === selId)) setSelId(normalized[0]?.id ?? null);
     }
@@ -58,11 +74,13 @@ export default function NewsAdmin() {
   const visible = useMemo(() => (items || []).filter(n => {
     if (filter === 'published' && !n.published) return false;
     if (filter === 'draft' && n.published) return false;
+    if (companyFilter !== 'all' && newsCompanyOf(n) !== companyFilter) return false;
     const q = query.trim().toLowerCase();
     return !q || LANGS.some(l => n.title[l].toLowerCase().includes(q) || n.summary[l].toLowerCase().includes(q));
-  }).sort((a, b) => (b.date || '').localeCompare(a.date || '')), [items, filter, query]);
+  }).sort((a, b) => (b.date || '').localeCompare(a.date || '')), [items, filter, companyFilter, query]);
   const issues = items ? problems(items) : [];
-  const update = (patch: Partial<News>) => setItems(list => list && list.map(n => n.id === selId ? { ...n, ...patch } : n));
+  // Any edit stamps the update date (unless the edit is the update date itself).
+  const update = (patch: Partial<News>) => setItems(list => list && list.map(n => n.id === selId ? { ...n, ...('updated' in patch ? {} : { updated: today() }), ...patch } : n));
   const setText = (field: 'title' | 'summary' | 'body', value: string) => active && update({ [field]: { ...active[field], [lang]: value } });
   const extra = useMemo(() => items ? { type: 'mn-news-preview', news: items.map(n => n.id === selId ? { ...n, published: true } : n), open: selId } : undefined, [items, selId]);
 
@@ -91,7 +109,7 @@ export default function NewsAdmin() {
 
   return <div className="mna-stack">
     {dialog}
-    <PageHead title="Мэдээ" description="Мэдээ, зарлал MN / EN / KO. GitHub (data/news.json)-д хадгалагдана.">
+    <PageHead title="Мэдээ" description="Мэдээ, зарлал MN / EN / KO. Холбогдох компанийн хуудсанд автоматаар харагдана. GitHub (data/news.json)-д хадгалагдана.">
       {dirty ? <span className="mna-dirty">Хадгалаагүй</span> : <span className="mna-pill ok">Хадгалагдсан</span>}
       <button type="button" className="mna-btn" onClick={() => void reload()}>{Icon.refresh}</button>
       <button type="button" className="mna-btn" onClick={add}>{Icon.plus}Шинэ мэдээ</button>
@@ -103,11 +121,15 @@ export default function NewsAdmin() {
         <div className="mna-card-pad mna-stack" style={{ paddingBottom: 8 }}>
           <input type="search" placeholder="Хайх…" value={query} onChange={e => setQuery(e.target.value)} aria-label="Мэдээ хайх" />
           <Tabs value={filter} onChange={setFilter} options={[['all', `Бүгд ${items.length}`], ['published', 'Нийтлэгдсэн'], ['draft', 'Ноорог']]} />
+          <select aria-label="Компаниар шүүх" value={companyFilter} onChange={e => setCompanyFilter(e.target.value as 'all' | NewsCompany)}>
+            <option value="all">Бүх компани</option>
+            {NEWS_COMPANIES.map(c => <option key={c} value={c}>{NEWS_COMPANY_LABEL[c].mn} ({items.filter(n => newsCompanyOf(n) === c).length})</option>)}
+          </select>
         </div>
         <div className="mna-list">
           {!visible.length && <p className="mna-empty">Мэдээ алга.</p>}
           {visible.map(n => <button key={n.id} type="button" className={`mna-list-item${n.id === selId ? ' is-active' : ''}`} onClick={() => setSelId(n.id)}>
-            <div className="grow"><strong>{n.title.mn || n.title.en || 'Шинэ мэдээ'}</strong><small>{CATEGORIES.find(c => c[0] === n.category)?.[1] || n.category} · {n.date || 'огноогүй'}</small></div>
+            <div className="grow"><strong>{n.title.mn || n.title.en || 'Шинэ мэдээ'}</strong><small>{NEWS_COMPANY_LABEL[newsCompanyOf(n)].mn} · {categoryName(n.category)} · {n.date || 'огноогүй'}</small></div>
             <span className={`mna-pill ${n.published ? 'ok' : ''}`}>{n.published ? 'Нийтлэгдсэн' : 'Ноорог'}</span>
           </button>)}
         </div>
@@ -128,9 +150,25 @@ export default function NewsAdmin() {
           </div> : <div className="mna-card-pad mna-stack">
             <label className="mna-row" style={{ fontWeight: 600 }}><input type="checkbox" checked={active.published} onChange={e => update({ published: e.target.checked })} /> Сайт дээр нийтлэх</label>
             <div className="mna-grid mna-grid-2">
-              <Field label="Ангилал"><select value={active.category} onChange={e => update({ category: e.target.value })}>{CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
+              <Field label="Холбогдох компани" hint={COMPANY_HINT[newsCompanyOf(active)]}><select value={newsCompanyOf(active)} onChange={e => {
+                const company = e.target.value as NewsCompany;
+                const cats = NEWS_CATEGORIES[company];
+                update({ company, category: cats.some(c => c.id === active.category) ? active.category : cats[0].id, ...(company === 'gmt' ? {} : { tourId: undefined }) });
+              }}>{NEWS_COMPANIES.map(c => <option key={c} value={c}>{NEWS_COMPANY_LABEL[c].mn}</option>)}</select></Field>
+              <Field label="Ангилал"><select value={active.category} onChange={e => update({ category: e.target.value })}>
+                {!NEWS_CATEGORIES[newsCompanyOf(active)].some(c => c.id === active.category) && <option value={active.category}>{categoryName(active.category)}</option>}
+                {NEWS_CATEGORIES[newsCompanyOf(active)].map(c => <option key={c.id} value={c.id}>{c.label.mn}</option>)}
+              </select></Field>
               <Field label="Нийтлэх огноо"><input type="date" value={active.date} onChange={e => update({ date: e.target.value })} /></Field>
+              <Field label="Шинэчилсэн огноо" hint="Засах бүрт өнөөдрийн огноо автоматаар орно."><input type="date" value={active.updated || ''} onChange={e => update({ updated: e.target.value })} /></Field>
             </div>
+            {newsCompanyOf(active) === 'gmt' && <Field label="Холбогдох аялал (заавал биш)" hint="Мэдээнээс аяллын хөтөлбөр рүү шилжих товч гарна.">
+              <select value={typeof active.tourId === 'number' ? String(active.tourId) : ''} onChange={e => update({ tourId: e.target.value ? Number(e.target.value) : undefined })}>
+                <option value="">—</option>
+                {typeof active.tourId === 'number' && !tours.some(t => t.id === active.tourId) && <option value={String(active.tourId)}>Аялал #{active.tourId}</option>}
+                {tours.map(t => <option key={t.id} value={String(t.id)}>{t.mn || `#${t.id}`}{t.date ? ` · ${t.date}` : ''}</option>)}
+              </select>
+            </Field>}
             <Field label={`Гарчиг · ${LANG_LABEL[lang]}`}><input value={active.title[lang]} onChange={e => setText('title', e.target.value)} placeholder={lang !== 'mn' ? active.title.mn : ''} /></Field>
             <Field label={`Товч тайлбар · ${LANG_LABEL[lang]}`}><textarea rows={2} value={active.summary[lang]} onChange={e => setText('summary', e.target.value)} /></Field>
             <Field label={`Дэлгэрэнгүй · ${LANG_LABEL[lang]}`} hint="Шинэ мөр нь догол мөр болно."><textarea rows={8} value={active.body[lang]} onChange={e => setText('body', e.target.value)} /></Field>
@@ -138,16 +176,28 @@ export default function NewsAdmin() {
               <div className="mna-row">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {active.image && <img src={active.image} alt="" style={{ width: 120, height: 80, objectFit: 'cover', borderRadius: 8 }} />}
-                <button type="button" className="mna-btn" onClick={() => setPicker(true)}>Зургийн сангаас сонгох / байршуулах</button>
+                <button type="button" className="mna-btn" onClick={() => { setPickFor('cover'); setPicker(true); }}>Зургийн сангаас сонгох / байршуулах</button>
                 {active.image && <button type="button" className="mna-btn ghost" onClick={() => update({ image: '' })}>Арилгах</button>}
               </div>
               <input value={active.image} placeholder="https://… эсвэл /news/…" onChange={e => update({ image: e.target.value.trim() })} />
             </div>
-            <p className="mna-small mna-muted">ID: {active.id}</p>
+            <div className="mna-field">Нэмэлт зургууд ({(active.gallery || []).length}/{MAX_NEWS_GALLERY})
+              <div className="mna-row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                {(active.gallery || []).map((g, k) => <div key={`${g}-${k}`} style={{ position: 'relative' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g} alt="" style={{ width: 96, height: 68, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                  <button type="button" className="mna-btn small ghost" title="Арилгах" style={{ position: 'absolute', top: 2, right: 2, padding: '2px 6px' }} onClick={() => update({ gallery: (active.gallery || []).filter((_, i) => i !== k) })}>×</button>
+                </div>)}
+                {(active.gallery || []).length < MAX_NEWS_GALLERY && <button type="button" className="mna-btn" onClick={() => { setPickFor('gallery'); setPicker(true); }}>{Icon.plus}Зураг нэмэх</button>}
+              </div>
+            </div>
+            <Field label="PDF файлын холбоос (заавал биш)" hint={active.pdf && !isPdfHref(active.pdf) ? 'https://… эсвэл /… холбоос байх ёстой.' : 'Жишээ: Google Drive-ийн нийтэд нээлттэй PDF холбоос.'}><input value={active.pdf || ''} placeholder="https://…" onChange={e => update({ pdf: e.target.value.trim() })} /></Field>
+            <Field label="Эх сурвалжийн холбоос (заавал биш)" hint={active.source && !isSourceHref(active.source) ? 'https://… байх ёстой.' : 'Албан ёсны мэдээллийн хуудас (ЭСЯ, KVAC гэх мэт).'}><input value={active.source || ''} placeholder="https://…" onChange={e => update({ source: e.target.value.trim() })} /></Field>
+            <p className="mna-small mna-muted">ID: {active.id}{active.updated ? ` · Шинэчилсэн: ${active.updated}` : ''}</p>
           </div>}
         </>}
       </section>
     </div>
-    {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { update({ image: url }); setPicker(false); }} />}
+    {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { if (pickFor === 'gallery' && active) update({ gallery: [...(active.gallery || []), url].slice(0, MAX_NEWS_GALLERY) }); else update({ image: url }); setPicker(false); }} />}
   </div>;
 }

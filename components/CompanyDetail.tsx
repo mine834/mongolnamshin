@@ -2,7 +2,7 @@
 // Company detail page (/services/<slug>). Content: one CMS record per company (lib/company-content.ts),
 // edited in Admin → Компаниуд. In the admin preview the editor's draft arrives through CmsDataProvider.
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCmsData } from './MnCmsRender';
 import { useLayoutOffset } from './MnDesignStyle';
 import { Shell, useLang, type Lang } from './site';
@@ -13,6 +13,8 @@ import {
 import bundledTours from '../data/tours.json';
 import { BALIDA_MENU_BACK_KEY, BALIDA_MENU_PATH } from '../lib/menu-content';
 import { tourMeta } from '../lib/tour-meta';
+import { latestPublished, mergePublicNews, type News } from '../lib/news-public';
+import { newsCategoryLabel, newsCompanyOf, type NewsCompany } from '../lib/news-shared';
 import '../app/services/company.css';
 
 type Tour = { id: number | string; date?: string; duration?: string; route?: string; price?: string; image?: string; published?: boolean; mn?: string; en?: string; ko?: string };
@@ -48,6 +50,17 @@ const UI = {
   inquiry: { mn: 'Хүсэлт илгээх', en: 'Send an inquiry', ko: '문의 보내기' },
   contactLead: { mn: 'Асуулт, хүсэлтээ бидэнд илгээнэ үү.', en: 'Send us your questions and requests.', ko: '궁금한 점이나 요청 사항을 보내 주세요.' },
   others: { mn: 'Группийн бусад компаниуд', en: 'Other group companies', ko: '그룹 내 다른 회사' },
+  readMore: { mn: 'Дэлгэрэнгүй', en: 'Read more', ko: '자세히 보기' },
+  allNews: { mn: 'Бүх мэдээ', en: 'All news', ko: '전체 소식' },
+  close: { mn: 'Хаах', en: 'Close', ko: '닫기' },
+  visaOpen: { mn: 'Материал харах', en: 'View checklist', ko: '서류 보기' },
+  visaDocs: { mn: 'Бүрдүүлэх материал', en: 'Required documents', ko: '준비 서류' },
+  visaNoDocs: { mn: 'Материалын дэлгэрэнгүй жагсаалтыг одоогоор нийтлээгүй байна. Зөвлөхөөс тодруулна уу.', en: 'The detailed checklist has not been published yet. Please ask a consultant.', ko: '상세 서류 목록은 아직 게시되지 않았습니다. 상담을 통해 확인해 주세요.' },
+  visaNotes: { mn: 'Анхаарах зүйлс', en: 'Points to note', ko: '유의사항' },
+  visaUpdated: { mn: 'Сүүлд шинэчилсэн', en: 'Last updated', ko: '최종 업데이트' },
+  visaSource: { mn: 'Эх сурвалж', en: 'Source', ko: '출처' },
+  visaCheck: { mn: 'Шаардлага өөрчлөгдөж болно. Мэдүүлэхээс өмнө Солонгосын ЭСЯ / KVAC-ийн албан ёсны мэдээллээр баталгаажуулна уу.', en: 'Requirements can change. Confirm with the official Korean Embassy / KVAC information before applying.', ko: '요건은 변경될 수 있습니다. 신청 전 주몽골 대한민국 대사관 / KVAC 공식 안내를 확인해 주세요.' },
+  visaConsult: { mn: 'Зөвлөгөө авах', en: 'Get advice', ko: '상담 받기' },
 };
 const u = (lang: Lang, k: keyof typeof UI) => UI[k][lang];
 
@@ -116,6 +129,80 @@ function useCurrentTours(enabled: boolean) {
   }, [tours]);
 }
 
+/** Published news from data/news.json (via /api/news) plus the built-in article; null while loading. */
+function usePublicNews(enabled: boolean): News[] | null {
+  const [items, setItems] = useState<News[] | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let off = false;
+    fetch('/api/news', { cache: 'no-store' }).then(r => r.json()).then(d => { if (!off) setItems(mergePublicNews(d?.news)); })
+      .catch(() => { if (!off) setItems(mergePublicNews([])); });
+    return () => { off = true; };
+  }, [enabled]);
+  return items;
+}
+
+const NEWS_SHOWN = 6;
+/** The company's own published news (Admin → Мэдээ, “Холбогдох компани”). Not shown while empty. */
+function CompanyNews({ s, lang, company }: { s: Section; lang: Lang; company: NewsCompany }) {
+  const all = usePublicNews(true);
+  const list = useMemo(() => latestPublished((all || []).filter(n => newsCompanyOf(n) === company), 50), [all, company]);
+  if (!list.length) return null;
+  return <Block s={s} lang={lang} tone="soft">
+    <div className="mnc-news">{list.slice(0, NEWS_SHOWN).map(n => <article key={n.id} className={`mnc-news-card${n.image ? ' has-image' : ''}`}>
+      {n.image && <div className="mnc-news-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={n.image} alt="" loading="lazy" /></div>}
+      <div className="mnc-news-body">
+        <div className="mnc-news-meta">{newsCategoryLabel(n.category, lang) && <span>{newsCategoryLabel(n.category, lang)}</span>}{n.date && <time dateTime={n.date}>{n.date}</time>}</div>
+        <h3><Link href={`/news/${encodeURIComponent(n.id)}`}>{n.title[lang] || n.title.mn}</Link></h3>
+        {(n.summary[lang] || n.summary.mn) && <p>{n.summary[lang] || n.summary.mn}</p>}
+        <span className="mnc-news-more" aria-hidden="true">{u(lang, 'readMore')}{ARROW}</span>
+      </div>
+    </article>)}</div>
+    {list.length > NEWS_SHOWN && <p className="mnc-news-all"><Link className="mnc-btn is-ghost" href={`/news?company=${company}`}>{u(lang, 'allNews')}</Link></p>}
+  </Block>;
+}
+
+const lines = (v: string) => v.split('\n').map(x => x.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean);
+
+/** EZ-VISA “visa information” cards; a card opens its checklist in a dialog. */
+function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; list: Item[] }) {
+  const [open, setOpen] = useState<Item | null>(null);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (open && ref.current && !ref.current.open) ref.current.showModal(); }, [open]);
+  const close = () => { ref.current?.close(); };
+  const phone = c.social.phone || c.venue.phone;
+  const consult = c.social.inquiry || '#mnc-contact';
+  const docs = open ? lines(L(lang, open.text)) : [];
+  const notes = open ? lines(L(lang, open.note)) : [];
+  return <Block s={s} lang={lang}>
+    <div className="mnc-visa">{list.map(i => <button key={i.id} type="button" className="mnc-visa-card" onClick={() => setOpen(i)} aria-haspopup="dialog">
+      <span className="mnc-ic"><CIcon name={i.icon || 'passport'} /></span>
+      <span className="mnc-visa-title">{L(lang, i.title)}</span>
+      <span className="mnc-visa-more">{u(lang, 'visaOpen')}{ARROW}</span>
+    </button>)}</div>
+    <dialog ref={ref} className="mnc-dialog" aria-labelledby="mnc-visa-title" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      {open && <div className="mnc-dialog-inner">
+        <div className="mnc-dialog-head">
+          <h3 id="mnc-visa-title">{L(lang, open.title)}</h3>
+          <button type="button" className="mnc-dialog-close" onClick={close} aria-label={u(lang, 'close')}>×</button>
+        </div>
+        <h4>{u(lang, 'visaDocs')}</h4>
+        {docs.length ? <ul className="mnc-visa-list">{docs.map((d, k) => <li key={k}>{d}</li>)}</ul> : <p className="mnc-dialog-empty">{u(lang, 'visaNoDocs')}</p>}
+        {notes.length > 0 && <><h4>{u(lang, 'visaNotes')}</h4><ul className="mnc-visa-list is-notes">{notes.map((d, k) => <li key={k}>{d}</li>)}</ul></>}
+        <dl className="mnc-dialog-meta">
+          {open.date && <div><dt>{u(lang, 'visaUpdated')}</dt><dd>{open.date}</dd></div>}
+          {open.doc && <div><dt>{u(lang, 'visaSource')}</dt><dd><a href={open.doc} target={open.doc.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{open.doc.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></div>}
+          {phone && <div><dt>{u(lang, 'phone')}</dt><dd><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></dd></div>}
+        </dl>
+        <p className="mnc-dialog-note">{u(lang, 'visaCheck')}</p>
+        <div className="mnc-dialog-actions">
+          {consult.startsWith('#') ? <a className="mnc-btn gold" href={consult} onClick={close}>{u(lang, 'visaConsult')}{ARROW}</a> : <Link className="mnc-btn gold" href={consult}>{u(lang, 'visaConsult')}{ARROW}</Link>}
+        </div>
+      </div>}
+    </dialog>
+  </Block>;
+}
+
 /** Latest saved CMS record for a company (MN row on /services), read with the code defaults as fallback. */
 export function useCompany(id: CompanyId): Company {
   const cms = useCmsData();
@@ -133,7 +220,7 @@ export type CompanyAction = { href: string; label: string; ghost?: boolean; onCl
  * followed by the company's visible sections in their saved order. Used by the detail pages and the Business Areas
  * overview, so both always look the same. Render it inside an element with class "mnc".
  */
-export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean }) {
+export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c: Company; lang: Lang; actions?: CompanyAction[]; crumbCurrent?: boolean; /** Detail pages: which company's news the “news” section lists. */ newsCompany?: NewsCompany }) {
   const crumbX = useLayoutOffset('breadcrumb').x; // shared CMS breadcrumb offset, same as the inner pages
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
@@ -237,6 +324,11 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
           {(L(lang, i.title) || L(lang, i.tag)) && <figcaption>{L(lang, i.tag) && <span>{L(lang, i.tag)}</span>}{L(lang, i.title)}</figcaption>}
         </figure>)}</div></Block>;
       }
+      case 'visa':
+        if (!list.length) return null;
+        return <VisaCards key={s.id} s={s} lang={lang} c={c} list={list} />;
+      case 'news':
+        return newsCompany ? <CompanyNews key={s.id} s={s} lang={lang} company={newsCompany} /> : null;
       case 'faq':
         if (!list.length) return null;
         return <Block key={s.id} s={s} lang={lang} tone="soft"><div className="mnc-faq">{list.map(i => <details key={i.id}><summary>{L(lang, i.title)}</summary><p>{L(lang, i.text)}</p></details>)}</div></Block>;
@@ -285,6 +377,9 @@ export function CompanyView({ c, lang, actions, crumbCurrent }: { c: Company; la
   </>;
 }
 
+/** Company pages that list their own news (OGCT has no news section). */
+const NEWS_OF: Partial<Record<CompanyId, NewsCompany>> = { balida: 'balida', ezvisa: 'ezvisa', gmt: 'gmt' };
+
 /** The BALIDA menu opens over this page; remember that so closing it can go straight back. */
 const markMenuFromBalida = () => { try { sessionStorage.setItem(BALIDA_MENU_BACK_KEY, '1'); } catch { /* storage blocked */ } };
 
@@ -297,7 +392,7 @@ export default function CompanyDetail({ id }: { id: CompanyId }) {
   return <Shell lang={lang} setLang={setLang} active={2}>
     <main className="mnc" data-company={id}>
       {/* BALIDA: “Меню үзэх” opens the picture-book menu (/services/balida/menu) over this page. */}
-      <CompanyView c={c} lang={lang} actions={id === 'balida' ? [{ href: BALIDA_MENU_PATH, label: u(lang, 'viewMenu'), onClick: markMenuFromBalida }, { href: '#mnc-contact', label: u(lang, 'contact'), ghost: true }] : undefined} />
+      <CompanyView c={c} lang={lang} newsCompany={NEWS_OF[id]} actions={id === 'balida' ? [{ href: BALIDA_MENU_PATH, label: u(lang, 'viewMenu'), onClick: markMenuFromBalida }, { href: '#mnc-contact', label: u(lang, 'contact'), ghost: true }] : undefined} />
       <nav className="mnc-section mnc-others" aria-label={u(lang, 'others')}>
         <div className="mnc-wrap"><p>{u(lang, 'others')}</p><div>{others.map(o => <Link key={o} href={companyPath(o)}>{readCompany(o, (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.source === COMPANY + o).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0]?.value).name}{ARROW}</Link>)}</div></div>
       </nav>

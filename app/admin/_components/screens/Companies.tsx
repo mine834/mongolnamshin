@@ -17,21 +17,24 @@ const SECTION_LABEL: Record<SectionId, string> = {
   about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', categories: 'Аяллын төрлүүд',
   tours: 'Одоогийн аяллууд (автомат)', extras: 'Нэмэлт үйлчилгээ', process: 'Үйлчилгээний алхам', timeline: 'Түүх / timeline',
   gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
+  visa: 'Визийн мэдээллийн картууд', news: 'Мэдээ (Мэдээ хэсгээс автомат)',
 };
-const ITEM_NAME: Record<ListSection | 'facts', string> = { about: 'Гол чиглэл', services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', facts: 'Тоон мэдээлэл' };
+const ITEM_NAME: Record<ListSection | 'facts', string> = { about: 'Гол чиглэл', services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', facts: 'Тоон мэдээлэл', visa: 'Визийн карт' };
 type Kind = ListSection | 'facts';
-const FIELDS: Record<Kind, ('icon' | 'image' | 'title' | 'text' | 'date' | 'tag' | 'doc' | 'active')[]> = {
+const FIELDS: Record<Kind, ('icon' | 'image' | 'title' | 'text' | 'note' | 'date' | 'tag' | 'doc' | 'active')[]> = {
   about: ['title'], services: ['icon', 'image', 'title', 'text'], extras: ['icon', 'image', 'title', 'text'],
   categories: ['icon', 'image', 'title', 'text', 'active'], process: ['icon', 'title', 'text'],
   timeline: ['date', 'tag', 'title', 'text', 'image', 'doc'], gallery: ['image', 'title', 'tag'], faq: ['title', 'text'], facts: ['title', 'text'],
+  visa: ['icon', 'title', 'text', 'note', 'date', 'doc', 'active'],
 };
-const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag', string>>>> = {
+const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag' | 'note' | 'date' | 'doc' | 'active', string>>>> = {
+  visa: { title: 'Визийн төрөл (картын гарчиг)', text: 'Материалын жагсаалт (мөр бүрт нэг материал)', note: 'Анхаарах зүйлс (мөр бүрт нэг)', date: 'Сүүлд шинэчилсэн огноо (жишээ: 2026-12-16)', doc: 'Эх сурвалж (ЭСЯ, KVAC зэрэг албан ёсны хуудасны холбоос)', active: 'Админ шалгах шаардлагатай — ЭСЯ / KVAC-ийн одоогийн шаардлагатай тулгаж баталгаажуулаагүй (сайт дээр харагдахгүй)' },
   gallery: { title: 'Тайлбар (caption)', tag: 'Ангилал (жишээ: Дотоод орчин, Хоол)' }, faq: { title: 'Асуулт', text: 'Хариулт' },
   facts: { title: 'Нэр (жишээ: Байгуулагдсан)', text: 'Утга (жишээ: 2014)' }, timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
 };
 const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
 const emptyTri = (): Tri => ({ mn: '', en: '', ko: '' });
-const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false });
+const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false, note: emptyTri() });
 /** Section slots this company does not use: hidden in its defaults and still hidden. They stay in the saved record
  *  (and render nothing on the site); the editor just does not list them. One an admin has switched on stays listed. */
 const unusedSection = (cid: CompanyId, s: Section) => !s.visible && COMPANY_DEFAULTS[cid].sections.find(d => d.id === s.id)?.visible === false;
@@ -76,7 +79,7 @@ function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[
       return <div key={it.id} className="mna-card" style={{ padding: 10, opacity: it.visible ? 1 : .6 }}>
         <div className="mna-row" style={{ gap: 6, alignItems: 'center' }}>
           <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : it.id)} aria-expanded={isOpen}>
-            {i + 1}. {it.date ? `${it.date} · ` : ''}{title}{!it.visible && <span className="mna-pill bad" style={{ marginLeft: 6 }}>нуусан</span>}{it.active && <span className="mna-pill ok" style={{ marginLeft: 6 }}>идэвхтэй</span>}
+            {i + 1}. {it.date ? `${it.date} · ` : ''}{title}{!it.visible && <span className="mna-pill bad" style={{ marginLeft: 6 }}>нуусан</span>}{it.active && (kind === 'visa' ? <span className="mna-pill warn" style={{ marginLeft: 6 }}>шалгах</span> : <span className="mna-pill ok" style={{ marginLeft: 6 }}>идэвхтэй</span>)}
           </button>
           <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}>{Icon.up}</button>
           <button type="button" className="mna-btn small ghost" title="Доош" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}>{Icon.down}</button>
@@ -84,14 +87,15 @@ function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[
           <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>
         </div>
         {isOpen && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
-          {f.includes('date') && <Field label="Он, огноо" hint="Жишээ: 2014, 2015–2018, 2016 оноос"><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
+          {f.includes('date') && <Field label={FIELD_LABEL[kind]?.date || 'Он, огноо'} hint={kind === 'visa' ? undefined : 'Жишээ: 2014, 2015–2018, 2016 оноос'}><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
           {f.includes('title') && <TriField label={FIELD_LABEL[kind]?.title || 'Гарчиг'} value={it.title} lang={lang} onChange={v => set(i, { title: v })} />}
           {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={it.text} lang={lang} area={kind !== 'facts'} onChange={v => set(i, { text: v })} />}
+          {f.includes('note') && <TriField label={FIELD_LABEL[kind]?.note || 'Нэмэлт тайлбар'} value={it.note} lang={lang} area onChange={v => set(i, { note: v })} />}
           {f.includes('tag') && <TriField label={FIELD_LABEL[kind]?.tag || 'Шошго'} value={it.tag} lang={lang} onChange={v => set(i, { tag: v })} />}
           {f.includes('icon') && <Field label="Дүрс (icon)" hint="Зураг оруулбал дүрсний оронд зураг харагдана."><select value={it.icon} onChange={e => set(i, { icon: e.target.value as Item['icon'] })}><option value="">—</option>{ICONS.map(n => <option key={n} value={n}>{n}</option>)}</select></Field>}
           {f.includes('image') && <ImageField label={kind === 'gallery' ? 'Зураг (бодит компанийн зураг)' : 'Зураг (заавал биш)'} value={it.image} onChange={v => set(i, { image: v })} />}
-          {f.includes('doc') && <Field label="Холбогдох баримт (заавал биш)" hint="https://… эсвэл /… холбоос"><input value={it.doc} onChange={e => set(i, { doc: e.target.value.trim() })} /></Field>}
-          {f.includes('active') && <label className="mna-row mna-small"><input type="checkbox" checked={it.active} onChange={e => set(i, { active: e.target.checked })} />Одоо бүртгэж буй (бодит аялал байгаа үед л идэвхжүүлнэ)</label>}
+          {f.includes('doc') && <Field label={FIELD_LABEL[kind]?.doc || 'Холбогдох баримт (заавал биш)'} hint="https://… эсвэл /… холбоос"><input value={it.doc} onChange={e => set(i, { doc: e.target.value.trim() })} /></Field>}
+          {f.includes('active') && <label className="mna-row mna-small"><input type="checkbox" checked={it.active} onChange={e => set(i, { active: e.target.checked })} />{FIELD_LABEL[kind]?.active || 'Одоо бүртгэж буй (бодит аялал байгаа үед л идэвхжүүлнэ)'}</label>}
         </div>}
       </div>;
     })}
@@ -167,6 +171,8 @@ export default function CompaniesAdmin() {
       <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
       {section.id === 'about' && <Notice kind="info">Танилцуулгын бичвэр, зураг, тоон мэдээллийг “Hero ба үндсэн мэдээлэл”-ээс засна.</Notice>}
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
+      {section.id === 'news' && <Notice kind="info">Энэ компанид холбогдсон, нийтлэгдсэн мэдээ “Мэдээ” цэснээс (Холбогдох компани талбараар) автоматаар харагдана. Мэдээгүй үед хэсэг сайт дээр харагдахгүй.</Notice>}
+      {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Материалын жагсаалтыг ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “шалгах” тэмдгийг арилгана. Жагсаалт хоосон бол картанд “зөвлөхөөс тодруулна уу” гэж харагдана. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
         <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана.</Notice>
