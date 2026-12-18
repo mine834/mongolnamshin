@@ -200,7 +200,7 @@ export function PreviewFrame({ path, lang, data, extra, device, onDocument, onPi
     document.cookie = `mn-lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sequenced after the cookie write above
     ready.current = false; setLoading(true);
-    setSrc(`${path}?cms-preview=1&l=${lang}&r=${reloadKey}`);
+    setSrc(`${path}${path.includes('?') ? '&' : '?'}cms-preview=1&l=${lang}&r=${reloadKey}`);
   }, [path, lang, reloadKey]);
 
   const post = useCallback(() => {

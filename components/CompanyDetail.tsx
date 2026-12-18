@@ -167,6 +167,8 @@ function CompanyNews({ s, lang, company }: { s: Section; lang: Lang; company: Ne
 }
 
 const lines = (v: string) => v.split('\n').map(x => x.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean);
+/** Text split at blank lines into paragraphs (a single line break stays inside its paragraph). */
+const paragraphs = (v: string) => v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 
 /** EZ-VISA “visa information” cards; a card opens its checklist in a dialog. */
 /** A card opens only when its material is published and has something to show in this language (text or photos). */
@@ -196,6 +198,11 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
         {ready ? <span className="mnc-visa-more">{u(lang, 'visaOpen')}{ARROW}</span> : <span className="mnc-visa-pending">{u(lang, 'visaPending')}</span>}
       </button>;
     })}</div>
+    {/* Official required-documents list (Admin → Компаниуд → Визийн материалын мэдээлэл); opens in a new tab. */}
+    {c.visaLink.url && L(lang, c.visaLink.label) && <div className="mnc-visa-official">
+      {L(lang, c.visaLink.text) && <p>{L(lang, c.visaLink.text)}</p>}
+      <a className="mnc-btn" href={c.visaLink.url} target="_blank" rel="noopener noreferrer">{L(lang, c.visaLink.label)}<span aria-hidden="true">↗</span></a>
+    </div>}
     <dialog ref={ref} className="mnc-dialog" aria-labelledby="mnc-visa-title" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) close(); }}
       onKeyDown={e => { if (n > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); go(e.key === 'ArrowLeft' ? -1 : 1); } }}>
       {open && <div className="mnc-dialog-inner">
@@ -257,12 +264,20 @@ function HeroTitle({ name, logo, hero }: { name: string; logo: string; hero: Her
     if (!h1) return;
     const fit = () => {
       el.style.fontSize = '';
+      h1.style.fontSize = '';
       el.classList.remove('is-wrapped');
       if (window.innerWidth <= 640) return; // phones: CSS size, wrapping allowed
-      let size = parseFloat(getComputedStyle(el).fontSize);
+      const over = () => h1.scrollWidth > h1.clientWidth + 1;
       const floor = 28;
-      while (h1.scrollWidth > h1.clientWidth + 1 && size > floor) { size -= 1; el.style.fontSize = `${size}px`; }
-      if (h1.scrollWidth > h1.clientWidth + 1) el.classList.add('is-wrapped');
+      // 1) Logo and name together, measured at the name's original place (the admin offset must not resize the logo).
+      h1.style.marginLeft = '0px';
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (over() && size > floor) { size -= 1; el.style.fontSize = `${size}px`; }
+      h1.style.marginLeft = '';
+      // 2) If the offset leaves the name too little room, only the name gets smaller.
+      let own = size;
+      while (over() && own > floor) { own -= 1; h1.style.fontSize = `${own}px`; }
+      if (over()) el.classList.add('is-wrapped');
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -304,6 +319,8 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
   const crumbX = useLayoutOffset('breadcrumb').x; // shared CMS breadcrumb offset, same as the inner pages
   const toursOn = c.sections.some(s => s.id === 'tours' && s.visible);
   const tours = useCurrentTours(toursOn);
+  // Official-status line (Admin → Компаниуд → Hero): only when switched on and filled in for this language.
+  const status = c.status.on ? L(lang, c.status.text).trim() : '';
   const sectionView = (s: Section): ReactNode => {
     const list = s.id in c.items ? shown(c.items[s.id as keyof Company['items']]) : [];
     switch (s.id) {
@@ -317,7 +334,8 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
           <div className={`mnc-wrap mnc-about${c.aboutImage ? '' : ' no-image'}`}>
             <div>
               <Head lang={lang} s={s} id="mnc-about" />
-              <p className="mnc-lead">{L(lang, c.aboutText)}</p>
+              {status && <p className="mnc-lead mnc-status-lead">{status}</p>}
+              {paragraphs(L(lang, c.aboutText)).map((p, k) => <p key={k} className="mnc-lead">{p}</p>)}
               {list.length > 0 && <ul className="mnc-points">{list.map(i => <li key={i.id}><span aria-hidden="true"><CIcon name="check" size={15} /></span>{L(lang, i.title)}</li>)}</ul>}
               {notice && <p className="mnc-notice" role="note">{notice}</p>}
             </div>
@@ -443,6 +461,7 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
           <nav className="mnc-crumb" aria-label="Breadcrumb" data-mn-layout="breadcrumb" style={crumbX ? { '--mn-crumb-x': `${crumbX}px` } as CSSProperties : undefined}><Link href="/">{u(lang, 'home')}</Link><span aria-hidden="true">›</span><Link href="/services">{u(lang, 'business')}</Link><span aria-hidden="true">›</span><span aria-current={crumbCurrent ? 'page' : undefined}>{c.name}</span></nav>
           <p className="mnc-kicker">{L(lang, c.kicker)}</p>
           <HeroTitle name={c.name} logo={c.logo} hero={c.hero} />
+          {status && <p className="mnc-status"><CIcon name="check" size={16} /><span>{status}</span></p>}
           <p className="mnc-intro">{L(lang, c.intro)}</p>
           <div className="mnc-hero-actions">
             {(actions || [{ href: '#mnc-contact', label: u(lang, 'contact') }]).map(a => a.href.startsWith('#')

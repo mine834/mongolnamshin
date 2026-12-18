@@ -2980,3 +2980,8 @@ body{font-family:var(--font-body)}
 :is(.nm-site,.mn) :is(h2,h3,h4,h5,h6,.heading,.nm-section-title){font-family:var(--font-heading)}
 :is(.nm-site,.mn) :is(h1,.mnp-biz-name,.nm-tours-banner-title){font-family:var(--font-display)}
 /* MN TYPOGRAPHY SYSTEM END */
+
+/* CMS image framing (Admin → Хуудсууд → image → “Зургийн байрлал”). Values arrive as CSS variables from
+   lib/cms-shared.ts imagePosVars; the repeated class beats page rules that use !important. The frame keeps its size:
+   the clip-path keeps a zoomed image inside its own box. */
+html body img.mn-imgpos.mn-imgpos.mn-imgpos{object-fit:var(--mn-img-fit,cover)!important;object-position:var(--mn-img-pos,50% 50%)!important;transform:var(--mn-img-transform,none)!important;transform-origin:var(--mn-img-pos,50% 50%)!important;clip-path:var(--mn-img-clip,none)!important}

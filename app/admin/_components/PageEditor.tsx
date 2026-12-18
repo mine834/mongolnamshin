@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  EMPTY_SECTION_STYLE, HIDDEN, LANGS, LAYOUT, LAYOUT_ITEMS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
-  isEmptyStyle, isSafeHref, isSafeImage, sanitizeElementStyle, sanitizeOffset, sanitizeRich, sanitizeSectionStyle,
-  type CmsRoute, type ElementStyle, type Lang, type LayoutId, type PageDef, type SectionStyle,
+  EMPTY_SECTION_STYLE, HIDDEN, IMAGE_POS, IMAGE_POS_CLASS, LANGS, LAYOUT, LAYOUT_ITEMS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
+  isEmptyStyle, isSafeHref, isSafeImage, readImagePos, sanitizeElementStyle, sanitizeImagePos, sanitizeOffset, sanitizeRich, sanitizeSectionStyle,
+  type CmsRoute, type ElementStyle, type ImagePos, type Lang, type LayoutId, type PageDef, type SectionStyle,
 } from '../../../lib/cms-shared';
+import { ImagePositionEditor } from './ImagePositionEditor';
 import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft } from './cms';
 import { MediaPicker } from './MediaPicker';
 import { checkImageFile, fmtSize, uploadImage } from './api';
@@ -213,7 +214,26 @@ function OffsetPanel({ id, title, hint, draft }: { id: LayoutId; title: string; 
   </div>;
 }
 
-function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft }) {
+/** The image's frame in the preview: its shape and how the site's CSS draws it without saved framing. */
+type ImageProbe = { aspect: number; baseline: ImagePos };
+function probeImage(doc: Document | null, source: string): ImageProbe | null {
+  if (!doc) return null;
+  const el = doc.querySelector<HTMLElement>(`[data-mn-cms-image-key="${CSS.escape(source)}"]`)
+    || Array.from(doc.querySelectorAll<HTMLImageElement>('img')).find(i => (i.dataset.mnCmsImage || i.getAttribute('src')) === source) || null;
+  const img = el instanceof HTMLImageElement ? el : el?.querySelector('img');
+  if (!img || !img.offsetWidth || !img.offsetHeight) return null;
+  // Read the page's own CSS, not the saved framing: take the framing class off for the measurement.
+  const framed = img.classList.contains(IMAGE_POS_CLASS);
+  if (framed) img.classList.remove(IMAGE_POS_CLASS);
+  const cs = (doc.defaultView || window).getComputedStyle(img);
+  const [px, py] = cs.objectPosition.split(/\s+/).map(v => (v.endsWith('%') ? parseFloat(v) : NaN));
+  const baseline = sanitizeImagePos({ imagePositionX: Number.isFinite(px) ? px : 50, imagePositionY: Number.isFinite(py) ? py : 50, imageScale: 1, imageFit: cs.objectFit === 'contain' ? 'contain' : 'cover' });
+  const aspect = img.offsetWidth / img.offsetHeight;
+  if (framed) img.classList.add(IMAGE_POS_CLASS);
+  return { aspect, baseline };
+}
+
+function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
   const textRef = { route, lang, kind: item.kind, source: item.source } as const;
   const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
@@ -237,11 +257,18 @@ function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; pa
   function setImage(url: string | null) {
     for (const l of (allLangs ? LANGS : [lang])) draft.set({ ...textRef, lang: l }, url);
   }
+  // Framing (position, zoom, fit) is stored next to the image record: same route, per language.
+  const posRef = { route, lang, kind: 'format' as const, source: IMAGE_POS + item.source };
+  const [frameInfo, setFrameInfo] = useState<ImageProbe | null>(() => (item.kind === 'image' ? probe?.() ?? null : null));
 
   if (item.kind === 'image') {
     const keyed = !/^(https?:|\/)/.test(item.source); // stable image ID rather than a picture URL
     const original = keyed ? item.text : item.source;
     const value = current && current !== HIDDEN ? current : original;
+    const imageIn = (l: Lang) => { const v = draft.value({ ...textRef, lang: l }); return v && v !== HIDDEN ? v : original; };
+    // One shared framing while every language shows the same picture; a language with its own picture keeps its own.
+    const sameEverywhere = LANGS.every(l => imageIn(l) === imageIn(lang));
+    const setPos = (v: ImagePos | null) => { for (const l of (allLangs && sameEverywhere ? LANGS : [lang])) draft.set({ ...posRef, lang: l }, v ? JSON.stringify(v) : null); };
     return <div className="mna-stack">
       {keyed && <span className="mna-pill ok" title={item.source} style={{ alignSelf: 'flex-start' }}>Тогтмол ID · {item.label}</span>}
       {value ? <img className="mna-img-preview" src={value} alt="" /> : <Notice kind="info">Одоогоор зураг байхгүй (жишээ нь лого оруулаагүй). Доороос сонгож оруулна уу.</Notice>}
@@ -255,6 +282,14 @@ function ElementInspector({ item, page, lang, setLang, draft }: { item: Item; pa
       <ImageUpload allLangs={allLangs} onUploaded={setImage} />
       <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Бүх хэлэнд (MN/EN/KO) ижил зураг</label>
       {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { setImage(url); setPicker(false); }} />}
+      {value && !hidden && <>
+        <div className="mna-sep" />
+        <h3>Зургийн байрлал</h3>
+        {frameInfo
+          ? <ImagePositionEditor src={value} value={readImagePos(draft.value(posRef))} baseline={frameInfo.baseline} aspect={frameInfo.aspect} onChange={setPos} />
+          : <Notice kind="info">Урьдчилсан харагдац дээр зураг ачаалагдсаны дараа байрлал тохируулна. <button type="button" className="mna-btn small" onClick={() => setFrameInfo(probe?.() ?? null)}>Дахин шалгах</button></Notice>}
+        <p className="mna-small mna-muted" style={{ margin: 0 }}>{allLangs && sameEverywhere ? 'Байрлал MN / EN / KO бүх хэлэнд ижил хадгалагдана.' : `Байрлал зөвхөн ${lang.toUpperCase()} хэлэнд хадгалагдана${sameEverywhere ? '' : ' (энэ хэлний зураг бусдаасаа өөр)'}.`} “Ноорог хадгалах” → “Нийтлэх”-ээр сайтад гарна.</p>
+      </>}
     </div>;
   }
 
@@ -506,7 +541,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           <div className="mna-row" style={{ justifyContent: 'space-between' }}>
             <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
           </div>
-          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} /> : <>
+          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={item.kind === 'image' ? () => probeImage(docRef.current, item.source) : undefined} /> : <>
             {section.id === TOURS_HERO_SECTION && <><ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /><div className="mna-sep" /></>}
             {(() => { const extra = sectionPanel?.(section.id, draft, lang); return extra ? <>{extra}<div className="mna-sep" /></> : null; })()}
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />

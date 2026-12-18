@@ -1,5 +1,7 @@
 'use client';
 import {useMemo} from 'react';
+import type React from 'react';
+import {IMAGE_POS,IMAGE_POS_CLASS,imagePosVars,readImagePos} from '../lib/cms-shared';
 import {useMnCmsSnapshot} from './MnCmsSnapshot';
 import type {PublicCmsRecord} from '../app/cms-initial';
 
@@ -50,11 +52,14 @@ export function CmsSavedAboutText({lang,source}:{lang:Language;source:string}){
 }
 export function CmsDirectorPortrait({lang}:{lang:Language}){
   const sources=useMemo(()=>['/director.jpg'],[]);
+  const posSources=useMemo(()=>[IMAGE_POS+'/director.jpg'],[]);
   const value=useSaved('image',lang,sources,'/director.jpg');
+  // Framing chosen in Admin → Хуудсууд (position, zoom, fit); none saved = the frame's own CSS.
+  const pos=readImagePos(useSaved('format',lang,posSources,''));
   if(value===HIDDEN)return null;
   const valid=value==='/director.jpg'||(/^https:\/\//.test(value)&&!value.includes(' '));
   const src=valid?value:'/director.jpg';
   return <div className="mn-director-photo-frame" data-cms-ignore="1">
-    <img className="nm-about-portrait mn-director-photo" data-mn-cms-image="/director.jpg" src={src} loading="eager" fetchPriority="high" decoding="sync" alt="Компанийн танилцуулгад ирүүлсэн захирлын зураг" />
+    <img className={`nm-about-portrait mn-director-photo${pos?` ${IMAGE_POS_CLASS}`:''}`} style={pos?imagePosVars(pos) as React.CSSProperties:undefined} data-mn-cms-image="/director.jpg" src={src} loading="eager" fetchPriority="high" decoding="sync" alt="Компанийн танилцуулгад ирүүлсэн захирлын зураг" />
   </div>;
 }

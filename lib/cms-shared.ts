@@ -26,6 +26,52 @@ export const SECTION_ORDER = '__MN_SECTION_ORDER_V1__'; // kind=text, JSON strin
 export const LINK = '__MN_LINK_V1__:'; // kind=text, href for a keyed link, per language
 export const DESIGN = `${STYLE}__design_v1__`; // kind=format, route '/', lang 'mn'
 export const SITE = '__MN_SITE_V1__'; // kind=text, route '/', lang 'mn', JSON site settings
+// Image framing (Admin → Хуудсууд → image → “Зургийн байрлал”), stored apart from the image URL:
+// kind=format, source = IMAGE_POS + the image's CMS source (its original URL or stable ID), same route and language
+// as the image record. No record = the image looks exactly as the site's CSS draws it.
+export const IMAGE_POS = '__MN_IMAGE_POS_V1__:';
+export type ImageFit = 'cover' | 'contain';
+export type ImagePos = { imagePositionX: number; imagePositionY: number; imageScale: number; imageFit: ImageFit };
+export const IMAGE_SCALE: readonly [number, number] = [1, 3];
+export const IMAGE_POS_CLASS = 'mn-imgpos';
+const clampNum = (v: unknown, lo: number, hi: number, fb: number, digits: number) => {
+  const n = typeof v === 'number' ? v : Number(v);
+  if (!Number.isFinite(n)) return fb;
+  const f = 10 ** digits;
+  return Math.round(Math.min(hi, Math.max(lo, n)) * f) / f;
+};
+export function sanitizeImagePos(input: unknown): ImagePos {
+  const o = input && typeof input === 'object' ? input as Record<string, unknown> : {};
+  return {
+    imagePositionX: clampNum(o.imagePositionX, 0, 100, 50, 1),
+    imagePositionY: clampNum(o.imagePositionY, 0, 100, 50, 1),
+    imageScale: clampNum(o.imageScale, IMAGE_SCALE[0], IMAGE_SCALE[1], 1, 2),
+    imageFit: o.imageFit === 'contain' ? 'contain' : 'cover',
+  };
+}
+export function readImagePos(raw: string | null | undefined): ImagePos | null {
+  if (!raw) return null;
+  try { return sanitizeImagePos(JSON.parse(raw)); } catch { return null; }
+}
+/**
+ * CSS for a framed image: object-fit / object-position, zoom as a scale around the focus point, and a clip-path that
+ * undoes the scale so the image never paints outside its own box (no wrapper needed, the frame keeps its size).
+ */
+export function imagePosCss(p: ImagePos) {
+  const x = p.imagePositionX, y = p.imagePositionY, s = p.imageScale, k = 1 - 1 / s;
+  const r = (n: number) => `${Math.round(n * 100) / 100}%`;
+  return {
+    objectFit: p.imageFit, objectPosition: `${x}% ${y}%`,
+    transform: s > 1 ? `scale(${s})` : 'none', transformOrigin: `${x}% ${y}%`,
+    clipPath: s > 1 ? `inset(${r(y * k)} ${r((100 - x) * k)} ${r((100 - y) * k)} ${r(x * k)})` : 'none',
+  };
+}
+/** The same as CSS variables, for public images whose stylesheet uses !important (see .mn-imgpos in globals.css). */
+export function imagePosVars(p: ImagePos): Record<string, string> {
+  const c = imagePosCss(p);
+  return { '--mn-img-fit': c.objectFit, '--mn-img-pos': c.objectPosition, '--mn-img-transform': c.transform, '--mn-img-clip': c.clipPath };
+}
+
 export const LAYOUT = '__MN_LAYOUT_V1__:'; // + layout id; kind=text, route '/', lang 'mn', JSON {x,y} shared by all languages
 
 export const CMS_ROUTES = ['/', '/tours', '/about', '/services', '/history', '/contact', '/news'] as const;
@@ -311,10 +357,11 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
   let value = c.value;
   const src = c.source;
   if (c.kind === 'format') {
-    if (!src.startsWith(STYLE)) return { ok: false, error: 'Форматын ID буруу.' };
+    if (!src.startsWith(STYLE) && !src.startsWith(IMAGE_POS)) return { ok: false, error: 'Форматын ID буруу.' };
     let parsed: unknown;
     try { parsed = JSON.parse(value); } catch { return { ok: false, error: 'Форматын JSON буруу.' }; }
-    if (src === DESIGN) { if (c.route !== '/' || c.lang !== 'mn') return { ok: false, error: 'Дизайны тохиргоо зөвхөн нийтийн түвшинд.' }; value = JSON.stringify(sanitizeDesign(parsed)); }
+    if (src.startsWith(IMAGE_POS)) value = JSON.stringify(sanitizeImagePos(parsed));
+    else if (src === DESIGN) { if (c.route !== '/' || c.lang !== 'mn') return { ok: false, error: 'Дизайны тохиргоо зөвхөн нийтийн түвшинд.' }; value = JSON.stringify(sanitizeDesign(parsed)); }
     else if (src.startsWith(SECTION_STYLE)) value = JSON.stringify(sanitizeSectionStyle(parsed));
     else value = JSON.stringify(sanitizeElementStyle(parsed));
   } else if (c.kind === 'image') {

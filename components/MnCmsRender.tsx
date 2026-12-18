@@ -2,7 +2,7 @@
 
 import React, { Children, cloneElement, createContext, isValidElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CmsInitialData, PublicCmsRecord } from '../app/cms-initial';
-import { CMS_ROUTES, HIDDEN, LINK, LOGO, LOGO_TEXT, RICH, SECTION_ORDER, STYLE, isSafeHref, isSafeImage } from '../lib/cms-shared';
+import { CMS_ROUTES, HIDDEN, IMAGE_POS, IMAGE_POS_CLASS, LINK, LOGO, LOGO_TEXT, RICH, SECTION_ORDER, STYLE, imagePosVars, isSafeHref, isSafeImage, readImagePos } from '../lib/cms-shared';
 
 type Language = 'mn' | 'en' | 'ko';
 type CmsKind = 'text' | 'image' | 'format';
@@ -228,6 +228,15 @@ function RenderTree({ children, route, lang }: { children: ReactNode; route: str
       if (typeof props[prop] === 'string' && !ignored) {
         const rec = find('image', props[prop] as string, sharedElement);
         if (rec && rec.value !== HIDDEN && /^(https:\/\/|\/)/.test(rec.value)) { next[prop] = rec.value; if (prop === 'src' && tag) next['data-mn-cms-image'] = props[prop]; }
+      }
+    }
+    // Saved framing for this image (position, zoom, fit), keyed by its original source like the image record.
+    if (tag === 'img' && typeof props.src === 'string' && !ignored) {
+      const pos = readImagePos(find('format', IMAGE_POS + props.src, sharedElement)?.value);
+      if (pos) {
+        next.className = `${typeof next.className === 'string' ? next.className : cls} ${IMAGE_POS_CLASS}`.trim();
+        next.style = { ...(typeof next.style === 'object' && next.style ? next.style as React.CSSProperties : typeof props.style === 'object' && props.style ? props.style as React.CSSProperties : {}), ...imagePosVars(pos) } as React.CSSProperties;
+        next['data-mn-cms-image'] = props.src;
       }
     }
     if (tag && typeof props.style === 'object' && props.style && !ignored) {

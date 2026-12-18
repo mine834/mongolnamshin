@@ -14,8 +14,16 @@ html body .nm-site .mnc :is(h2,h3){font-weight:700!important}
 .mnc-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:clamp(16px,2.4vw,28px);transform:translateX(var(--mn-crumb-x,0))}
 .mnc-crumb a{text-decoration:none}.mnc-crumb a:hover{color:var(--navy);text-decoration:underline}
 .mnc-crumb span:last-child{color:var(--navy);font-weight:600}
-.mnc-title-row{margin:0 0 14px;padding-left:min(var(--mnc-offset,0px),5vw)}
-html body .nm-site .mnc .mnc-title-row h1{margin:0;overflow-wrap:anywhere}
+.mnc-title-row{margin:0 0 14px}
+/* Admin title offset (signed px, Admin → Компаниуд → Hero): moves the name only, never the logo. With a logo the name
+   can move left only until it is 6px from the logo (no overlap); without one, until 12px from the screen edge (the
+   page margin beside .mnc-wrap is max(20px, (100vw − 1180px) / 2)). Phones get at most +5vw to the right. */
+html body .nm-site .mnc .mnc-title-row h1{margin:0;overflow-wrap:anywhere;margin-left:max(var(--mnc-offset,0px),calc(12px - max(20px,(100vw - 1180px) / 2)))}
+html body .nm-site .mnc .mnc-title-row.has-logo h1{margin-left:max(var(--mnc-offset,0px),calc(6px - var(--mnc-gap,clamp(16px,1.6vw,24px))))}
+@media (max-width:640px){
+  html body .nm-site .mnc .mnc-title-row:not(.has-logo) h1{margin-left:clamp(-4px,var(--mnc-offset,0px),5vw)}
+  html body .nm-site .mnc .mnc-title-row.has-logo h1{margin-left:max(clamp(-5vw,var(--mnc-offset,0px),5vw),calc(6px - min(var(--mnc-gap,14px),14px)))}
+}
 /* With a logo: one row, logo sized to the name (1.3em of the row's font size, which the page shrinks to fit). */
 .mnc-title-row.has-logo{display:flex;align-items:center;gap:var(--mnc-gap,clamp(16px,1.6vw,24px));font-size:clamp(30px,3.4vw,48px)}
 html body .nm-site .mnc .mnc-title-row.has-logo h1{flex:1 1 auto;min-width:0;font-size:1em;white-space:nowrap}
@@ -272,3 +280,13 @@ html body .nm-site .mnc .mnc-dialog h4{margin:20px 0 8px;font-size:13px;letter-s
 }
 html[lang="ko"] .mnc :is(h1,h2,h3,p,li,dd){word-break:keep-all;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.mnc *{transition:none!important;animation:none!important}}
+
+/* Official-status line under the company name, and the first paragraph of the about text (only when switched on). */
+.mnc-status{display:flex;align-items:flex-start;gap:8px;margin:-4px 0 14px;padding:8px 12px;border-radius:10px;background:var(--gold-soft);color:var(--navy);font-size:15px;font-weight:700;line-height:1.45;max-width:620px}
+.mnc-status svg{flex:none;margin-top:2px;color:#238b73}
+html body .nm-site .mnc .mnc-status-lead{font-weight:700;color:var(--navy)}
+/* EZ-VISA: official required-documents list under the four visa cards. */
+.mnc-visa-official{margin-top:clamp(20px,2.4vw,28px);padding:clamp(18px,2.4vw,24px);border-radius:16px;border:1px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.mnc-visa-official p{margin:0;flex:1 1 320px;color:var(--ink);line-height:1.6}
+.mnc-visa-official .mnc-btn{flex:none;gap:8px}
+@media (max-width:640px){.mnc-visa-official .mnc-btn{width:100%;justify-content:center}}

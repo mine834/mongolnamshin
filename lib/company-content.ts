@@ -41,11 +41,19 @@ export type Company = {
   groupContact: boolean;
   /** Hero heading layout, same in every language. 0 = automatic. */
   hero: HeroStyle;
+  /** Official-status line: under the name and as the first paragraph of the about text. Off until an admin has
+   *  checked it against the official designation and switches it on. */
+  status: Status;
+  /** EZ-VISA: link to the official required-documents list, under the visa cards. Empty url = not shown. */
+  visaLink: VisaLink;
 };
-/** Pixels; 0 means the automatic size (logo sized to the name, name shrunk to fit beside it). */
+export type Status = { on: boolean; text: Tri };
+export type VisaLink = { url: string; label: Tri; text: Tri };
+/** Pixels; 0 means the automatic size (logo sized to the name, name shrunk to fit beside it).
+ *  offsetX is signed: negative moves the name left, positive right (older records only have 0…160). */
 export type HeroStyle = { logoSize: number; titleSize: number; offsetX: number; gap: number };
 export const HERO_AUTO: HeroStyle = { logoSize: 0, titleSize: 0, offsetX: 0, gap: 0 };
-export const HERO_LIMITS: Record<keyof HeroStyle, [number, number]> = { logoSize: [24, 160], titleSize: [24, 72], offsetX: [0, 160], gap: [8, 48] };
+export const HERO_LIMITS: Record<keyof HeroStyle, [number, number]> = { logoSize: [24, 160], titleSize: [24, 72], offsetX: [-160, 160], gap: [8, 48] };
 /** Info cards filled from the venue fields; they sit in the facts list so admins can retitle, hide and reorder them. */
 export const VENUE_FACTS = ['venue-capacity', 'venue-hours', 'venue-location'] as const;
 export type VenueFact = (typeof VENUE_FACTS)[number];
@@ -57,7 +65,8 @@ function withVenueFacts(facts: Item[]): Item[] {
   const have = new Set(facts.map(f => f.id));
   return [...facts, ...VENUE_FACTS.filter(id => !have.has(id)).map(id => item(id, { title: E }))];
 }
-const finish = (c: Omit<Company, 'hero'> & { hero?: HeroStyle }): Company => ({ ...c, hero: c.hero || HERO_AUTO, facts: withVenueFacts(c.facts) });
+type Base = Omit<Company, 'hero' | 'status' | 'visaLink'> & { status?: Status; visaLink?: VisaLink };
+const finish = (c: Base): Company => ({ ...c, hero: HERO_AUTO, status: c.status || { on: false, text: E }, visaLink: c.visaLink || { url: '', label: E, text: E }, facts: withVenueFacts(c.facts) });
 const t = (mn: string, en: string, ko: string): Tri => ({ mn, en, ko });
 const E: Tri = t('', '', '');
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -79,7 +88,7 @@ const T = {
 const pastTag = t('Түүхэн үйл ажиллагаа', 'Past activity', '과거 활동');
 
 // ---------- verified defaults ----------
-const ogct: Omit<Company, 'hero'> = {
+const ogct: Base = {
   name: 'OGCT LLC', logo: '',
   kicker: t('Монгол Намшин группийн охин компани', 'A Mongol Namshin Group subsidiary', '몽골남신 그룹 자회사'),
   intro: t('Ажиллах хүчний аутсорсинг, боловсон хүчний сонгон шалгаруулалт, хөгжүүлэлт болон бизнесийн холбогдох үйлчилгээ.', 'Workforce outsourcing, personnel recruitment and development, and related business services.', '인력 아웃소싱, 인재 채용·육성 및 관련 비즈니스 서비스.'),
@@ -127,7 +136,7 @@ const ogct: Omit<Company, 'hero'> = {
   venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
 };
 
-const balida: Omit<Company, 'hero'> = {
+const balida: Base = {
   name: 'BALIDA Casual Pub', logo: '',
   kicker: t('OGCT-ийн хоол үйлчилгээ', 'OGCT food service', 'OGCT 외식 서비스'),
   intro: t('Хоол үйлдвэрлэл, нийтийн хоол, зочлох үйлчилгээ.', 'Food production, dining and hospitality.', '식음료 제조, 외식 및 접객 서비스.'),
@@ -172,7 +181,7 @@ const balida: Omit<Company, 'hero'> = {
   social: NO_SOCIAL, groupContact: true,
 };
 
-const ezvisa: Omit<Company, 'hero'> = {
+const ezvisa: Base = {
   name: 'EZ-VISA & TOUR', logo: '',
   kicker: t('Визийн үйлчилгээний нэгж', 'Visa service unit', '비자 서비스 부서'),
   intro: t('Визийн материалын зөвлөгөө, бичиг баримт бүрдүүлэлт, орчуулга болон аяллын зөвлөгөө.', 'Visa-document consultation, document preparation support, translation and travel consultation.', '비자 서류 상담, 서류 준비 지원, 번역 및 여행 상담.'),
@@ -239,17 +248,26 @@ const ezvisa: Omit<Company, 'hero'> = {
   },
   venue: { ...NO_VENUE, hours: t('09:00–18:00', '09:00–18:00', '09:00–18:00'), mapUrl: 'https://maps.app.goo.gl/eXi9grLjCc34KJfZ6?g_st=ic' },
   social: NO_SOCIAL, groupContact: true,
+  // Wording supplied by the company (Dec 2026). Off: the official KVAC list of authorised agencies checked on
+  // 2026-12-18 did not name EZ-VISA / Mongol Namshin, so an admin switches it on only once it is confirmed.
+  status: { on: false, text: t('БНСУ-аас Монгол Улсад суугаа Элчин сайдын яамнаас тогтоосон визийн мэдүүлэг хүлээн авах төлөөлөн гүйцэтгэх байгууллага', 'Visa application agency designated by the Embassy of the Republic of Korea in Mongolia', '주몽골 대한민국 대사관 지정 비자 신청 접수 대행기관') },
+  visaLink: {
+    url: 'https://www.visaforkorea.mn/mn/visa-categories-and-required-documents',
+    label: t('Бүрдүүлэх материалын албан ёсны жагсаалт', 'Official list of required documents', '공식 구비서류 목록'),
+    text: t('Визийн төрөл тус бүрээр бүрдүүлэх шаардлагатай материалын жагсаалт болон холбогдох мэдээллийг албан ёсны эх сурвалжаас харна уу.', 'For the documents each visa type requires and related information, please see the official source.', '비자 종류별 구비서류 목록과 관련 정보는 공식 안내에서 확인해 주세요.'),
+  },
 };
 
-const gmt: Omit<Company, 'hero'> = {
+const gmt: Base = {
   name: 'Good Morning Tour', logo: '',
   kicker: t('Аяллын брэнд', 'Tourism brand', '관광 브랜드'),
   intro: t('Монгол, Солонгосыг холбосон аялал жуулчлал, боловсролын танилцах аяллын хөтөлбөрүүд.', 'Travel and educational programmes connecting Mongolia and Korea.', '몽골과 한국을 잇는 관광 및 교육 탐방 프로그램.'),
   heroImage: u('1575415868394-e3b78f3e9b3f', 1800), heroAlt: t('Хээр талын гэр бааз', 'Ger camp on the steppe', '초원의 게르 캠프'),
+  // Company-supplied description (Dec 2026); paragraphs are separated by a blank line.
   aboutText: t(
-    'Good Morning Tour нь Монгол Намшин группийн аялал жуулчлалын брэнд юм. Дотоод, гадаад аялал, сурагчдын их сургууль болон соёлтой танилцах аялал, байгууллагын хэрэгцээнд нийцсэн групп хөтөлбөрүүдийг зохион байгуулдаг.',
-    'Good Morning Tour is the tourism brand of Mongol Namshin Group. It organises domestic and international travel, student campus and cultural visits, and group itineraries tailored for organisations.',
-    'Good Morning Tour는 몽골남신 그룹의 관광 브랜드입니다. 국내외 여행, 학생 대상 대학·문화 탐방, 기관 맞춤형 단체 여행 프로그램을 운영합니다.'),
+    'Good Morning Tour нь Монгол Намшин группийн аялал жуулчлалын брэнд бөгөөд Монгол, Солонгосын хооронд аялал жуулчлал, боловсрол, соёлын солилцоог дэмжих чиглэлээр үйл ажиллагаа явуулдаг.\n\nТус компани нь байгууллага, хамт олон болон хувь хүмүүст зориулсан групп аялал, танилцах аялал, боловсролын аялал, соёлын хөтөлбөрүүдийг зохион байгуулдаг.',
+    'Good Morning Tour is the tourism brand of Mongol Namshin Group, working to support tourism, educational and cultural exchange between Mongolia and Korea.\n\nThe company organises group tours, study visits, educational trips and cultural programmes for organisations, teams and individuals.',
+    'Good Morning Tour는 몽골남신 그룹의 관광 브랜드로, 몽골과 한국 간 관광·교육·문화 교류를 지원하는 활동을 하고 있습니다.\n\n기관, 단체 및 개인을 위한 단체 여행, 탐방 여행, 교육 여행, 문화 프로그램을 운영합니다.'),
   aboutImage: '', notice: E,
   facts: [
     item('type', { title: t('Төрөл', 'Type', '구분'), text: t('Аяллын брэнд', 'Tourism brand', '관광 브랜드') }),
@@ -270,9 +288,11 @@ const gmt: Omit<Company, 'hero'> = {
   items: {
     ...emptyLists(),
     about: [
-      item('a1', { title: t('Аялал жуулчлалын үйл ажиллагаа', 'Tourism activities', '관광 사업') }),
-      item('a2', { title: t('Монгол – Солонгосын аяллын хөтөлбөр', 'Mongolia–Korea travel programmes', '몽골–한국 여행 프로그램') }),
-      item('a3', { visible: false, title: t('Олон хэлний мэргэжлийн хөтөч', 'Professional multilingual guides', '전문 다국어 가이드') }),
+      item('g-group', { title: t('Групп аяллын зохион байгуулалт', 'Group tour organisation', '단체 여행 운영') }),
+      item('g-mnkr', { title: t('Монгол–Солонгосын аялал', 'Mongolia–Korea travel', '몽골–한국 여행') }),
+      item('g-campus', { title: t('Их сургуулийн танилцах аялал', 'University visit tours', '대학 탐방 여행') }),
+      item('g-edu', { title: t('Боловсрол, соёлын хөтөлбөр', 'Educational and cultural programmes', '교육·문화 프로그램') }),
+      item('g-corp', { title: t('Байгууллагын захиалгат аялал', 'Custom tours for organisations', '기관 맞춤형 여행') }),
     ],
     categories: [
       item('mongolia', { icon: 'map', title: t('Монголын аялал', 'Mongolia travel', '몽골 여행'), text: t('Дотоодын аялал.', 'Domestic travel in Mongolia.', '몽골 국내 여행.') }),
@@ -296,6 +316,8 @@ const gmt: Omit<Company, 'hero'> = {
     ],
   },
   venue: NO_VENUE, social: NO_SOCIAL, groupContact: true,
+  // Company-supplied wording (Dec 2026); off until the official designation is confirmed by an admin.
+  status: { on: false, text: t('БНСУ-аас Монгол Улсад суугаа Элчин сайдын яамнаас томилсон аялал жуулчлалын компани', 'Travel company designated by the Embassy of the Republic of Korea in Mongolia', '주몽골 대한민국 대사관 지정 여행사') },
 };
 
 export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct: finish(ogct), balida: finish(balida), ezvisa: finish(ezvisa), gmt: finish(gmt) };
@@ -304,7 +326,7 @@ export const COMPANY_DEFAULTS: Record<CompanyId, Company> = { ogct: finish(ogct)
 // Not a CMS company record (Admin → Компаниуд lists only the four companies): every text below is existing site
 // wording — the former /services overview, /about and the director's message — so the Pages editor's
 // text editing on /services applies to it. No new facts.
-const GROUP_BASE: Omit<Company, 'hero'> = {
+const GROUP_BASE: Base = {
   name: 'Монгол Намшин ХХК', logo: '',
   kicker: t('Толгой компани · 2005 оноос', 'Parent company · Since 2005', '모회사 · 2005년부터'),
   intro: t('Монгол–Солонгосын аялал, бизнес, үйлчилгээний хамтын ажиллагаа.', 'Connecting Mongolia and Korea through travel, business and services.', '관광과 비즈니스, 서비스를 통해 몽골과 한국을 연결합니다.'),
@@ -367,10 +389,19 @@ function sanitizeHero(v: unknown): HeroStyle {
   const o = obj(v), out = { ...HERO_AUTO };
   for (const k of Object.keys(HERO_LIMITS) as (keyof HeroStyle)[]) {
     const n = Math.round(Number(o[k])), [lo, hi] = HERO_LIMITS[k];
-    out[k] = Number.isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : 0;
+    // Sizes: 0 = automatic. The offset is signed (0 = original place).
+    out[k] = Number.isFinite(n) && (k === 'offsetX' ? n !== 0 : n > 0) ? Math.min(hi, Math.max(lo, n)) : 0;
   }
   return out;
 }
+const sanitizeStatus = (v: unknown, d: Status): Status => (v === undefined ? d : { on: obj(v).on === true, text: tri(obj(v).text, 300, d.text) });
+/** https:// links only (an official page in a new tab). */
+const httpsUrl = (v: unknown) => { const s = str(v, 500); return /^https:\/\/[^\s<>"']+$/.test(s) && isSafeHref(s) ? s : ''; };
+const sanitizeVisaLink = (v: unknown, d: VisaLink): VisaLink => {
+  if (v === undefined) return d;
+  const o = obj(v);
+  return { url: httpsUrl(o.url), label: tri(o.label, 120, d.label), text: tri(o.text, 500, d.text) };
+};
 
 function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   const o = obj(v);
@@ -428,6 +459,7 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
     social: { facebook: social('facebook'), instagram: social('instagram'), phone: phone(so.phone), email: /^[^@\s<>"']+@[^@\s<>"']+\.[a-z]{2,}$/i.test(email) ? email : '', inquiry: so.inquiry === undefined ? '/contact' : href(so.inquiry) },
     groupContact: o.groupContact === undefined ? d.groupContact : o.groupContact === true,
     hero: sanitizeHero(o.hero),
+    status: sanitizeStatus(o.status, d.status), visaLink: sanitizeVisaLink(o.visaLink, d.visaLink),
   };
 }
 
@@ -452,9 +484,17 @@ export function readCompany(id: CompanyId, raw: string | undefined | null): Comp
   try { return sanitizeCompany(id, JSON.parse(raw)); } catch { return COMPANY_DEFAULTS[id]; }
 }
 
+/** The parent company (Business Areas → MONGOL NAMSHIN LLC) keeps only its hero heading settings in the CMS. */
+export const GROUP_HERO = 'group';
+export function readGroupHero(raw: string | undefined | null): HeroStyle {
+  if (!raw) return HERO_AUTO;
+  try { return sanitizeHero(obj(JSON.parse(raw)).hero); } catch { return HERO_AUTO; }
+}
+
 /** Server-side check for validateChange: returns the cleaned JSON or null. */
 export function sanitizeCompanyValue(source: string, value: string): string | null {
   const id = source.slice(COMPANY.length);
+  if (id === GROUP_HERO) { try { return JSON.stringify({ hero: readGroupHero(value) }); } catch { return null; } }
   if (!isCompanyId(id)) return null;
   try { return JSON.stringify(sanitizeCompany(id, JSON.parse(value))); } catch { return null; }
 }

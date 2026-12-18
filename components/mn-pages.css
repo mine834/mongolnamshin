@@ -59,10 +59,10 @@ html body .nm-site .mnp-head h2{position:relative;margin:0!important;padding-lef
 .mnp-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
 .mnp-tags>*{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--p-soft);border:1px solid var(--p-line);font-size:13px;font-weight:600;color:var(--p-navy)}
 .mnp-filters{display:flex;flex-wrap:wrap;gap:8px}
-.mnp-filters button{appearance:none;padding:9px 16px;border-radius:999px;border:1px solid #cdd4e1;background:#fff;color:var(--p-navy);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
-.mnp-filters button:hover{border-color:var(--p-navy)}
+.mnp-filters :is(button,a){appearance:none;display:inline-flex;align-items:center;text-decoration:none;line-height:normal;padding:9px 16px;border-radius:999px;border:1px solid #cdd4e1;background:#fff;color:var(--p-navy);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.mnp-filters :is(button,a):hover{border-color:var(--p-navy)}
 .mnp-filters button.is-active{background:var(--p-navy);border-color:var(--p-navy);color:#fff}
-.mnp-filters button:focus-visible,.mnp-btn:focus-visible,.mnp a:focus-visible{outline:3px solid var(--p-gold);outline-offset:2px}
+.mnp-filters :is(button,a):focus-visible,.mnp-btn:focus-visible,.mnp a:focus-visible{outline:3px solid var(--p-gold);outline-offset:2px}
 
 /* ---------- cards, media, grids ---------- */
 .mnp-grid{display:grid;gap:clamp(14px,2vw,22px);grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -231,7 +231,7 @@ html body .nm-site .mnp-form h2{margin:0 0 8px!important;font-size:clamp(22px,2.
   .mnp-biz-steps{grid-template-columns:minmax(0,1fr)}
   .mnp-biz-bar,.mnp-news-bar{align-items:flex-start}
   .mnp-filters{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:thin}
-  .mnp-filters button{flex:none}
+  .mnp-filters :is(button,a){flex:none}
   .mnp-card{padding:20px}
   .mnp-news-card{padding:0}
   html body .nm-site .mnp-letter p{font-size:16px!important;line-height:1.8!important}

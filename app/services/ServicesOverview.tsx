@@ -1,19 +1,23 @@
 "use client";
 // Business Areas overview. Filters: All + the parent company + the four group companies.
-// - All: every company as a BALIDA-style hero row (no boxed cards), each with its detail link.
-// - One company: that company's full BALIDA-style presentation (components/CompanyDetail → CompanyView), from the
-//   same CMS record as its detail page (Admin → Компаниуд), so overview and detail page never drift apart.
+// - All: every company as a BALIDA-style hero row (no boxed cards), each with one “Details” link.
+// - A group company (OGCT, BALIDA, EZ-VISA, GMT) has exactly one page, /services/<slug> (components/CompanyDetail):
+//   its filter button and “Details” link go there. Older /services?company=<id> links are redirected there by
+//   next.config.ts, and older /services#<id> links are sent there below, so a company is never shown twice.
+// - The parent company has no page of its own, so its filter still shows it here (?company=company).
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CmsSubtree, CmsTree } from "../../components/MnCmsRender";
+import { useRouter } from "next/navigation";
+import { CmsSubtree, CmsTree, useCmsData } from "../../components/MnCmsRender";
 import { Shell, useLang, pick, type Lang } from "../../components/site";
 import { PageHero } from "../../components/mn-ui";
 import { useSiteSettings } from "../../components/MnDesignStyle";
 import { CompanyView, CIcon, useCompany } from "../../components/CompanyDetail";
-import { GROUP_COMPANY, companyPath, type Company, type CompanyId } from "../../lib/company-content";
+
+import { COMPANY, COMPANY_ROUTE, GROUP_COMPANY, GROUP_HERO, companyPath, readGroupHero, type Company, type CompanyId } from "../../lib/company-content";
 import "./company.css";
 
-// Filter ids are the existing query values (/services?company=<id>); homepage cards link straight to /services/<slug>.
+// Filter ids are the existing query values; homepage cards, header and filters all lead to /services/<slug>.
 const FILTERS = [
   { id: "company", label: "MONGOL NAMSHIN LLC" },
   { id: "ogct", label: "OGCT LLC", cid: "ogct" },
@@ -37,11 +41,16 @@ function useCompanies(lang: Lang): Record<FilterId, Company> {
   // Parent company name per language (same wording as the OGCT "Parent company" fact).
   // Its social links are the group's own (Admin → Сайтын тохиргоо); phone and e-mail stay in the footer only.
   const site = useSiteSettings();
-  const company = { ...GROUP_COMPANY, name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사"),
+  // Its hero heading settings (title size, horizontal position) are edited in Admin → Компаниуд → Монгол Намшин ХХК.
+  const cms = useCmsData();
+  const heroRaw = (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.kind === "text" && r.source === COMPANY + GROUP_HERO)
+    .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0]?.value;
+  const company = { ...GROUP_COMPANY, hero: readGroupHero(heroRaw), name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사"),
     social: { ...GROUP_COMPANY.social, facebook: site.facebook, instagram: site.instagram } };
   return { company, ogct, balida, visa, travel };
 }
-const detailHref = (f: (typeof FILTERS)[number]) => ("cid" in f ? companyPath(f.cid) : "/about");
+/** Where a filter's company lives: its own page, or (parent company) this overview filtered to it. */
+const detailHref = (f: (typeof FILTERS)[number]) => ("cid" in f ? companyPath(f.cid) : "/services?company=company");
 
 /** One company in the "All" view: the BALIDA hero layout, with an h2 and the company's checkmark points. */
 function CompanyRow({ c, f, lang, index }: { c: Company; f: (typeof FILTERS)[number]; lang: Lang; index: number }) {
@@ -54,8 +63,8 @@ function CompanyRow({ c, f, lang, index }: { c: Company; f: (typeof FILTERS)[num
         <p className="mnc-intro">{L(lang, c.intro)}</p>
         {points.length > 0 && <ul className="mnc-points">{points.map(i => <li key={i.id}><span aria-hidden="true"><CIcon name="check" size={15} /></span>{L(lang, i.title)}</li>)}</ul>}
         <div className="mnc-hero-actions">
-          <Link className="mnc-btn" href={`/services?company=${f.id}`}>{pick(lang, "Дэлгэрэнгүй", "Learn more", "자세히 보기")}{ARROW}</Link>
-          <Link className="mnc-btn is-ghost" href={detailHref(f)}>{f.id === "company" ? pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") : pick(lang, "Компанийн хуудас", "Company page", "회사 페이지")}</Link>
+          <Link className="mnc-btn" href={detailHref(f)}>{pick(lang, "Дэлгэрэнгүй", "Learn more", "자세히 보기")}{ARROW}</Link>
+          {f.id === "company" && <Link className="mnc-btn is-ghost" href="/about">{pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개")}</Link>}
         </div>
       </div>
       {c.heroImage && <figure className="mnc-hero-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.heroImage} alt={L(lang, c.heroAlt)} loading={index === 0 ? "eager" : "lazy"} /></figure>}
@@ -68,29 +77,39 @@ function CompanyRow({ c, f, lang, index }: { c: Company; f: (typeof FILTERS)[num
 
 export default function ServicesOverview({ initial }: { initial: string }) {
   const [lang, setLang] = useLang();
-  const [selected, setSelected] = useState<FilterId | "all">(() => resolve(initial));
+  const router = useRouter();
+  // Only "all" or the parent company is shown here; a group company id means its own page.
+  const [selected, setSelected] = useState<"all" | "company">(() => resolve(initial) === "company" ? "company" : "all");
   const companies = useCompanies(lang);
   // Older links used a hash (/services#visa); a hash never reaches the server, so read it after hydration.
   useEffect(() => {
-    const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (h) setSelected(resolve(h)); };
+    const fromHash = () => {
+      const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+      if (!h) return;
+      const f = FILTERS.find(x => x.id === resolve(h));
+      if (f && "cid" in f) router.replace(companyPath(f.cid));
+      else if (f) setSelected("company");
+    };
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
-  const choose = (id: FilterId | "all") => {
+  }, [router]);
+  const choose = (id: "all" | "company") => {
     setSelected(id);
     // Shareable address without a new history entry; the page itself does not jump.
     history.replaceState(history.state, "", id === "all" ? location.pathname : `${location.pathname}?company=${id}`);
     if (id !== "all") document.getElementById("mnp-biz-filters")?.scrollIntoView({ block: "start" });
   };
-  const current = selected === "all" ? null : FILTERS.find(f => f.id === selected)!;
+  const current = selected === "company" ? FILTERS[0] : null;
 
   const filters = <div className="mnp-biz-filterbar" id="mnp-biz-filters">
     <div className="mnp-wrap mnp-biz-filterbar-inner">
       <p className="mnp-eyebrow">{pick(lang, "Үйл ажиллагаа", "Business Areas", "사업 분야")}</p>
       <div className="mnp-filters" role="group" aria-label={pick(lang, "Компаниар шүүх", "Filter by company", "회사별 보기")}>
         <button type="button" className={selected === "all" ? "is-active" : ""} aria-pressed={selected === "all"} onClick={() => choose("all")}>{pick(lang, "Бүгд", "All", "전체")}</button>
-        {FILTERS.map(f => <button type="button" key={f.id} className={selected === f.id ? "is-active" : ""} aria-pressed={selected === f.id} onClick={() => choose(f.id)}>{f.label}</button>)}
+        {FILTERS.map(f => "cid" in f
+          ? <Link key={f.id} href={companyPath(f.cid)}>{f.label}</Link>
+          : <button type="button" key={f.id} className={selected === f.id ? "is-active" : ""} aria-pressed={selected === f.id} onClick={() => choose("company")}>{f.label}</button>)}
       </div>
     </div>
   </div>;
@@ -111,9 +130,7 @@ export default function ServicesOverview({ initial }: { initial: string }) {
           {filters}
           <div id="mn-programs-list" className="mnc mnp-biz-content" data-mn-section="services.list" data-company={current?.id || "all"}>
             {current
-              ? (current.id === "company"
-                ? <CmsSubtree><CompanyView c={companies.company} lang={lang} crumbCurrent actions={[{ href: "/about", label: pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") }, { href: "#mnc-contact", label: pick(lang, "Холбоо барих", "Contact us", "문의하기"), ghost: true }]} /></CmsSubtree>
-                : <CompanyView c={companies[current.id]} lang={lang} crumbCurrent actions={[{ href: "#mnc-contact", label: pick(lang, "Холбоо барих", "Contact us", "문의하기") }, { href: detailHref(current), label: pick(lang, "Компанийн хуудас", "Company page", "회사 페이지"), ghost: true }]} />)
+              ? <CmsSubtree><CompanyView c={companies.company} lang={lang} crumbCurrent actions={[{ href: "/about", label: pick(lang, "Компанийн танилцуулга", "Company overview", "회사 소개") }, { href: "#mnc-contact", label: pick(lang, "Холбоо барих", "Contact us", "문의하기"), ghost: true }]} /></CmsSubtree>
               : FILTERS.map((f, i) => <CompanyRow key={f.id} c={companies[f.id]} f={f} lang={lang} index={i} />)}
           </div>
         </main>

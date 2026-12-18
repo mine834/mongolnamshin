@@ -3,7 +3,7 @@
 // Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
 import { useState, type ReactNode } from 'react';
 import {
-  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, validMapUrl,
+  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, GROUP_HERO, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, readGroupHero, validMapUrl,
   type CLang, type Company, type CompanyId, type HeroStyle, type Item, type ListSection, type Section, type SectionId, type Tri,
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
@@ -33,6 +33,9 @@ const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag' 
   facts: { title: 'Нэр (жишээ: Байгуулагдсан)', text: 'Утга (жишээ: 2014)' }, timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
 };
 const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
+/** Parent company (Business Areas → MONGOL NAMSHIN LLC): only its hero heading settings are stored. */
+const GROUP_REF = { route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + GROUP_HERO };
+const GROUP_PATH = '/services?company=company';
 const emptyTri = (): Tri => ({ mn: '', en: '', ko: '' });
 const newItem = (): Item => ({ id: `n${Date.now().toString(36)}`, visible: true, title: emptyTri(), text: emptyTri(), image: '', date: '', doc: '', tag: emptyTri(), icon: '', active: false, note: emptyTri(), extra: emptyTri(), images: [], published: false });
 /** Section slots this company does not use: hidden in its defaults and still hidden. They stay in the saved record
@@ -101,24 +104,38 @@ export function ImagesField({ label, value, onChange, hint }: { label: string; v
 
 const VENUE_FACT_LABEL: Record<string, string> = { 'venue-capacity': 'Хүлээн авах хүчин чадал', 'venue-hours': 'Ажиллах цаг', 'venue-location': 'Байршил' };
 
+/** Title X slider range: −100…+100 with 0 in the middle; a stored value beyond that (older records allowed up to 160) widens it. */
+const OFFSET_SLIDER = 100;
+
 /** Hero heading layout: one slider per setting, 0 = automatic. Same in every language; previewed live on the right. */
 function HeroSettings({ value, hasLogo, onChange }: { value: HeroStyle; hasLogo: boolean; onChange: (v: HeroStyle) => void }) {
   const rows: [keyof HeroStyle, string, string][] = [
     ['titleSize', 'Гарчгийн үсгийн хэмжээ', 'Автомат: логотой бол нэг мөрөнд багтахаар, логогүй бол том гарчиг.'],
     ['logoSize', 'Логоны өндөр', 'Автомат: гарчгийн өндөртэй тэнцүү.'],
     ['gap', 'Лого ба гарчгийн зай', 'Автомат: 16–24px.'],
-    ['offsetX', 'Гарчгийг баруун тийш шилжүүлэх', '0 = шилжүүлэхгүй. Утсан дээр бага хэмжээгээр үйлчилнэ.'],
   ];
+  const [olo, ohi] = HERO_LIMITS.offsetX, x = value.offsetX, span = Math.max(OFFSET_SLIDER, Math.abs(x));
+  const setX = (n: number) => onChange({ ...value, offsetX: Number.isFinite(n) ? Math.max(olo, Math.min(ohi, Math.round(n))) : 0 });
   return <div className="mna-stack" style={{ gap: 10 }}>
     {rows.filter(([k]) => hasLogo || (k !== 'logoSize' && k !== 'gap')).map(([k, label, hint]) => {
       const [lo, hi] = HERO_LIMITS[k], v = value[k];
-      return <Field key={k} label={`${label}: ${v ? `${v}px` : k === 'offsetX' ? '0' : 'автомат'}`} hint={hint}>
+      return <Field key={k} label={`${label}: ${v ? `${v}px` : 'автомат'}`} hint={hint}>
         <div className="mna-row" style={{ gap: 8, alignItems: 'center' }}>
-          <input type="range" min={k === 'offsetX' ? 0 : lo} max={hi} step={1} value={v || (k === 'offsetX' ? 0 : lo)} style={{ flex: 1 }} onChange={e => onChange({ ...value, [k]: Number(e.target.value) })} aria-label={label} />
-          <button type="button" className="mna-btn small ghost" disabled={!v} onClick={() => onChange({ ...value, [k]: 0 })}>{k === 'offsetX' ? '0' : 'Автомат'}</button>
+          <input type="range" min={lo} max={hi} step={1} value={v || lo} style={{ flex: 1 }} onChange={e => onChange({ ...value, [k]: Number(e.target.value) })} aria-label={label} />
+          <button type="button" className="mna-btn small ghost" disabled={!v} onClick={() => onChange({ ...value, [k]: 0 })}>Автомат</button>
         </div>
       </Field>;
     })}
+    <Field label={`Гарчгийн хэвтээ байрлал (X): ${x > 0 ? `+${x}` : x}px`} hint={`Сөрөг утга зүүн, эерэг утга баруун тийш; 0 = анхны байрлал. Зөвхөн нэрийг хөдөлгөнө — лого байрандаа үлдэнэ, логотой давхцахгүй. Утсан дээр бага хэмжээгээр үйлчилнэ (${olo}…+${ohi}px).`}>
+      <div className="mna-row" style={{ gap: 8, alignItems: 'center' }}>
+        <span className="mna-small mna-muted" aria-hidden="true">←</span>
+        <input type="range" min={-span} max={span} step={1} value={x} style={{ flex: 1 }} onChange={e => setX(Number(e.target.value))} aria-label="Гарчгийн хэвтээ байрлал (X)" list="mna-offset-zero" />
+        <datalist id="mna-offset-zero"><option value={0} /></datalist>
+        <span className="mna-small mna-muted" aria-hidden="true">→</span>
+        <input type="number" min={olo} max={ohi} step={1} value={x} onChange={e => setX(Number(e.target.value))} style={{ width: 72 }} aria-label="X (px)" />
+        <button type="button" className="mna-btn small ghost" disabled={!x} onClick={() => setX(0)}>0</button>
+      </div>
+    </Field>
     {!hasLogo && <p className="mna-small mna-muted">Лого оруулбал логоны хэмжээ, зайн тохиргоо гарч ирнэ.</p>}
     <button type="button" className="mna-btn small ghost" style={{ alignSelf: 'flex-start' }} disabled={JSON.stringify(value) === JSON.stringify(HERO_AUTO)} onClick={() => onChange({ ...HERO_AUTO })}>Анхны тохиргоонд буцаах</button>
   </div>;
@@ -174,6 +191,8 @@ function ItemsEditor({ kind, items, lang, onChange, special }: { kind: Kind; ite
 export default function CompaniesAdmin() {
   const draft = useCmsDraft('companies');
   const [id, setId] = useState<CompanyId>('ogct');
+  // The parent company entry edits only its hero heading (it has no CMS company record of its own).
+  const [group, setGroup] = useState(false);
   const [sel, setSel] = useState<'basic' | SectionId>('basic');
   const [lang, setLang] = useState<CLang>('mn');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
@@ -204,8 +223,18 @@ export default function CompaniesAdmin() {
   };
   const counts: Record<string, number> = Object.fromEntries(LIST_SECTIONS.map(k => [k, c.items[k].filter(i => i.visible).length]));
 
+  const groupHero = readGroupHero(draft.value(GROUP_REF));
+  const setGroupHero = (h: HeroStyle) => draft.set(GROUP_REF, JSON.stringify(h) === JSON.stringify(HERO_AUTO) ? null : JSON.stringify({ hero: h }));
+  const path = group ? GROUP_PATH : companyPath(id);
+
   let inspector: ReactNode;
-  if (!section) {
+  if (group) {
+    inspector = <>
+      <h3>Монгол Намшин ХХК · Гарчгийн байрлал, хэмжээ</h3>
+      <Notice kind="info">“Үйл ажиллагаа” хуудасны “MONGOL NAMSHIN LLC” шүүлтүүрээр харагдах хэсгийн гарчиг. MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Бичвэрийг “Хуудсууд → Үйл ажиллагаа”-аас засна.</Notice>
+      <HeroSettings value={groupHero} hasLogo={false} onChange={setGroupHero} />
+    </>;
+  } else if (!section) {
     inspector = <>
       <h3>Hero ба үндсэн мэдээлэл</h3>
       <Field label="Компанийн нэр" hint="Бүх хэл дээр ижил."><input value={c.name} maxLength={80} onChange={e => update({ name: e.target.value })} /></Field>
@@ -219,8 +248,14 @@ export default function CompaniesAdmin() {
       <Notice kind="info">MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Өөрчлөлтийг баруун талын урьдчилсан харагдацаас шууд харна; Desktop / Mobile товчоор шалгана уу.</Notice>
       <HeroSettings value={c.hero} hasLogo={!!c.logo} onChange={h => update({ hero: h })} />
       <div className="mna-sep" />
+      <h3>Онцлох статус</h3>
+      <p className="mna-small mna-muted">Нэрийн доор товч тодруулга, танилцуулгын эхний догол мөр болж харагдана.</p>
+      <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={c.status.on} onChange={e => update({ status: { ...c.status, on: e.target.checked } })} />Сайт дээр харуулах</label>
+      <Notice kind="warn">Албан ёсны томилгооны баримт эсвэл албан ёсны эх сурвалжаар (ж: visaforkorea.mn → Албан ёсны төлөөлөн гүйцэтгэх байгууллагууд) хүчинтэй эсэхийг шалгасны дараа л асаана уу.{id === 'ezvisa' && ' Асаахаас өмнө “Түгээмэл асуулт” хэсгийн “Та нар элчин сайдын яамны төлөөлөгч мөн үү? — Үгүй” гэсэн хариултыг шинэчилнэ үү, эс бөгөөс хоорондоо зөрнө.'}</Notice>
+      <TriField label="Статусын бичвэр" value={c.status.text} lang={lang} area onChange={v => update({ status: { ...c.status, text: v } })} />
+      <div className="mna-sep" />
       <h3>Танилцуулгын хэсэг</h3>
-      <TriField label="Танилцуулга бичвэр" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} />
+      <TriField label="Танилцуулга бичвэр" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} hint="Хоосон мөрөөр тусгаарласан хэсэг тусдаа догол мөр болно." />
       <ImageField label="Танилцуулгын зураг" value={c.aboutImage} onChange={v => update({ aboutImage: v })} />
       <TriField label="Анхааруулга / тайлбар" value={c.notice} lang={lang} area onChange={v => update({ notice: v })} hint="Хоосон бол харагдахгүй." />
       <h3 style={{ marginTop: 6 }}>Мэдээллийн картууд</h3>
@@ -254,6 +289,13 @@ export default function CompaniesAdmin() {
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
       {section.id === 'news' && <Notice kind="info">Энэ компанид холбогдсон, нийтлэгдсэн мэдээ “Мэдээ” цэснээс (Холбогдох компани талбараар) автоматаар харагдана. Мэдээгүй үед хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Карт бүрийг нээж текст ба/эсвэл зураг оруулаад, ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “Нийтэлсэн”-ийг сонгоно. Ноорог эсвэл хоосон карт сайт дээр “Мэдээлэл бэлтгэгдэж байна” гэж харагдах бөгөөд цонх нээгдэхгүй. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
+      {section.id === 'visa' && <>
+        <h3 style={{ marginTop: 6 }}>Албан ёсны материалын жагсаалтын холбоос</h3>
+        <p className="mna-small mna-muted">Дөрвөн картын доор том товч болж харагдана, шинэ tab-д нээгдэнэ. Хаягийг хоосон болговол товч харагдахгүй.</p>
+        <Field label="Холбоос (https://)" hint={c.visaLink.url && !/^https:\/\/\S+$/.test(c.visaLink.url) ? 'https:// хаяг байх ёстой — хадгалахад хасагдана.' : undefined}><input type="url" value={c.visaLink.url} maxLength={500} onChange={e => update({ visaLink: { ...c.visaLink, url: e.target.value.trim() } })} /></Field>
+        <TriField label="Товчны бичвэр" value={c.visaLink.label} lang={lang} onChange={v => update({ visaLink: { ...c.visaLink, label: v } })} />
+        <TriField label="Товчны өмнөх тайлбар" value={c.visaLink.text} lang={lang} area onChange={v => update({ visaLink: { ...c.visaLink, text: v } })} />
+      </>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
         <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана (гарчиг, дараалал, нуухыг “Hero ба үндсэн мэдээлэл → Мэдээллийн картууд”-аас).</Notice>
@@ -287,16 +329,19 @@ export default function CompaniesAdmin() {
   return <div className={`mna-editor${showLeft ? ' show-left' : ''}`}>
     <aside className="mna-editor-left" aria-label="Компани ба хэсгүүд">
       <div className="mna-tree-label">Компаниуд</div>
-      <div className="mna-tree">{COMPANY_IDS.map(x => <button key={x} type="button" className={`mna-tree-page${x === id ? ' is-active' : ''}`} onClick={() => { setId(x); setSel('basic'); setShowLeft(false); }}>
-        {LABEL[x]}{draft.isChanged(ref(x)) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{companyPath(x)}</span></button>)}</div>
-      <div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
+      <div className="mna-tree">{COMPANY_IDS.map(x => <button key={x} type="button" className={`mna-tree-page${!group && x === id ? ' is-active' : ''}`} onClick={() => { setGroup(false); setId(x); setSel('basic'); setShowLeft(false); }}>
+        {LABEL[x]}{draft.isChanged(ref(x)) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{companyPath(x)}</span></button>)}
+        <button type="button" className={`mna-tree-page${group ? ' is-active' : ''}`} onClick={() => { setGroup(true); setShowLeft(false); }}>
+          Монгол Намшин ХХК{draft.isChanged(GROUP_REF) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{GROUP_PATH} · гарчиг</span></button>
+      </div>
+      {!group && <><div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
       <div className="mna-sections">
         <button type="button" className={`mna-section-btn${sel === 'basic' ? ' is-active' : ''}`} onClick={() => { setSel('basic'); setShowLeft(false); }}><span className="num">★</span><span className="grow">Hero ба үндсэн мэдээлэл</span></button>
         {listed.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel === s.id ? ' is-active' : ''}${s.visible ? '' : ' is-hidden'}`} onClick={() => { setSel(s.id); setShowLeft(false); }}>
           <span className="num">{i + 1}</span><span className="grow">{SECTION_LABEL[s.id]}{s.id in counts ? ` (${counts[s.id]})` : ''}</span>
           {!s.visible && <span className="mna-pill bad">нуусан</span>}
         </button>)}
-      </div>
+      </div></>}
     </aside>
     <section className="mna-editor-center">
       <div className="mna-toolbar">
@@ -307,17 +352,17 @@ export default function CompaniesAdmin() {
           <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
         </div>
         <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
-        <a className="mna-btn small ghost" href={companyPath(id)} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
+        <a className="mna-btn small ghost" href={path} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
         <span className="mna-top-spacer" style={{ flex: 1 }} />
         <PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} />
       </div>
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
-      <PreviewFrame path={companyPath(id)} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} reloadKey={reload} />
+      <PreviewFrame path={path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} reloadKey={reload} />
     </section>
     <aside className="mna-editor-right" aria-label="Засварлагч">
       <div className="mna-inspector">
         {!draft.rows ? <Spinner label="Ачааллаж байна…" /> : <>
-          <p className="mna-small mna-muted" style={{ margin: 0 }}>{LABEL[id]} · бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</p>
+          <p className="mna-small mna-muted" style={{ margin: 0 }}>{group ? 'Монгол Намшин ХХК' : LABEL[id]} · бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</p>
           {inspector}
           <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
         </>}
