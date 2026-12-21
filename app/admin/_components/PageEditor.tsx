@@ -127,6 +127,14 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
       if (!el) continue;
       it.pos = order.get(el) ?? 0;
       it.cls = `${el.getAttribute('class') || ''} ${el.parentElement?.getAttribute('class') || ''}`.toLowerCase();
+      // Fields that belong together but sit apart on the page (a name in a list, its picture beside it) name their
+      // card with data-mn-cms-card; those group by that name.
+      const tagged = el.closest<HTMLElement>('[data-mn-cms-card]');
+      if (tagged && sec.contains(tagged)) {
+        const id = 'tag:' + tagged.dataset.mnCmsCard;
+        it.group = id; it.groupLabel = tagged.dataset.mnCmsCardLabel || tagged.dataset.mnCmsCard || 'Карт';
+        continue;
+      }
       // A single card block (one stat, a signature box) still groups its own fields, like repeated cards do.
       const card = cardOf(el, sec) || el.parentElement?.closest('article, [class*="card"], [class*="stat"], [class*="sign"]');
       if (card && !sec.contains(card)) continue;

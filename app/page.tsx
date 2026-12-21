@@ -50,31 +50,52 @@ function HomeHero({ lang }: { lang: Lang }) {
   </section></CmsSubtree>;
 }
 
-function CompanyCard({ c, lang }: { c: HomeCompany; lang: Lang }) {
+// MN_HOME_COMPANIES_SHOWCASE_V1: names on the left (the chosen one opens with its type, text and link), its picture on
+// the right. Turns to the next company every few seconds until the visitor picks one. Every text, link and image keeps
+// its CMS ID (home.companies.<id>.*), so the admin page editor edits them as before.
+const ROTATE_MS = 6000;
+
+function CompanyItem({ c, lang, on, onPick }: { c: HomeCompany; lang: Lang; on: boolean; onPick: () => void }) {
+  const k = `home.companies.${c.id}`;
+  return <CmsSubtree><li className={`mnh-sc-item${on ? " is-on" : ""}`} data-mn-cms-card={c.id} data-mn-cms-card-label={c.name}>
+    <button type="button" className="mnh-sc-name" aria-expanded={on} aria-controls={`mnh-sc-${c.id}`} onClick={onPick} onFocus={onPick}>
+      <h3 data-mn-cms-key={`${k}.name`} data-cms-ignore>{c.name}</h3>
+    </button>
+    <div className="mnh-sc-detail" id={`mnh-sc-${c.id}`}>
+      <div>
+        <p className="mnh-card-type" data-mn-cms-key={`${k}.type`} data-cms-ignore>{c.type[lang]}</p>
+        <p className="mnh-sc-desc" data-mn-cms-key={`${k}.desc`} data-cms-ignore>{c.desc[lang]}</p>
+        <a className="mnh-sc-link" href={c.href} tabIndex={on ? 0 : -1} data-mn-cms-key={`${k}.link`} data-cms-ignore>{`${HOME_COMPANIES_HEAD.details[lang]}: ${c.name}`}<Arrow /></a>
+      </div>
+    </div>
+    <span className="mnh-sc-bar" aria-hidden="true"><i /></span>
+  </li></CmsSubtree>;
+}
+
+function CompanyPicture({ c, lang, on }: { c: HomeCompany; lang: Lang; on: boolean }) {
   const k = `home.companies.${c.id}`;
   const image = useCmsImage(`${k}.image`, c.image);
   const logo = useCmsImage(`${k}.logo`, "");
-  return <CmsSubtree><article className="mnh-card">
-    <div className="mnh-card-media">
-      {!image.hidden && <img src={image.src} alt={c.imageAlt[lang]} loading="lazy" decoding="async"
-        data-mn-cms-image-key={`${k}.image`} data-mn-cms-image-label={`${c.name} · зураг`} data-cms-ignore />}
-    </div>
-    <div className="mnh-card-body">
-      <div className="mnh-card-brand">
-        {/* Official logo only when one has been added in the CMS; otherwise the brand name alone (no invented logo). */}
-        {logo.src && !logo.hidden
-          ? <img className="mnh-card-logo" src={logo.src} alt="" data-mn-cms-image-key={`${k}.logo`} data-mn-cms-image-label={`${c.name} · лого`} data-cms-ignore />
-          : <span className="mnh-card-logo-slot" data-mn-cms-image-key={`${k}.logo`} data-mn-cms-image-label={`${c.name} · лого (хоосон)`} hidden />}
-        <h3 data-mn-cms-key={`${k}.name`} data-cms-ignore>{c.name}</h3>
-      </div>
-      <p className="mnh-card-type" data-mn-cms-key={`${k}.type`} data-cms-ignore>{c.type[lang]}</p>
-      <p className="mnh-card-desc" data-mn-cms-key={`${k}.desc`} data-cms-ignore>{c.desc[lang]}</p>
-      <a className="mnh-card-link" href={c.href} data-mn-cms-key={`${k}.link`} data-cms-ignore>{`${HOME_COMPANIES_HEAD.details[lang]}: ${c.name}`}<Arrow /></a>
-    </div>
-  </article></CmsSubtree>;
+  return <CmsSubtree><a className={`mnh-sc-pic${on ? " is-on" : ""}`} href={c.href} tabIndex={-1} aria-hidden={!on} data-mn-cms-card={c.id} data-mn-cms-card-label={c.name}>
+    {!image.hidden && <img src={image.src} alt={c.imageAlt[lang]} loading="lazy" decoding="async"
+      data-mn-cms-image-key={`${k}.image`} data-mn-cms-image-label={`${c.name} · зураг`} data-cms-ignore />}
+    {/* Official logo only when one has been added in the CMS; otherwise nothing (no invented logo). */}
+    {logo.src && !logo.hidden
+      ? <img className="mnh-sc-logo" src={logo.src} alt="" data-mn-cms-image-key={`${k}.logo`} data-mn-cms-image-label={`${c.name} · лого`} data-cms-ignore />
+      : <span className="mnh-card-logo-slot" data-mn-cms-image-key={`${k}.logo`} data-mn-cms-image-label={`${c.name} · лого (хоосон)`} hidden />}
+  </a></CmsSubtree>;
 }
 
 function HomeCompanies({ lang }: { lang: Lang }) {
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (!auto || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.self !== window.top) return;
+    const t = window.setTimeout(() => setActive(a => (a + 1) % HOME_COMPANIES.length), ROTATE_MS);
+    return () => window.clearTimeout(t);
+  }, [active, auto, paused]);
+  const pick = (i: number) => { setAuto(false); setActive(i); };
   return <CmsSubtree><section className="mnh-companies" id="companies" data-mn-section="home.companies" aria-labelledby="mnh-companies-title">
     <div className="mnh-wrap">
       <div className="mnh-section-head">
@@ -83,7 +104,11 @@ function HomeCompanies({ lang }: { lang: Lang }) {
         <span className="mnh-rule" aria-hidden="true" />
       </div>
       <p className="mnh-section-sub" data-mn-cms-key="home.companies.subtitle" data-cms-ignore>{HOME_COMPANIES_HEAD.subtitle[lang]}</p>
-      <div className="mnh-cards">{HOME_COMPANIES.map(c => <CompanyCard key={c.id} c={c} lang={lang} />)}</div>
+      <div className={`mnh-sc${auto && !paused ? " is-auto" : ""}`} style={{ ["--mnh-sc-ms" as string]: `${ROTATE_MS}ms` }}
+        onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+        <ol className="mnh-sc-list">{HOME_COMPANIES.map((c, i) => <CompanyItem key={c.id} c={c} lang={lang} on={i === active} onPick={() => pick(i)} />)}</ol>
+        <div className="mnh-sc-stage">{HOME_COMPANIES.map((c, i) => <CompanyPicture key={c.id} c={c} lang={lang} on={i === active} />)}</div>
+      </div>
     </div>
   </section></CmsSubtree>;
 }

@@ -116,3 +116,6 @@ html[data-mn-motion] :is(.mnh-button,.mnp-btn,.mnc-btn,.mnh-card-link){transitio
 html[data-mn-motion] .mnh .mnh-hero.is-cinema.is-single .mnh-hero-img{left:-22px;right:-22px;width:calc(100% + 44px)}
 @media (prefers-reduced-motion:reduce){.mnh .mnh-hero.is-cinema :is(.mnh-hero-eyebrow,.mnh-hero-text,.mnh-hero-actions){animation:none!important}}
 @media (max-width:760px){html[data-mn-motion] .mnh .mnh-hero.is-cinema .mnh-hero-left{left:-22px;width:calc(100% + 44px)}}
+/* MN_HOME_COMPANIES_SHOWCASE_V1: the picture stage wipes in like the other media */
+html[data-mn-motion] .mnh-sc-stage[data-mn-reveal="wipe"] .mnh-sc-pic.is-on{transition:opacity .7s ease,clip-path 1.2s var(--mn-ease-io)}
+html[data-mn-motion] .mnh-sc-stage[data-mn-reveal="wipe"]:not([data-mn-in]) .mnh-sc-pic{clip-path:inset(0 100% 0 0)}
