@@ -216,6 +216,14 @@ function OffsetPanel({ id, title, hint, draft }: { id: LayoutId; title: string; 
 
 /** The image's frame in the preview: its shape and how the site's CSS draws it without saved framing. */
 type ImageProbe = { aspect: number; baseline: ImagePos };
+/** The element's current on-page font size (px) in the preview, so size controls start from what is shown. */
+function probeFontSize(doc: Document | null, source: string): number | null {
+  const el = doc?.querySelector<HTMLElement>(`[data-mn-cms-key="${CSS.escape(source)}"]`);
+  if (!el || !el.getClientRects().length) return null;
+  const px = parseFloat(getComputedStyle(el).fontSize);
+  return Number.isFinite(px) && px > 0 ? Math.round(px) : null;
+}
+
 function probeImage(doc: Document | null, source: string): ImageProbe | null {
   if (!doc) return null;
   const el = doc.querySelector<HTMLElement>(`[data-mn-cms-image-key="${CSS.escape(source)}"]`)
@@ -233,7 +241,10 @@ function probeImage(doc: Document | null, source: string): ImageProbe | null {
   return { aspect, baseline };
 }
 
-function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null }) {
+// Colours already used by the site theme (logo navy and green, body text, muted text, white).
+const BRAND_SWATCHES = [['#22398a', 'Брэнд navy'], ['#1d2f74', 'Гүн navy'], ['#38ad90', 'Логоны ногоон'], ['#172033', 'Үндсэн бичвэр'], ['#5b6473', 'Саарал бичвэр'], ['#ffffff', 'Цагаан']] as const;
+
+function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => number | null }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
   const textRef = { route, lang, kind: item.kind, source: item.source } as const;
   const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
@@ -242,6 +253,8 @@ function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: I
   const style = readJson<ElementStyle>(draft.value(styleRef), sanitizeElementStyle, sanitizeElementStyle({}));
   const [allLangs, setAllLangs] = useState(true);
   const [picker, setPicker] = useState(false);
+  const [step, setStep] = useState(4);
+  const [baseSize] = useState(() => (item.kind === 'text' ? fontProbe?.() ?? null : null));
   const hidden = current === HIDDEN;
   const langsFor = (all: boolean) => all && item.stable ? LANGS : [lang];
 
@@ -293,48 +306,98 @@ function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: I
     </div>;
   }
 
-  return <div className="mna-stack">
-    <div className="mna-row" style={{ justifyContent: 'space-between' }}>
-      <LangTabs value={lang} onChange={setLang} marks={{ mn: draft.isChanged({ ...textRef, lang: 'mn' }), en: draft.isChanged({ ...textRef, lang: 'en' }), ko: draft.isChanged({ ...textRef, lang: 'ko' }) }} />
+  const styled = !isEmptyStyle(style);
+  const resetStyle = () => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); };
+  const nudge = (dx: number, dy: number) => setStyle({ x: style.x + dx * step, y: style.y + dy * step });
+  return <div className="mna-insp">
+    <div className="mna-insp-head">
+      <div style={{ minWidth: 0 }}>
+        <small>{/^h[1-3]$/.test(item.tag) ? 'Гарчиг' : /^h[4-6]$/.test(item.tag) ? 'Дэд гарчиг' : item.tag === 'a' || item.tag === 'button' ? 'Холбоос, товч' : 'Бичвэр'}</small>
+        <strong title={item.text}>{(item.text || item.label || '').replace(/<[^>]+>/g, '').slice(0, 60) || 'Сонгосон элемент'}</strong>
+      </div>
       {item.stable ? <span className="mna-pill ok" title={item.source}>Тогтмол ID</span> : <span className="mna-pill warn" title="Энэ бичвэрт тогтмол ID байхгүй тул тухайн хэлний эх бичвэрээр танигдана.">Эх бичвэрээр</span>}
     </div>
-    {!item.stable && <p className="mna-small mna-muted">Энэ бичвэр зөвхөн {lang.toUpperCase()} хэл дээр засагдана. Бусад хэлийг тухайн хэлний preview-ээс сонгож засна.</p>}
-    {hidden ? <Notice kind="warn">Энэ хэл дээр нуугдсан.</Notice> :
-      <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
-    <div className="mna-row">
-      <button type="button" className="mna-btn small" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)} title="Кодын анхны бичвэр рүү буцаах">Анхны бичвэр</button>
-      <button type="button" className="mna-btn small danger" onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? 'Харуулах' : 'Нуух'}</button>
-    </div>
-    {item.href !== undefined && item.stable && <Field label="Холбоос (href)" hint="/хуудас, #хэсэг, https://, mailto:, tel:">
-      <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
-      {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
-    </Field>}
-    <div className="mna-sep" />
-    <h3>Хэмжээ ба өнгө</h3>
-    <div className="mna-grid mna-grid-2">
-      <Field label="Үсгийн хэмжээ (px)"><input type="number" min={0} max={150} value={style.fontSize || ''} placeholder="Одоогийн" onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} /></Field>
-      <Field label="Жин"><select value={style.fontWeight} onChange={e => setStyle({ fontWeight: Number(e.target.value) })}><option value={0}>Одоогийн</option>{[300, 400, 500, 600, 700, 800, 900].map(w => <option key={w} value={w}>{w}</option>)}</select></Field>
-      <Field label="Мөр хоорондын зай"><select value={style.lineHeight} onChange={e => setStyle({ lineHeight: Number(e.target.value) })}><option value={0}>Одоогийн</option>{[1, 1.1, 1.2, 1.35, 1.5, 1.7, 2].map(n => <option key={n} value={n}>{n}</option>)}</select></Field>
-      <Field label="Тэгшлэх"><select value={style.align} onChange={e => setStyle({ align: e.target.value as ElementStyle['align'] })}><option value="">Одоогийн</option><option value="left">Зүүн</option><option value="center">Голлох</option><option value="right">Баруун</option></select></Field>
-    </div>
-    <ColorField label="Үсгийн өнгө" value={style.color} onChange={v => setStyle({ color: v })} />
-    <div className="mna-field">Байрлал (аюулгүй хязгаар ±300px)
-      <div className="mna-row">
-        <div className="mna-pad" aria-label="Байрлал зөөх">
-          <span /><button type="button" aria-label="Дээш" onClick={() => setStyle({ y: style.y - 4 })}>↑</button><span />
-          <button type="button" aria-label="Зүүн" onClick={() => setStyle({ x: style.x - 4 })}>←</button>
-          <button type="button" aria-label="Тэглэх" onClick={() => setStyle({ x: 0, y: 0 })}>⟲</button>
-          <button type="button" aria-label="Баруун" onClick={() => setStyle({ x: style.x + 4 })}>→</button>
-          <span /><button type="button" aria-label="Доош" onClick={() => setStyle({ y: style.y + 4 })}>↓</button><span />
+
+    <section className="mna-insp-card">
+      <header><span>Бичвэр</span><LangTabs value={lang} onChange={setLang} marks={{ mn: draft.isChanged({ ...textRef, lang: 'mn' }), en: draft.isChanged({ ...textRef, lang: 'en' }), ko: draft.isChanged({ ...textRef, lang: 'ko' }) }} /></header>
+      {!item.stable && <p className="mna-insp-note">Энэ бичвэр зөвхөн {lang.toUpperCase()} хэл дээр засагдана. Бусад хэлийг тухайн хэлний preview-ээс сонгож засна.</p>}
+      {hidden ? <Notice kind="warn">Энэ хэл дээр нуугдсан.</Notice> :
+        <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
+      <div className="mna-insp-actions">
+        <button type="button" className="mna-btn small ghost" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)} title="Кодын анхны бичвэр рүү буцаах">{Icon.refresh}Анхны бичвэр</button>
+        <button type="button" className="mna-btn small ghost" onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? Icon.eye : Icon.eyeOff}{hidden ? 'Харуулах' : 'Нуух'}</button>
+      </div>
+      {item.href !== undefined && item.stable && <Field label="Холбоос (href)" hint="/хуудас, #хэсэг, https://, mailto:, tel:">
+        <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
+        {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
+      </Field>}
+    </section>
+
+    <section className="mna-insp-card">
+      <header><span>Үсэг</span>{(style.fontSize || style.fontWeight || style.lineHeight || style.align) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ fontSize: 0, fontWeight: 0, lineHeight: 0, align: '' })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
+      <div className="mna-insp-label">Хэмжээ <b>{style.fontSize ? `${style.fontSize}px` : baseSize ? `Одоогийн · ${baseSize}px` : 'Одоогийн'}</b></div>
+      <div className="mna-insp-size">
+        <button type="button" aria-label="Жижигрүүлэх" onClick={() => setStyle({ fontSize: Math.max(8, (style.fontSize || baseSize || 16) - 2) })}>A−</button>
+        <input type="range" min={8} max={150} step={1} value={style.fontSize || baseSize || 16} onChange={e => setStyle({ fontSize: Number(e.target.value) })} aria-label="Үсгийн хэмжээ" className={style.fontSize ? '' : 'is-unset'} />
+        <button type="button" aria-label="Томруулах" onClick={() => setStyle({ fontSize: Math.min(150, (style.fontSize || baseSize || 16) + 2) })}>A+</button>
+        <input type="number" min={0} max={150} value={style.fontSize || ''} placeholder={baseSize ? String(baseSize) : '—'} onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} aria-label="Үсгийн хэмжээ (px)" />
+      </div>
+      <div className="mna-insp-label">Жин</div>
+      <div className="mna-seg mna-seg-grid" role="group" aria-label="Жин">
+        {([[0, 'Одоогийн'], [300, 'Нимгэн'], [400, 'Энгийн'], [600, 'Дунд'], [700, 'Тод'], [900, 'Хэт тод']] as const).map(([w, l]) =>
+          <button key={w} type="button" aria-pressed={style.fontWeight === w} onClick={() => setStyle({ fontWeight: w })} style={w ? { fontWeight: w } : undefined}>{l}</button>)}
+      </div>
+      <div className="mna-insp-two">
+        <div>
+          <div className="mna-insp-label">Тэгшлэх</div>
+          <div className="mna-seg" role="group" aria-label="Тэгшлэх">
+            {([['', 'Одоогийн', null], ['left', 'Зүүн', 'M4 6h16M4 10h10M4 14h16M4 18h10'], ['center', 'Голлох', 'M4 6h16M7 10h10M4 14h16M7 18h10'], ['right', 'Баруун', 'M4 6h16M10 10h10M4 14h16M10 18h10']] as const).map(([a, l, d]) =>
+              <button key={a} type="button" aria-pressed={style.align === a} title={l} aria-label={l} onClick={() => setStyle({ align: a })}>{d ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={d} /></svg> : 'Авто'}</button>)}
+          </div>
         </div>
-        <div className="mna-stack" style={{ gap: 6 }}>
-          <label className="mna-row mna-small">X <input type="number" min={-300} max={300} step={1} value={style.x} onChange={e => setStyle({ x: Number(e.target.value) || 0 })} style={{ width: 84 }} /> px</label>
-          <label className="mna-row mna-small">Y <input type="number" min={-300} max={300} step={1} value={style.y} onChange={e => setStyle({ y: Number(e.target.value) || 0 })} style={{ width: 84 }} /> px</label>
+        <div>
+          <div className="mna-insp-label">Мөрийн зай</div>
+          <div className="mna-seg" role="group" aria-label="Мөр хоорондын зай">
+            {([[0, 'Авто'], [1.1, '1.1'], [1.35, '1.35'], [1.6, '1.6'], [2, '2']] as const).map(([n, l]) =>
+              <button key={n} type="button" aria-pressed={style.lineHeight === n} onClick={() => setStyle({ lineHeight: n })}>{l}</button>)}
+          </div>
         </div>
       </div>
-    </div>
-    {item.stable && <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Хэмжээ/өнгийг бүх хэлэнд хэрэглэх</label>}
-    <button type="button" className="mna-btn small" onClick={() => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); }}>Загварыг анхны байдалд</button>
+    </section>
+
+    <section className="mna-insp-card">
+      <header><span>Өнгө</span>{style.color ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ color: '' })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
+      <div className="mna-swatches" role="group" aria-label="Брэндийн өнгө">
+        {BRAND_SWATCHES.map(([c, l]) => <button key={c} type="button" title={`${l} ${c}`} aria-label={l} aria-pressed={style.color.toLowerCase() === c} style={{ background: c }} onClick={() => setStyle({ color: c })} />)}
+      </div>
+      <ColorField label="Өөр өнгө" value={style.color} onChange={v => setStyle({ color: v })} />
+    </section>
+
+    <section className="mna-insp-card">
+      <header><span>Байрлал</span>{(style.x || style.y) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ x: 0, y: 0 })}>Байранд нь</button> : <em>Байрандаа</em>}</header>
+      <div className="mna-insp-move">
+        <div className="mna-joy" aria-label="Байрлал зөөх">
+          <button type="button" className="u" aria-label="Дээш" onClick={() => nudge(0, -1)}>↑</button>
+          <button type="button" className="l" aria-label="Зүүн" onClick={() => nudge(-1, 0)}>←</button>
+          <button type="button" className="c" aria-label="Тэглэх" title="Байранд нь" onClick={() => setStyle({ x: 0, y: 0 })}>●</button>
+          <button type="button" className="r" aria-label="Баруун" onClick={() => nudge(1, 0)}>→</button>
+          <button type="button" className="d" aria-label="Доош" onClick={() => nudge(0, 1)}>↓</button>
+        </div>
+        <div className="mna-insp-xy">
+          <label><span>X</span><input type="number" min={-300} max={300} value={style.x} onChange={e => setStyle({ x: Number(e.target.value) || 0 })} /><i>px</i></label>
+          <label><span>Y</span><input type="number" min={-300} max={300} value={style.y} onChange={e => setStyle({ y: Number(e.target.value) || 0 })} /><i>px</i></label>
+          <div className="mna-seg mna-seg-sm" role="group" aria-label="Нэг дарахад">
+            {[1, 4, 10, 20].map(n => <button key={n} type="button" aria-pressed={step === n} onClick={() => setStep(n)}>{n}px</button>)}
+          </div>
+        </div>
+      </div>
+      <p className="mna-insp-note">Хязгаар ±300px. Нэг дарахад зөөх зайг дээрээс сонгоно.</p>
+    </section>
+
+    <footer className="mna-insp-foot">
+      {item.stable && <label className="mna-switch"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /><span aria-hidden="true" />Загварыг MN / EN / KO бүгдэд</label>}
+      <button type="button" className="mna-btn small" disabled={!styled} onClick={resetStyle}>{Icon.refresh}Загварыг бүхэлд нь арилгах</button>
+    </footer>
   </div>;
 }
 
@@ -544,7 +607,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           <div className="mna-row" style={{ justifyContent: 'space-between' }}>
             <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
           </div>
-          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={item.kind === 'image' ? () => probeImage(docRef.current, item.source) : undefined} /> : <>
+          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={item.kind === 'image' ? () => probeImage(docRef.current, item.source) : undefined} fontProbe={item.stable ? () => probeFontSize(docRef.current, item.source) : undefined} /> : <>
             {section.id === TOURS_HERO_SECTION && <><ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /><div className="mna-sep" /></>}
             {(() => { const extra = sectionPanel?.(section.id, draft, lang); return extra ? <>{extra}<div className="mna-sep" /></> : null; })()}
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />

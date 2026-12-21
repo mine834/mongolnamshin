@@ -365,3 +365,59 @@
   .mna-tile-ic{width:38px;height:38px;border-radius:11px}
   .mna-tile strong{font-size:22px}
 }
+
+/* ===== Element inspector: grouped cards ===== */
+.mna .mna-insp{display:flex;flex-direction:column;gap:12px}
+.mna .mna-insp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#eef2fb,#e8f6f1)}
+.mna .mna-insp-head small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2f8f77}
+.mna .mna-insp-head strong{display:block;font-size:15px;color:#1d2f74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mna .mna-insp-card{border:1px solid #e4e8f2;border-radius:14px;background:#fff;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(29,47,116,.04)}
+.mna .mna-insp-card>header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.mna .mna-insp-card>header>span{font-size:13.5px;font-weight:700;color:#1d2f74}
+.mna .mna-insp-card>header>em{font-style:normal;font-size:11.5px;color:#98a2b3;background:#f4f6fb;border-radius:99px;padding:3px 9px}
+.mna .mna-insp-card>header .mna-tabs{transform:scale(.92);transform-origin:right center}
+.mna .mna-insp-clear{border:0;background:#e8f6f1;color:#23816b;font-size:11.5px;font-weight:600;border-radius:99px;padding:4px 10px;cursor:pointer}
+.mna .mna-insp-clear:hover{background:#d3efe5}
+.mna .mna-insp-note{margin:0;font-size:12px;color:#7a8499;line-height:1.45}
+.mna .mna-insp-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mna .mna-insp-actions .mna-btn svg,.mna .mna-insp-foot .mna-btn svg{width:14px;height:14px}
+.mna .mna-insp-label{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;color:#5b6473;margin-top:2px}
+.mna .mna-insp-label b{font-weight:700;color:#1d2f74;font-size:12px}
+.mna .mna-insp-size{display:grid;grid-template-columns:34px 1fr 34px 62px;align-items:center;gap:6px}
+.mna .mna-insp-size>button{height:32px;border:1px solid #e4e8f2;background:#f7f9fd;border-radius:9px;font-size:12px;font-weight:700;color:#1d2f74;cursor:pointer}
+.mna .mna-insp-size>button:hover{background:#eef2fb}
+.mna .mna-insp-size input[type=number]{height:32px;padding:0 8px;text-align:center;border-radius:9px}
+.mna .mna-insp input[type=range]{width:100%;accent-color:#22398a;height:4px;border:0;padding:0;background:none}
+.mna .mna-insp input[type=range].is-unset{accent-color:#b7c0d6}
+.mna .mna-seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:#f4f6fb;border-radius:11px}
+.mna .mna-seg>button{flex:1 1 auto;min-width:0;height:30px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#5b6473;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.mna .mna-seg>button:hover{color:#1d2f74;background:rgba(255,255,255,.6)}
+.mna .mna-seg>button[aria-pressed=true]{background:#fff;color:#1d2f74;box-shadow:0 1px 3px rgba(29,47,116,.14);font-weight:600}
+.mna .mna-seg>button svg{width:16px;height:16px}
+.mna .mna-seg-sm>button{height:24px;font-size:11px;padding:0 6px}
+.mna .mna-insp-two{display:grid;grid-template-columns:1fr;gap:10px}
+.mna .mna-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.mna .mna-swatches>button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d5dcef;cursor:pointer;padding:0}
+.mna .mna-swatches>button[aria-pressed=true]{box-shadow:0 0 0 2px #38ad90}
+.mna .mna-insp .mna-field{font-size:12px;font-weight:600;color:#5b6473}
+.mna .mna-insp-move{display:flex;align-items:center;gap:16px}
+.mna .mna-joy{position:relative;width:104px;height:104px;border-radius:50%;background:#f4f6fb;border:1px solid #e4e8f2;flex:none}
+.mna .mna-joy button{position:absolute;width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#1d2f74;font-size:14px;cursor:pointer;box-shadow:0 1px 3px rgba(29,47,116,.15);display:flex;align-items:center;justify-content:center}
+.mna .mna-joy button:hover{background:#22398a;color:#fff}
+.mna .mna-joy .u{top:4px;left:35px}.mna .mna-joy .d{bottom:4px;left:35px}
+.mna .mna-joy .l{left:4px;top:35px}.mna .mna-joy .r{right:4px;top:35px}
+.mna .mna-joy .c{top:35px;left:35px;color:#38ad90;font-size:10px;box-shadow:none;background:#e8f6f1}
+.mna .mna-insp-xy{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.mna .mna-insp-xy label{display:flex;align-items:center;gap:6px;font-size:12px;color:#5b6473}
+.mna .mna-insp-xy label span{width:14px;font-weight:700;color:#1d2f74}
+.mna .mna-insp-xy label input{height:32px;width:100%;min-width:0;border-radius:9px;padding:0 8px}
+.mna .mna-insp-xy label i{font-style:normal;color:#98a2b3}
+.mna .mna-insp-foot{display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+.mna .mna-switch{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#344054;cursor:pointer}
+.mna .mna-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.mna .mna-switch>span{position:relative;width:36px;height:20px;border-radius:99px;background:#cfd6e6;flex:none;transition:background .15s}
+.mna .mna-switch>span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.mna .mna-switch input:checked+span{background:#38ad90}
+.mna .mna-switch input:checked+span::after{transform:translateX(16px)}
+.mna .mna-switch input:focus-visible+span{outline:2px solid #22398a;outline-offset:2px}
+.mna .mna-seg.mna-seg-grid{display:grid;grid-template-columns:repeat(3,1fr)}
