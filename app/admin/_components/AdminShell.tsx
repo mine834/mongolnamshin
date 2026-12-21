@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from './api';
+import { PAGES } from '../../../lib/cms-shared';
 import { Icon, Notice, Spinner } from './ui';
 import './admin.css';
 
@@ -26,19 +27,24 @@ export function useDirty(key: string, dirty: boolean) {
   useEffect(() => { setDirty(key, dirty); return () => setDirty(key, false); }, [key, dirty, setDirty]);
 }
 
-type NavItem = { href: string; label: string; en: string; hint: string; icon: ReactNode };
+type NavChild = { key: string; label: string; href: string; child?: boolean };
+type NavItem = { href: string; label: string; en: string; hint: string; icon: ReactNode; children?: NavChild[] };
+/** Opens a page in the page editor without reloading it (PageEditor listens; it asks first if there are unsaved changes). */
+export const OPEN_PAGE_EVENT = 'mna:open-page';
+/** Sent by the page editor whenever the open page changes, so the sidebar can mark it. */
+export const PAGE_SHOWN_EVENT = 'mna:page-shown';
 type NavGroup = { id: string; label: string; icon: ReactNode; items: NavItem[] };
 /** Sidebar, grouped by what the editor wants to do. Every admin screen appears exactly once. */
 export const NAV_GROUPS: NavGroup[] = [
   { id: 'content', label: 'Агуулга', icon: Icon.pages, items: [
-    { href: '/admin/pages', label: 'Хуудсууд', en: 'Pages', hint: 'Нүүр, Бидний тухай, Холбоо барих… хуудасны бичвэр, зураг', icon: Icon.pages },
+    { href: '/admin/pages', label: 'Хуудсууд', en: 'Pages', hint: 'Нүүр, Бидний тухай, Холбоо барих… хуудасны бичвэр, зураг', icon: Icon.pages,
+      children: PAGES.map(p => ({ key: p.path, label: p.label, href: `/admin/pages?path=${encodeURIComponent(p.path)}`, child: !!p.parent })) },
     { href: '/admin/news', label: 'Мэдээ', en: 'News', hint: 'Мэдээ нэмэх, засах, нийтлэх', icon: Icon.news },
     { href: '/admin/tours', label: 'Аялал, хөтөлбөр', en: 'Tours & Programmes', hint: 'Аяллын жагсаалт, өдрийн хөтөлбөр', icon: Icon.tours },
     { href: '/admin/media', label: 'Зургийн сан', en: 'Media Library', hint: 'Байршуулсан бүх зураг', icon: Icon.media },
   ] },
   { id: 'companies', label: 'Компаниуд', icon: Icon.dashboard, items: [
     { href: '/admin/companies', label: 'Компанийн хуудсууд', en: 'Company pages', hint: 'OGCT, BALIDA, EZ-VISA, Good Morning Tour, Монгол Намшин', icon: Icon.pages },
-    { href: '/admin/balida-menu', label: 'BALIDA меню', en: 'BALIDA menu', hint: '14 хуудастай цэсний ном', icon: Icon.menu },
   ] },
   { id: 'site', label: 'Сайтын бүтэц', icon: Icon.nav, items: [
     { href: '/admin/navigation', label: 'Толгой цэс', en: 'Header navigation', hint: 'Дээд цэсний холбоосууд', icon: Icon.nav },
@@ -52,7 +58,7 @@ const BOTTOM: NavItem[] = [
 ];
 export const NAV: NavItem[] = [HOME, ...NAV_GROUPS.flatMap(g => g.items), ...BOTTOM];
 const groupOf = (item: NavItem) => NAV_GROUPS.find(g => g.items.includes(item));
-const FLUSH = ['/admin/pages', '/admin/companies', '/admin/balida-menu', '/admin/navigation', '/admin/design', '/admin/footer'];
+const FLUSH = ['/admin/pages', '/admin/companies', '/admin/navigation', '/admin/design', '/admin/footer'];
 
 function readResetToken() {
   if (typeof window === 'undefined') return '';
@@ -125,6 +131,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [query, setQuery] = useState('');
   const [opened, setOpened] = useState<Record<string, boolean>>({});
+  // The page open in the page editor (its sub-item in the sidebar is marked).
+  const [shownPage, setShownPage] = useState('');
+  useEffect(() => {
+    const on = (e: Event) => setShownPage(String((e as CustomEvent).detail || ''));
+    window.addEventListener(PAGE_SHOWN_EVENT, on);
+    return () => window.removeEventListener(PAGE_SHOWN_EVENT, on);
+  }, []);
   const searchRef = useRef<HTMLInputElement>(null);
   const dirty = useRef(new Set<string>());
   const [dirtyCount, setDirtyCount] = useState(0);
@@ -181,15 +194,35 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const flush = FLUSH.some(p => pathname.startsWith(p));
   const currentGroup = groupOf(current);
   const q = query.trim().toLowerCase();
-  const match = (n: NavItem) => !q || `${n.label} ${n.en} ${n.hint}`.toLowerCase().includes(q);
+  const match = (n: NavItem) => !q || `${n.label} ${n.en} ${n.hint} ${(n.children || []).map(c => c.label).join(' ')}`.toLowerCase().includes(q);
   const go = (item: NavItem) => (e: React.MouseEvent) => {
     if (item.href !== pathname && !confirmLeave()) { e.preventDefault(); return; }
     if (item.href !== pathname) { dirty.current.clear(); setDirtyCount(0); }
     setMenu(false); setQuery('');
   };
-  const link = (item: NavItem) => <Link key={item.href} href={item.href} className={item === current ? 'is-active' : ''} title={item.hint} aria-current={item === current ? 'page' : undefined} onClick={go(item)}>
-    {item.icon}<span>{item.label}</span>
-  </Link>;
+  const openChild = (item: NavItem, c: NavChild) => (e: React.MouseEvent) => {
+    setMenu(false); setQuery('');
+    // Already in the page editor: switch pages in place (the editor asks about unsaved changes itself).
+    if (pathname === item.href) { e.preventDefault(); window.dispatchEvent(new CustomEvent(OPEN_PAGE_EVENT, { detail: c.key })); return; }
+    if (!confirmLeave()) { e.preventDefault(); return; }
+    dirty.current.clear(); setDirtyCount(0);
+  };
+  const link = (item: NavItem) => {
+    const active = item === current;
+    const a = <Link key={item.href} href={item.href} className={active && !item.children ? 'is-active' : active ? 'is-open-parent' : ''} title={item.hint} aria-current={active ? 'page' : undefined} onClick={go(item)}>
+      {item.icon}<span>{item.label}</span>
+    </Link>;
+    if (!item.children) return a;
+    const kids = item.children.filter(c => !q || active || c.label.toLowerCase().includes(q));
+    const open = active || (!!q && kids.length > 0);
+    return <div key={item.href} className="mna-nav-tree">
+      {a}
+      {open && <div className="mna-nav-kids">{kids.map(c => {
+        const on = active && (shownPage ? shownPage === c.key : c === item.children![0]);
+        return <Link key={c.key} href={c.href} className={`${on ? 'is-active' : ''}${c.child ? ' is-child' : ''}`} aria-current={on ? 'page' : undefined} onClick={openChild(item, c)}>{c.label}</Link>;
+      })}</div>}
+    </div>;
+  };
   const visibleGroups = NAV_GROUPS.map(g => ({ ...g, items: g.items.filter(match) })).filter(g => g.items.length);
   const nothing = q && !match(HOME) && !visibleGroups.length && !BOTTOM.some(match);
   return <Ctx.Provider value={{ session, notify, setDirty, confirmLeave }}>
