@@ -345,12 +345,14 @@ export default function CompaniesAdmin() {
   };
 
   const title = group ? 'Монгол Намшин ХХК' : LABEL[id];
-  const card = (key: string, heading: string, note: ReactNode, body: ReactNode, hidden = false) =>
-    <div className="mna-form" key={key}><div className={`mna-form-card${hidden ? ' is-hidden' : ''}`}>
-      <div className="mna-form-head"><div><h2>{heading}</h2>{note && <p>{note}</p>}</div>
-        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Сайтад харагдаж байна</span>}</div>
+  // Each part opens and closes on its own; only the first starts open, so the page reads as a short list.
+  const card = (key: string, heading: string, note: ReactNode, body: ReactNode, hidden = false, first = false) =>
+    <div className="mna-form" key={`${shown}-${key}`}><details className={`mna-form-card mna-co-card${hidden ? ' is-hidden' : ''}`} open={first}>
+      <summary className="mna-form-head mna-form-toggle"><div><h2>{heading}</h2>{note && <p>{note}</p>}</div>
+        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Харагдаж байна</span>}
+        <span className="mna-cardbox-chev" aria-hidden="true" /></summary>
       <div className="mna-stack mna-pf-fields">{body}</div>
-    </div></div>;
+    </details></div>;
   return <div className="mna-editor is-form is-pageform">
     <section className="mna-editor-center">
       <div className="mna-toolbar">
@@ -361,9 +363,9 @@ export default function CompaniesAdmin() {
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
       <div className="mna-pf-body">
         {!draft.rows ? <div className="mna-pf-card"><Spinner label="Ачааллаж байна…" /></div> : group
-          ? card('group', 'Гарчгийн байрлал, хэмжээ', null, renderGroup())
+          ? card('group', 'Гарчгийн байрлал, хэмжээ', null, renderGroup(), false, true)
           : <>
-            {card('basic', 'Hero ба үндсэн мэдээлэл', <>Бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</>, renderBasic())}
+            {card('basic', 'Hero ба үндсэн мэдээлэл', <>Бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</>, renderBasic(), false, true)}
             {listed.map(sec => card(sec.id, SECTION_LABEL[sec.id] + (sec.id in counts ? ` (${counts[sec.id]})` : ''), null, renderSection(sec), !sec.visible))}
           </>}
         {draft.rows && <div className="mna-pf-save">

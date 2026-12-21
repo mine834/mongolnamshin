@@ -553,7 +553,7 @@ function fieldName(i: Item): string {
   if (i.tag === 'strong' || i.tag === 'b') return 'Тодруулсан бичвэр';
   if (i.text.length > 70 || /intro|desc|lead|text/.test(cls)) return 'Тайлбар';
   if (/title|name|head/.test(cls)) return 'Гарчиг';
-  return 'Богино бичвэр';
+  return 'Шошго';
 }
 const isPicture = (v: string) => /^(https?:\/\/|\/)/.test(v);
 /** One line of plain text (headings, labels, numbers, buttons) is a simple input; paragraphs keep the formatting toolbar. */
@@ -581,8 +581,9 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
   const changed = draft.isChanged(textRef) || draft.isChanged(styleRef) || (item.kind === 'image' && LANGS.some(l => draft.isChanged({ ...textRef, lang: l })));
   const styled = !!draft.value(styleRef);
   const shownImage = item.kind === 'image' ? (current && current !== HIDDEN ? current : item.text || (isPicture(item.source) ? item.source : '')) : '';
+  const short = item.kind === 'text' && !hidden && isShortText(item, current);
 
-  return <div className={`mna-ff${focused ? ' is-focused' : ''}${changed ? ' is-changed' : ''}${hidden ? ' is-hidden' : ''}`} data-mna-field={item.uid} onFocusCapture={onFocus}>
+  return <div className={`mna-ff${short ? ' is-short' : ''}${focused ? ' is-focused' : ''}${changed ? ' is-changed' : ''}${hidden ? ' is-hidden' : ''}`} data-mna-field={item.uid} onFocusCapture={onFocus}>
     <div className="mna-ff-head">
       <label>{name}{changed && <span className="mna-ff-dot" title="Хадгалаагүй өөрчлөлттэй" />}</label>
       <span className="mna-ff-meta">
@@ -597,7 +598,7 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
     </div>
     {item.kind === 'text' ? <>
       {hidden ? <div className="mna-ff-hidden">Энэ бичвэр {lang.toUpperCase()} хэл дээр нуугдсан.</div> :
-        isShortText(item, current) ? <input type="text" className="mna-ff-input" value={current ?? item.text} placeholder={item.text}
+        short ? <input type="text" className="mna-ff-input" value={current ?? item.text} placeholder={item.text}
           onChange={e => { const v = e.target.value; draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v); }} /> :
         <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
       {item.href !== undefined && item.stable && <div className="mna-ff-link">
@@ -627,10 +628,11 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
   </div>;
 }
 
-function SectionForm({ section, page, lang, setLang, draft, order, move, focus, setFocus, top, layout, probes }: {
+function SectionForm({ section, page, lang, setLang, draft, order, move, focus, setFocus, top, layout, probes, defaultOpen = true }: {
   section: Section; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; order: string[]; move: (dir: -1 | 1) => void;
   focus?: string; setFocus: (uid: string) => void; top?: ReactNode; layout?: ReactNode;
   probes: { image: (source: string) => ImageProbe | null; font: (source: string) => number | null };
+  defaultOpen?: boolean;
 }) {
   const visRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION + section.id };
   const hidden = draft.value(visRef) === HIDDEN || draft.value(visRef) === '__MN_SECTION_REMOVED_V1__';
@@ -666,23 +668,47 @@ function SectionForm({ section, page, lang, setLang, draft, order, move, focus, 
     if (!focus) return;
     box.current?.querySelector(`[data-mna-field="${CSS.escape(focus)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [focus]);
-  const field = (i: Item) => <FormField key={i.uid} item={i} page={page} lang={lang} setLang={setLang} draft={draft} name={names.get(i.uid) || fieldName(i)}
+  const field = (i: Item, label?: string) => <FormField key={i.uid} item={i} page={page} lang={lang} setLang={setLang} draft={draft} name={label ?? (names.get(i.uid) || fieldName(i))}
     focused={focus === i.uid} onFocus={() => setFocus(i.uid)}
     probe={i.kind === 'image' ? () => probes.image(i.source) : undefined} fontProbe={i.kind === 'text' && i.stable ? () => probes.font(i.source) : undefined} />;
+  // Several one-line fields of the same kind in a row (links, labels, numbers) share one box with numbered rows.
+  const isShort = (i: Item) => i.kind === 'text' && isShortText(i, draft.value({ route: i.shared ? '/' : page.record, lang, kind: 'text', source: i.source }));
+  const list = (items: Item[]) => {
+    const out: ReactNode[] = [];
+    for (let k = 0; k < items.length;) {
+      const base = fieldName(items[k]);
+      let e = k;
+      if (isShort(items[k])) while (e + 1 < items.length && isShort(items[e + 1]) && fieldName(items[e + 1]) === base) e++;
+      if (e > k) {
+        const run = items.slice(k, e + 1);
+        out.push(<div key={'run-' + run[0].uid} className="mna-ff-run">
+          <div className="mna-ff-run-title">{base}<span>{run.length}</span></div>
+          {run.map((i, n) => field(i, String(n + 1)))}
+        </div>);
+      } else out.push(field(items[k]));
+      k = e + 1;
+    }
+    return out;
+  };
+  const [sectionOpen, setSectionOpen] = useState(defaultOpen);
+  const changedHere = section.items.filter(isChangedItem).length;
 
   return <div className="mna-form" ref={box}>
-    <div className={`mna-form-card${hidden ? ' is-hidden' : ''}`}>
-      <div className="mna-form-head">
+    <div className={`mna-form-card${hidden ? ' is-hidden' : ''}${sectionOpen ? ' is-open' : ' is-closed'}`}>
+      <button type="button" className="mna-form-head mna-form-toggle" aria-expanded={sectionOpen} onClick={() => setSectionOpen(v => !v)}>
         <div>
           <h2>{section.label}</h2>
-          <p>Энэ хэсгийн бичвэр, зураг, харагдах байдлыг эндээс засна. Хэл солих бол дээрх MN / EN / KO-г дарна.</p>
+          <p>{section.items.length} талбар{changedHere ? ` · ${changedHere} өөрчлөгдсөн` : ''}</p>
         </div>
-        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Сайтад харагдаж байна</span>}
-      </div>
+        {changedHere > 0 && <span className="mna-ff-dot" />}
+        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Харагдаж байна</span>}
+        <span className="mna-cardbox-chev" aria-hidden="true" />
+      </button>
+      {sectionOpen && <>
       {top && <div className="mna-form-block">{top}</div>}
       {loose.length > 0 && <div className="mna-form-group">
         {groups.length > 0 && <div className="mna-form-group-title">Ерөнхий <span>{loose.length}</span></div>}
-        {loose.map(field)}
+        {list(loose)}
       </div>}
       {groups.length > 0 && <div className="mna-form-group">
         <div className="mna-form-group-title">Картууд <span>{groups.length}</span></div>
@@ -700,7 +726,7 @@ function SectionForm({ section, page, lang, setLang, draft, order, move, focus, 
                 {changedN > 0 && <span className="mna-ff-dot" />}
                 <span className="mna-cardbox-chev" aria-hidden="true" />
               </button>
-              {open && <div className="mna-cardbox-body">{g.items.map(field)}</div>}
+              {open && <div className="mna-cardbox-body">{list(g.items)}</div>}
             </div>;
           })}
         </div>
@@ -714,6 +740,7 @@ function SectionForm({ section, page, lang, setLang, draft, order, move, focus, 
         <summary>Нарийн байрлал <small>breadcrumb, бүлэг зөөх</small></summary>
         <div className="mna-form-more-body">{layout}</div>
       </details>}
+      </>}
     </div>
   </div>;
 }
@@ -928,7 +955,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
       <div className="mna-pf-body">
         {!ordered ? <div className="mna-pf-card"><Spinner label="Хуудсыг уншиж байна…" /></div> : !formSections.length ? <div className="mna-pf-card"><p className="mna-muted">{emptyHint || 'Засах хэсэг олдсонгүй.'}</p></div> :
-          formSections.map(sec => <SectionForm key={`${sec.id}|${page.path}`} section={sec} page={page} lang={lang} setLang={setLang} draft={draft} order={order} move={d => move(sec.id, d)}
+          formSections.map((sec, n) => <SectionForm key={`${sec.id}|${page.path}`} defaultOpen={n === 0} section={sec} page={page} lang={lang} setLang={setLang} draft={draft} order={order} move={d => move(sec.id, d)}
             focus={sel.section === sec.id ? sel.item : undefined} setFocus={uid => setSel({ section: sec.id, item: uid })}
             top={sectionTop(sec.id)} layout={layoutPanels(false, true, sec)}
             probes={{ image: src => probeImage(docRef.current, src), font: src => probeFontSize(docRef.current, src) }} />)}
