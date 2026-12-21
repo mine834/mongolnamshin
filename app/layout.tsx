@@ -2,6 +2,7 @@ import { SiteLanguageProvider, type SiteLang } from "../components/SiteLanguage"
 import { cookies } from "next/headers";
 import { CmsDataProvider } from "../components/MnCmsRender";
 import MnDesignStyle from "../components/MnDesignStyle";
+import { MnSiteMotion } from "../components/MnMotion"; // MN_MOTION_V2: site-wide scroll + pointer motion
 import { loadCmsInitial } from "./cms-initial";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
@@ -38,6 +39,7 @@ async function CmsReadyContent({ children }: { children: ReactNode }) {
       ))}
       <CmsDataProvider data={cmsInitial}>
         <MnDesignStyle />
+        <MnSiteMotion />
         {children}
       </CmsDataProvider>
     </>

@@ -6,15 +6,7 @@ import PageNav from "../../components/PageNav";
 
 import { SectionHead } from "../../components/mn-ui";
 import HistoryTimeline from "../../components/HistoryTimeline";
-import { useRef } from "react";
-import { useMnReveal, type RevealRule } from "../../components/MnMotion"; // MN_MOTION_V1
 
-const REVEAL: RevealRule[] = [
-  [".mnh-tl", "fade"],
-  [".mnh-tl .mnh-media", "wipe"],
-  [".mnh-tl .mnh-year", "zoom"],
-  [".mnh-tl .mnh-card", "right"],
-];
 
 type Trilingual = { mn: string; en: string; ko: string };
 const t = (lang: Lang, item: Trilingual) => item[lang];
@@ -60,8 +52,6 @@ const units: {
 
 export default function HistoryPage() {
   const [lang, setLang] = useLang();
-  const mainRef = useRef<HTMLElement>(null);
-  useMnReveal(mainRef, REVEAL);
   return (
     <CmsTree route="/history" lang={lang}><Shell lang={lang} setLang={setLang} active={3}>
       <SubHero section="history.hero"
@@ -72,7 +62,7 @@ export default function HistoryPage() {
         photo="https://images.unsplash.com/photo-1517154421773-0529f29ea451?auto=format&fit=crop&w=2200&q=85"
       />
       <PageNav lang={lang} />
-      <main className="mnp" ref={mainRef}>
+      <main className="mnp">
       <section className="mnp-section is-soft" data-mn-section="history.timeline" aria-label={pick(lang, "Түүхэн замнал", "Company history", "회사 연혁")}>
         <div className="mnp-wrap">
           <SectionHead title={pick(lang, "Гол үе шатууд", "Key milestones", "주요 연혁")} intro={pick(lang,

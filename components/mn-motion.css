@@ -80,3 +80,31 @@ html[data-mn-motion] .mnh-tl .mnh-year[data-mn-reveal]:not([data-mn-in]){transfo
 }
 /* /history: each card follows its own year badge, not a page-wide queue. */
 html[data-mn-motion] .mnh-tl .mnh-card[data-mn-reveal]{transition-delay:.12s}
+
+/* ---------- MN_MOTION_V2: pointer motion (fine pointers only; elements are added by MnSiteMotion) ---------- */
+.mn-cursor,.mn-cursor-dot{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;border-radius:50%;will-change:transform}
+.mn-cursor{width:38px;height:38px;margin:-19px 0 0 -19px;border:1.5px solid rgba(56,173,144,.75);background:rgba(56,173,144,0);
+  transition:width .28s var(--mn-ease),height .28s var(--mn-ease),margin .28s var(--mn-ease),background-color .25s ease,border-color .25s ease,opacity .25s ease}
+.mn-cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#1d2f74;transition:opacity .2s ease,width .2s ease,height .2s ease,margin .2s ease}
+.mn-cursor.is-hot{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(56,173,144,.14);border-color:rgba(56,173,144,.9)}
+.mn-cursor.is-hot+.mn-cursor-dot{width:0;height:0;margin:0}
+.mn-cursor.is-text{width:4px;height:28px;margin:-14px 0 0 -2px;border-radius:2px;border-color:transparent;background:rgba(29,47,116,.35)}
+.mn-cursor.is-text+.mn-cursor-dot{opacity:0}
+.mn-cursor.is-down{width:30px;height:30px;margin:-15px 0 0 -15px;background:rgba(56,173,144,.22)}
+.mn-cursor.is-away,.mn-cursor-dot.is-away{opacity:0}
+@media (hover:none),(pointer:coarse){.mn-cursor,.mn-cursor-dot{display:none!important}}
+
+/* Hero photos drift against the pointer: give them a little extra edge so no gap shows. */
+html[data-mn-motion] .mnh .mnh-hero-img{top:-14px;bottom:-14px;transition:none}
+html[data-mn-motion] .mnh .mnh-hero-left{left:-22px;width:calc(56% + 44px)}
+html[data-mn-motion] .mnh .mnh-hero-right{right:-26px;width:calc(58% + 52px)}
+@media (max-width:640px){
+  html[data-mn-motion] .mnh .mnh-hero-left{width:calc(62% + 44px)}
+  html[data-mn-motion] .mnh .mnh-hero-right{width:calc(62% + 52px)}
+}
+html[data-mn-motion] :is(.mnp-hero-media,.mnc-hero-media)>img{scale:1.07}
+html[data-mn-motion] :is(.mnp-hero-media,.mnc-hero-media)[data-mn-reveal="wipe"]:not([data-mn-in])>img{scale:1.16}
+
+/* Cards lean toward the pointer; buttons are drawn to it. */
+html[data-mn-motion] :is(.mnh-card,.mnp-card,.mnc-card).mn-tilting{transition:transform .2s ease-out,box-shadow .2s ease!important;transform-style:preserve-3d;will-change:transform}
+html[data-mn-motion] :is(.mnh-button,.mnp-btn,.mnc-btn,.mnh-card-link){transition:translate .35s var(--mn-ease),background-color .2s ease,color .2s ease,box-shadow .2s ease}
