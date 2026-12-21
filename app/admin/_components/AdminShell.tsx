@@ -222,10 +222,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       <div className="mna-main">
         <header className="mna-top">
           <button type="button" className="mna-menu-btn" aria-label="Цэс" onClick={() => setMenu(v => !v)}>☰</button>
-          <nav className="mna-crumbs" aria-label="Байршил">
-            {currentGroup && <><span>{currentGroup.label}</span><span aria-hidden="true">/</span></>}
-            <strong>{current.label}</strong>
-          </nav>
+          <div className="mna-top-head">
+            <nav className="mna-crumbs" aria-label="Байршил">
+              {currentGroup && <><span>{currentGroup.label}</span><span aria-hidden="true">/</span></>}
+              <strong>{current.label}</strong>
+            </nav>
+            <TodayLabel />
+          </div>
           <span className="mna-top-spacer" />
           {dirtyCount > 0 && <span className="mna-dirty">Хадгалаагүй өөрчлөлт</span>}
           {!session.configured.supabase && <span className="mna-pill bad" title="MN_SUPABASE_URL / MN_SUPABASE_SERVICE_ROLE_KEY">Supabase тохируулаагүй</span>}
@@ -246,6 +249,17 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     </div>
     {expired && <Login configured={session.configured} expired onDone={() => void refresh()} />}
   </Ctx.Provider>;
+}
+
+const WEEKDAYS = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+/** "Даваа · 2026.12.21" under the page name; rendered after mount so server and client HTML match. */
+function TodayLabel() {
+  const [now, setNow] = useState<Date | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- client clock only
+  useEffect(() => { setNow(new Date()); }, []);
+  if (!now) return null;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return <span className="mna-today"><b>{WEEKDAYS[now.getDay()]}</b> · {now.getFullYear()}.{p(now.getMonth() + 1)}.{p(now.getDate())}</span>;
 }
 
 /** Navigate inside the admin while respecting unsaved changes. */
