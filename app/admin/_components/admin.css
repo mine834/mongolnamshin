@@ -421,3 +421,77 @@
 .mna .mna-switch input:checked+span::after{transform:translateX(16px)}
 .mna .mna-switch input:focus-visible+span{outline:2px solid #22398a;outline-offset:2px}
 .mna .mna-seg.mna-seg-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+
+/* ===== Page editor: form view (default) ===== */
+.mna-editor.is-form{grid-template-columns:250px minmax(0,1fr)}
+.mna-editor-body{flex:1;min-height:0;display:flex}
+.mna-editor-preview{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.mna-editor-preview>.mna-frame-wrap{flex:1}
+.mna-editor.is-form .mna-editor-preview{flex:0 0 420px;border-left:1px solid var(--a-line);background:#eef1f7}
+.mna-editor.is-form .mna-editor-preview .mna-frame-wrap{padding:10px}
+.mna-editor.is-form .mna-editor-preview .mna-frame-wrap iframe{min-height:0}
+.mna-preview-label{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-size:12px;font-weight:700;color:#1d2f74}
+.mna-preview-label span{font-weight:500;color:#7a8499}
+.mna-form-pane{flex:1;min-width:0;overflow:auto;padding:22px 26px 40px;background:#f4f6fb}
+.mna .mna-view-tabs button{display:inline-flex;align-items:center;gap:6px;padding:0 12px}
+.mna .mna-view-tabs button svg{width:15px;height:15px}
+.mna .mna-form{max-width:860px;margin:0 auto}
+.mna .mna-form-card{background:#fff;border:1px solid #e4e8f2;border-radius:20px;padding:26px 28px;box-shadow:0 1px 2px rgba(29,47,116,.04)}
+.mna .mna-form-card.is-hidden{background:repeating-linear-gradient(135deg,#fff 0 14px,#fbfbfd 14px 28px)}
+.mna .mna-form-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:18px;border-bottom:1px solid #edf0f6;margin-bottom:6px}
+.mna .mna-form-head h2{margin:0;font-size:22px;line-height:1.25;color:#172033}
+.mna .mna-form-head p{margin:6px 0 0;font-size:13.5px;color:#6b7488;line-height:1.5}
+.mna .mna-form-block{padding:16px 0;border-bottom:1px solid #edf0f6}
+.mna .mna-form-group{padding-top:12px}
+.mna .mna-form-group-title{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#98a2b3}
+.mna .mna-form-group-title span{background:#eef2fb;color:#22398a;border-radius:99px;padding:1px 8px;letter-spacing:0}
+.mna .mna-ff{padding:14px 0 16px;border-bottom:1px dashed #e8ebf3;scroll-margin:80px}
+.mna .mna-ff:last-child{border-bottom:0}
+.mna .mna-ff-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.mna .mna-ff-head label{font-size:14.5px;font-weight:700;color:#172033;display:inline-flex;align-items:center;gap:8px}
+.mna .mna-ff-dot{width:8px;height:8px;border-radius:50%;background:#f5a524}
+.mna .mna-ff-meta{display:flex;gap:6px}
+.mna .mna-ff .mna-richbar{opacity:0;max-height:0;overflow:hidden;transition:opacity .15s,max-height .15s}
+.mna .mna-ff:focus-within .mna-richbar,.mna .mna-ff.is-focused .mna-richbar{opacity:1;max-height:44px}
+.mna .mna-ff .mna-rich{min-height:46px;border:1px solid #dfe3ec;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.55;background:#fff;transition:border-color .15s,box-shadow .15s}
+.mna .mna-ff .mna-rich:focus{outline:0;border-color:#22398a;box-shadow:0 0 0 3px rgba(34,57,138,.12)}
+.mna .mna-ff.is-focused .mna-rich{border-color:#9fb0e0}
+.mna .mna-ff.is-hidden .mna-ff-head label{color:#98a2b3}
+.mna .mna-ff-hidden{border:1px dashed #f0c2c2;background:#fff7f7;color:#b42318;border-radius:12px;padding:12px 16px;font-size:13px}
+.mna .mna-ff-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mna .mna-ff-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#5b6473;font-size:12.5px;padding:5px 9px;border-radius:8px;cursor:pointer}
+.mna .mna-ff-btn svg{width:14px;height:14px}
+.mna .mna-ff-btn:hover:not(:disabled){background:#f1f4fa;color:#1d2f74}
+.mna .mna-ff-btn:disabled{opacity:.45;cursor:default}
+.mna .mna-ff-btn.is-on{background:#eef2fb;color:#22398a;font-weight:600}
+.mna .mna-ff-more{margin-top:10px;padding:12px;border-radius:14px;background:#f7f9fd;border:1px solid #e8ecf5}
+.mna .mna-ff-more .mna-insp-card{box-shadow:none}
+.mna .mna-ff-link{display:flex;align-items:center;gap:10px;margin-top:8px}
+.mna .mna-ff-link span{font-size:12.5px;font-weight:600;color:#5b6473;flex:none}
+.mna .mna-ff-link input{height:38px;border-radius:10px}
+.mna .mna-ff-image{display:flex;align-items:center;gap:16px;padding:10px;border:1px solid #dfe3ec;border-radius:14px}
+.mna .mna-ff-image img,.mna .mna-ff-noimg{width:132px;height:84px;border-radius:10px;object-fit:cover;flex:none;background:#eef1f7}
+.mna .mna-ff-noimg{display:grid;place-items:center;font-size:12px;color:#98a2b3}
+.mna .mna-ff-image small{display:block;font-size:12px;color:#7a8499;margin-bottom:8px}
+.mna .mna-form-more{margin-top:14px;border:1px solid #e4e8f2;border-radius:14px;background:#fafbfe}
+.mna .mna-form-more summary{cursor:pointer;list-style:none;padding:13px 16px;font-size:13.5px;font-weight:700;color:#1d2f74;display:flex;align-items:center;gap:10px}
+.mna .mna-form-more summary::-webkit-details-marker{display:none}
+.mna .mna-form-more summary::before{content:"";width:7px;height:7px;border-right:2px solid #7a8499;border-bottom:2px solid #7a8499;transform:rotate(-45deg);transition:transform .15s}
+.mna .mna-form-more[open] summary::before{transform:rotate(45deg)}
+.mna .mna-form-more summary small{font-weight:500;color:#98a2b3;font-size:12px}
+.mna .mna-form-more-body{padding:4px 16px 16px}
+@media (max-width:1280px){.mna-editor.is-form{grid-template-columns:220px minmax(0,1fr)}.mna-editor.is-form .mna-editor-preview{flex-basis:340px}}
+@media (max-width:1100px){.mna-editor.is-form{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .mna-editor.is-form{grid-template-rows:auto}
+  .mna-editor.is-form .mna-editor-body{flex-direction:column}
+  .mna-editor.is-form .mna-editor-preview{flex:none;height:420px;border-left:0;border-top:1px solid var(--a-line)}
+  .mna-form-pane{padding:14px;overflow:visible}
+  .mna .mna-form-card{padding:18px 16px;border-radius:16px}
+  .mna .mna-form-head{flex-direction:column}
+  .mna .mna-ff-image{flex-direction:column;align-items:flex-start}
+}
+.mna-editor.is-form .mna-editor-preview{flex:0 0 clamp(300px,30%,400px)}
+.mna .mna-form-head .mna-pill{flex:none;white-space:nowrap}
+@media (max-width:1280px){.mna-editor.is-form .mna-editor-preview{flex-basis:300px}}
+.mna .mna-toolbar [hidden]{display:none!important}

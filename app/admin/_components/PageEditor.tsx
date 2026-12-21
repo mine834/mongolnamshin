@@ -244,7 +244,7 @@ function probeImage(doc: Document | null, source: string): ImageProbe | null {
 // Colours already used by the site theme (logo navy and green, body text, muted text, white).
 const BRAND_SWATCHES = [['#22398a', 'Брэнд navy'], ['#1d2f74', 'Гүн navy'], ['#38ad90', 'Логоны ногоон'], ['#172033', 'Үндсэн бичвэр'], ['#5b6473', 'Саарал бичвэр'], ['#ffffff', 'Цагаан']] as const;
 
-function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => number | null }) {
+function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, styleOnly = false }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => number | null; styleOnly?: boolean }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
   const textRef = { route, lang, kind: item.kind, source: item.source } as const;
   const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
@@ -310,6 +310,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe }
   const resetStyle = () => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); };
   const nudge = (dx: number, dy: number) => setStyle({ x: style.x + dx * step, y: style.y + dy * step });
   return <div className="mna-insp">
+    {!styleOnly && <>
     <div className="mna-insp-head">
       <div style={{ minWidth: 0 }}>
         <small>{/^h[1-3]$/.test(item.tag) ? 'Гарчиг' : /^h[4-6]$/.test(item.tag) ? 'Дэд гарчиг' : item.tag === 'a' || item.tag === 'button' ? 'Холбоос, товч' : 'Бичвэр'}</small>
@@ -332,6 +333,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe }
         {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
       </Field>}
     </section>
+    </>}
 
     <section className="mna-insp-card">
       <header><span>Үсэг</span>{(style.fontSize || style.fontWeight || style.lineHeight || style.align) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ fontSize: 0, fontWeight: 0, lineHeight: 0, align: '' })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
@@ -439,6 +441,132 @@ function SectionInspector({ section, page, draft, order, move }: { section: Sect
   </div>;
 }
 
+// ---------- form view: one labelled form per section (default) ----------
+const FIELD_NAMES: [RegExp, string][] = [
+  [/^(title|heading|headline|name)$/, 'Гарчиг'], [/^(kicker|eyebrow|overline|tagline)$/, 'Гарчгийн дээрх жижиг бичвэр'],
+  [/^(sub|subtitle|subheading)$/, 'Дэд гарчиг'], [/^(intro|lead|desc|description|text|body|summary|copy|content|note)$/, 'Тайлбар'],
+  [/^(cta|button|btn|more|action)/, 'Товч'], [/^link/, 'Холбоос'], [/^label$/, 'Шошго'], [/^(phone|tel)$/, 'Утас'],
+  [/^(email|mail)$/, 'И-мэйл'], [/^address$/, 'Хаяг'], [/^(hours|time)$/, 'Цаг'], [/^(year|date)$/, 'Он, огноо'],
+  [/^(quote)$/, 'Ишлэл'], [/^(sign|signature|author)$/, 'Гарын үсэг'], [/^(status)$/, 'Төлөв'],
+];
+function fieldName(i: Item): string {
+  if (i.kind === 'image') return i.label && i.label !== i.source && !/^(https?:|\/)/.test(i.label) ? i.label : 'Зураг';
+  if (i.hidden && !i.stable) return 'Нуусан бичвэр';
+  const last = i.stable ? (i.source.split('.').filter(p => !/^\d+$/.test(p)).pop() || '').toLowerCase() : '';
+  for (const [re, name] of FIELD_NAMES) if (re.test(last)) return name;
+  if (/^h[1-3]$/.test(i.tag)) return 'Гарчиг';
+  if (/^h[4-6]$/.test(i.tag)) return 'Дэд гарчиг';
+  if (i.tag === 'a' || i.tag === 'button') return 'Холбоос, товч';
+  if (i.tag === 'li') return 'Жагсаалтын мөр';
+  return 'Бичвэр';
+}
+const isPicture = (v: string) => /^(https?:\/\/|\/)/.test(v);
+
+function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, probe, fontProbe }: {
+  item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; name: string; focused: boolean; onFocus: () => void;
+  probe?: () => ImageProbe | null; fontProbe?: () => number | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const route: CmsRoute = item.shared ? '/' : page.record;
+  const textRef = { route, lang, kind: item.kind, source: item.source } as const;
+  const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
+  const linkRef = { route, lang, kind: 'text' as const, source: LINK + item.source };
+  const current = draft.value(textRef);
+  const hidden = current === HIDDEN;
+  const changed = draft.isChanged(textRef) || draft.isChanged(styleRef) || (item.kind === 'image' && LANGS.some(l => draft.isChanged({ ...textRef, lang: l })));
+  const styled = !!draft.value(styleRef);
+  const shownImage = item.kind === 'image' ? (current && current !== HIDDEN ? current : item.text || (isPicture(item.source) ? item.source : '')) : '';
+
+  return <div className={`mna-ff${focused ? ' is-focused' : ''}${changed ? ' is-changed' : ''}${hidden ? ' is-hidden' : ''}`} data-mna-field={item.uid} onFocusCapture={onFocus}>
+    <div className="mna-ff-head">
+      <label>{name}{changed && <span className="mna-ff-dot" title="Хадгалаагүй өөрчлөлттэй" />}</label>
+      <span className="mna-ff-meta">
+        {hidden && <span className="mna-pill bad">Нуусан</span>}
+        {styled && item.kind === 'text' && <span className="mna-pill">Загвартай</span>}
+        {!item.stable && <span className="mna-pill warn" title="Тогтмол ID байхгүй: зөвхөн энэ хэлэнд, эх бичвэрээр нь танигдана.">{lang.toUpperCase()} л</span>}
+      </span>
+    </div>
+    {item.kind === 'text' ? <>
+      {hidden ? <div className="mna-ff-hidden">Энэ бичвэр {lang.toUpperCase()} хэл дээр нуугдсан.</div> :
+        <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
+      {item.href !== undefined && item.stable && <div className="mna-ff-link">
+        <span>Холбоос</span>
+        <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href || '/хуудас, https://, tel:'} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
+        {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
+      </div>}
+      <div className="mna-ff-actions">
+        <button type="button" className={`mna-ff-btn${open ? ' is-on' : ''}`} aria-expanded={open} onClick={() => { setOpen(v => !v); onFocus(); }}>{Icon.design}Хэмжээ, өнгө, байрлал</button>
+        <button type="button" className="mna-ff-btn" onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? Icon.eye : Icon.eyeOff}{hidden ? 'Харуулах' : 'Нуух'}</button>
+        <button type="button" className="mna-ff-btn" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)} title="Кодын анхны бичвэр рүү буцаах">{Icon.refresh}Анхны бичвэр</button>
+      </div>
+      {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} fontProbe={fontProbe} styleOnly /></div>}
+    </> : <>
+      <div className="mna-ff-image">
+        {shownImage && isPicture(shownImage) ? <img src={shownImage} alt="" /> : <span className="mna-ff-noimg">Зураг алга</span>}
+        <div>
+          <small>{hidden ? 'Нуусан' : current ? 'Шинэ зураг сонгосон' : 'Одоогийн зураг'}</small>
+          <button type="button" className={`mna-btn small${open ? '' : ' primary'}`} aria-expanded={open} onClick={() => { setOpen(v => !v); onFocus(); }}>{Icon.media}{open ? 'Хаах' : 'Зураг солих, байрлал'}</button>
+        </div>
+      </div>
+      {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={probe} /></div>}
+    </>}
+  </div>;
+}
+
+function SectionForm({ section, page, lang, setLang, draft, order, move, focus, setFocus, top, layout, probes }: {
+  section: Section; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; order: string[]; move: (dir: -1 | 1) => void;
+  focus?: string; setFocus: (uid: string) => void; top?: ReactNode; layout?: ReactNode;
+  probes: { image: (source: string) => ImageProbe | null; font: (source: string) => number | null };
+}) {
+  const visRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION + section.id };
+  const hidden = draft.value(visRef) === HIDDEN || draft.value(visRef) === '__MN_SECTION_REMOVED_V1__';
+  const texts = section.items.filter(i => i.kind === 'text');
+  const images = section.items.filter(i => i.kind === 'image');
+  const names = new Map<string, string>();
+  const count = new Map<string, number>();
+  for (const i of section.items) { const n = fieldName(i); const k = (count.get(n) || 0) + 1; count.set(n, k); names.set(i.uid, k > 1 ? `${n} ${k}` : n); }
+  for (const i of section.items) { const n = fieldName(i); if ((count.get(n) || 0) > 1 && names.get(i.uid) === n) names.set(i.uid, `${n} 1`); }
+  // A click in the preview brings its field into view.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    box.current?.querySelector(`[data-mna-field="${CSS.escape(focus)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [focus]);
+  const field = (i: Item) => <FormField key={i.uid} item={i} page={page} lang={lang} setLang={setLang} draft={draft} name={names.get(i.uid) || fieldName(i)}
+    focused={focus === i.uid} onFocus={() => setFocus(i.uid)}
+    probe={i.kind === 'image' ? () => probes.image(i.source) : undefined} fontProbe={i.kind === 'text' && i.stable ? () => probes.font(i.source) : undefined} />;
+
+  return <div className="mna-form" ref={box}>
+    <div className={`mna-form-card${hidden ? ' is-hidden' : ''}`}>
+      <div className="mna-form-head">
+        <div>
+          <h2>{section.label}</h2>
+          <p>Энэ хэсгийн бичвэр, зураг, харагдах байдлыг эндээс засна. Хэл солих бол дээрх MN / EN / KO-г дарна.</p>
+        </div>
+        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Сайтад харагдаж байна</span>}
+      </div>
+      {top && <div className="mna-form-block">{top}</div>}
+      {texts.length > 0 && <div className="mna-form-group">
+        <div className="mna-form-group-title">Бичвэр <span>{texts.length}</span></div>
+        {texts.map(field)}
+      </div>}
+      {images.length > 0 && <div className="mna-form-group">
+        <div className="mna-form-group-title">Зураг <span>{images.length}</span></div>
+        {images.map(field)}
+      </div>}
+      {!section.items.length && !top && <p className="mna-small mna-muted">Энэ хэсэгт засах бичвэр, зураг олдсонгүй.</p>}
+      <details className="mna-form-more">
+        <summary>Хэсгийн тохиргоо <small>нуух, дараалал, дэвсгэр өнгө, зай</small></summary>
+        <div className="mna-form-more-body"><SectionInspector section={section} page={page} draft={draft} order={order} move={move} /></div>
+      </details>
+      {layout && <details className="mna-form-more">
+        <summary>Нарийн байрлал <small>breadcrumb, бүлэг зөөх</small></summary>
+        <div className="mna-form-more-body">{layout}</div>
+      </details>}
+    </div>
+  </div>;
+}
+
 export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionPanel }: { pages: PageDef[]; scopeFor: (p: PageDef) => string; allow: (sectionId: string) => boolean; emptyHint?: string;
   /** Extra editor shown above a section's settings (e.g. the history timeline list). */
   sectionPanel?: (sectionId: string, draft: CmsDraft, lang: Lang) => ReactNode }) {
@@ -453,6 +581,8 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   const [lang, setLang] = useState<Lang>('mn');
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [selectMode, setSelectMode] = useState(true);
+  // Form: every field of the chosen section in one labelled form (preview beside it). Preview: click-to-edit on the page.
+  const [view, setView] = useState<'form' | 'preview'>('form');
   const [sections, setSections] = useState<Section[] | null>(null);
   const [sel, setSel] = useState<{ section: string; item?: string }>({ section: '' });
   const [history, setHistory] = useState(false);
@@ -490,6 +620,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   if (shownPath !== pagePath) { setShownPath(pagePath); setSections(null); setSel({ section: '' }); }
 
   const section = sections?.find(s => s.id === sel.section);
+  const formSection = view === 'form' ? section || sections?.find(s => allow(s.id)) : undefined;
   const item = section?.items.find(i => i.uid === sel.item);
 
   // highlight selection inside the preview
@@ -554,12 +685,12 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   })();
 
   // Layout blocks: the breadcrumb on every inner page, the signature group on /about/message.
-  function layoutPanels(all: boolean) {
-    const sid = section?.id || '';
+  function layoutPanels(all: boolean, bare = false, forSection?: Section) {
+    const sid = (forSection || section)?.id || '';
     const crumb = page.path !== '/' && (all || sid.endsWith('.hero'));
     const sig = page.path === '/about/message' && (all || sid === 'message.intro');
     if (!crumb && !sig) return null;
-    return <><div className="mna-sep" /><h3>Байрлал</h3>
+    return <>{!bare && <><div className="mna-sep" /><h3>Байрлал</h3></>}
       {crumb && <OffsetPanel id="breadcrumb" title="Breadcrumb — Бүх хуудас" hint="Зөвхөн зүүн/баруун. Нэг утга бүх дотоод хуудас, MN/EN/KO-д үйлчилнэ." draft={draft} />}
       {sig && <OffsetPanel id="director-signature" title="Захирлын мэндчилгээ — Доод бичвэрийн бүлэг" hint="Компанийн мөр, хэвтээ зураас, MONGOL NAMSHIN гурвыг хамт зөөнө. MN/EN/KO-д нэг утга." draft={draft} />}
     </>;
@@ -567,7 +698,8 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   const isHiddenSection = (id: string) => { const v = draft.value({ route: page.record, lang: 'mn', kind: 'text', source: SECTION + id }); return v === HIDDEN || v === '__MN_SECTION_REMOVED_V1__'; };
   const changedIn = (s: Section) => s.items.some(i => draft.isChanged({ route: i.shared ? '/' : page.record, lang, kind: i.kind, source: i.source }));
 
-  return <div className={`mna-editor${showLeft ? ' show-left' : ''}`}>
+  const activeId = view === 'form' ? formSection?.id : sel.section;
+  return <div className={`mna-editor${showLeft ? ' show-left' : ''}${view === 'form' ? ' is-form' : ''}`}>
     <aside className="mna-editor-left" aria-label="Хуудас ба хэсгүүд">
       {pages.length > 1 && <><div className="mna-tree-label">Хуудсууд</div>
         <div className="mna-tree">{pages.map(p => <button key={p.path} type="button" className={`mna-tree-page${p.parent ? ' is-child' : ''}${p.path === pagePath ? ' is-active' : ''}`}
@@ -576,7 +708,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
       <div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
       <div className="mna-sections">
         {!ordered ? <Spinner label="Хуудсыг уншиж байна…" /> : !ordered.length ? <p className="mna-small mna-muted">{emptyHint || 'Засах хэсэг олдсонгүй.'}</p> :
-          ordered.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel.section === s.id ? ' is-active' : ''}${isHiddenSection(s.id) ? ' is-hidden' : ''}`} onClick={() => { setSel({ section: s.id }); scrollTo(s.id); setShowLeft(false); }}>
+          ordered.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${activeId === s.id ? ' is-active' : ''}${isHiddenSection(s.id) ? ' is-hidden' : ''}`} onClick={() => { setSel({ section: s.id }); scrollTo(s.id); setShowLeft(false); }}>
             <span className="num">{i + 1}</span><span className="grow">{s.label}</span>
             {isHiddenSection(s.id) && <span className="mna-pill bad">нуусан</span>}{changedIn(s) && <span className="mna-pill warn">●</span>}
           </button>)}
@@ -585,21 +717,38 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
     <section className="mna-editor-center">
       <div className="mna-toolbar">
         <button type="button" className="mna-btn small mna-show-md" onClick={() => setShowLeft(v => !v)}>☰ Хэсгүүд</button>
+        <div className="mna-tabs mna-view-tabs" role="tablist" aria-label="Харагдац">
+          <button type="button" role="tab" aria-selected={view === 'form'} className={view === 'form' ? 'is-active' : ''} onClick={() => setView('form')} title="Хэсэг бүрийн бүх талбарыг маягтаар засах">{Icon.pages}Маягт</button>
+          <button type="button" role="tab" aria-selected={view === 'preview'} className={view === 'preview' ? 'is-active' : ''} onClick={() => setView('preview')} title="Хуудас дээр дарж засах">{Icon.monitor}Preview</button>
+        </div>
         <LangTabs value={lang} onChange={setLang} marks={{ mn: draft.langChanged('mn'), en: draft.langChanged('en'), ko: draft.langChanged('ko') }} />
-        <div className="mna-tabs" aria-label="Төхөөрөмж">
+        <div className="mna-tabs" aria-label="Төхөөрөмж" hidden={view === 'form'}>
           <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')} title="Desktop">{Icon.monitor}</button>
           <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
         </div>
-        <label className="mna-row mna-small" title="Идэвхтэй үед preview дээр дарж элемент сонгоно"><input type="checkbox" checked={selectMode} onChange={e => setSelectMode(e.target.checked)} />Сонгох горим</label>
+        <label className="mna-row mna-small" title="Идэвхтэй үед preview дээр дарж элемент сонгоно" hidden={view === 'form'}><input type="checkbox" checked={selectMode} onChange={e => setSelectMode(e.target.checked)} />Сонгох горим</label>
         <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
         <a className="mna-btn small ghost" href={page.path} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
         <span className="mna-top-spacer" style={{ flex: 1 }} />
         <PublishBar draft={draft} label={`${page.label} (${page.path})`} onHistory={() => setHistory(true)} />
       </div>
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
-      <PreviewFrame path={page.path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} onDocument={onDocument} onPick={selectMode ? onPick : undefined} reloadKey={reload} />
+      <div className="mna-editor-body">
+        {view === 'form' && <div className="mna-form-pane">
+          {!sections ? <Spinner label="Хуудсыг уншиж байна…" /> : !formSection ? <p className="mna-muted">{emptyHint || 'Засах хэсэг олдсонгүй.'}</p> :
+            <SectionForm key={`${formSection.id}|${page.path}`} section={formSection} page={page} lang={lang} setLang={setLang} draft={draft} order={order} move={d => move(formSection.id, d)}
+              focus={sel.section === formSection.id ? sel.item : undefined} setFocus={uid => setSel({ section: formSection.id, item: uid })}
+              top={(() => { const hero = formSection.id === TOURS_HERO_SECTION ? <ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /> : null; const extra = sectionPanel?.(formSection.id, draft, lang); return hero || extra ? <>{hero}{extra}</> : undefined; })()}
+              layout={layoutPanels(false, true, formSection)}
+              probes={{ image: src => probeImage(docRef.current, src), font: src => probeFontSize(docRef.current, src) }} />}
+        </div>}
+        <div className="mna-editor-preview">
+          {view === 'form' && <div className="mna-preview-label">Урьдчилж харах <span>дарж талбар сонгоно</span></div>}
+          <PreviewFrame path={page.path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} onDocument={onDocument} onPick={view === 'form' || selectMode ? onPick : undefined} reloadKey={reload} />
+        </div>
+      </div>
     </section>
-    <aside className="mna-editor-right" aria-label="Засварлагч">
+    {view === 'preview' && <aside className="mna-editor-right" aria-label="Засварлагч">
       <div className="mna-inspector">
         {!section ? <><h3>Засварлах</h3><p className="mna-muted">Зүүн талаас хэсэг сонгох эсвэл preview дээрх бичвэр, товч, зураг дээр дарна уу.</p>
           <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
@@ -627,7 +776,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           </>}
         </>}
       </div>
-    </aside>
+    </aside>}
     {history && <HistoryDialog scope={scope} onClose={() => setHistory(false)} onRestored={() => { void draft.load(); setReload(v => v + 1); }} />}
   </div>;
 }
