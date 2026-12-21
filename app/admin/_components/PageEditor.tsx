@@ -17,6 +17,8 @@ import { HERO_GOTO_EVENT, TOURS_HERO_SECTION, TOURS_HERO_SLIDES } from '../../..
 type Item = {
   uid: string; kind: 'text' | 'image'; source: string; stable: boolean; shared: boolean;
   label: string; text: string; tag: string; href?: string; hidden: boolean;
+  /** Class of the element the text sits in (used only to name the field). */
+  cls?: string;
   /** Repeated card the field sits in (company card, news card…), and its place on the page. */
   group?: string; groupLabel?: string; pos?: number;
 };
@@ -45,8 +47,8 @@ function cardOf(el: Element, sec: Element): Element | null {
 }
 function cardTitle(card: Element, n: number): string {
   const h = card.querySelector('h1,h2,h3,h4,h5,strong,[class*="title"],[class*="name"]');
-  const t = norm(h?.textContent || '');
-  return t ? t.slice(0, 48) : `Карт ${n}`;
+  const t = norm(h?.textContent || '') || norm(card.textContent || '');
+  return t ? (t.length > 48 ? t.slice(0, 46) + '…' : t) : `Карт ${n}`;
 }
 
 /** Read the editable structure of the rendered page from the preview frame. */
@@ -120,8 +122,11 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
       const el = at.get(it.uid);
       if (!el) continue;
       it.pos = order.get(el) ?? 0;
-      const card = cardOf(el, sec);
-      if (!card) continue;
+      it.cls = `${el.getAttribute('class') || ''} ${el.parentElement?.getAttribute('class') || ''}`.toLowerCase();
+      // A single card block (one stat, a signature box) still groups its own fields, like repeated cards do.
+      const card = cardOf(el, sec) || el.parentElement?.closest('article, [class*="card"], [class*="stat"], [class*="sign"]');
+      if (card && !sec.contains(card)) continue;
+      if (!card || card === sec) continue;
       let c = cards.get(card);
       if (!c) { c = { id: 'card' + (order.get(card) ?? cards.size), label: cardTitle(card, cards.size + 1) }; cards.set(card, c); }
       it.group = c.id; it.groupLabel = c.label;
@@ -542,9 +547,22 @@ function fieldName(i: Item): string {
   if (/^h[4-6]$/.test(i.tag)) return 'Дэд гарчиг';
   if (i.tag === 'a' || i.tag === 'button') return 'Холбоос, товч';
   if (i.tag === 'li') return 'Жагсаалтын мөр';
-  return 'Бичвэр';
+  const cls = i.cls || '';
+  if (/eyebrow|kicker|overline|tagline/.test(cls)) return 'Жижиг гарчиг';
+  if (/^[\d\s.,+%~–—-]+$/.test(i.text)) return 'Тоо';
+  if (i.tag === 'strong' || i.tag === 'b') return 'Тодруулсан бичвэр';
+  if (i.text.length > 70 || /intro|desc|lead|text/.test(cls)) return 'Тайлбар';
+  if (/title|name|head/.test(cls)) return 'Гарчиг';
+  return 'Богино бичвэр';
 }
 const isPicture = (v: string) => /^(https?:\/\/|\/)/.test(v);
+/** One line of plain text (headings, labels, numbers, buttons) is a simple input; paragraphs keep the formatting toolbar. */
+function isShortText(i: Item, current: string | null | undefined) {
+  const v = current ?? i.text;
+  if (v.startsWith(RICH) || /\n/.test(v)) return false;
+  if (/^h[1-6]$|^(a|button|label|strong|b|small|span|li|dt|dd|em)$/.test(i.tag) && v.length <= 160) return true;
+  return v.length <= 70;
+}
 
 function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, probe, fontProbe }: {
   item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; name: string; focused: boolean; onFocus: () => void;
@@ -579,6 +597,8 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
     </div>
     {item.kind === 'text' ? <>
       {hidden ? <div className="mna-ff-hidden">Энэ бичвэр {lang.toUpperCase()} хэл дээр нуугдсан.</div> :
+        isShortText(item, current) ? <input type="text" className="mna-ff-input" value={current ?? item.text} placeholder={item.text}
+          onChange={e => { const v = e.target.value; draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v); }} /> :
         <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
       {item.href !== undefined && item.stable && <div className="mna-ff-link">
         <span>Холбоос</span>

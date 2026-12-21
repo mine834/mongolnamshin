@@ -600,3 +600,18 @@
 .mna .mna-pf-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
 .mna .mna-pf-actions .mna-btn.success{min-width:110px}
 .mna .mna-pf-actions{margin-left:auto}
+
+/* MN_ADMIN_PAGE_FORMS_V2: plain one-line inputs; company forms use the same look */
+.mna .mna-pf-body .mna-ff-input,
+.mna .mna-pf-fields input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+.mna .mna-pf-fields textarea,.mna .mna-pf-fields select{width:100%;min-height:48px;padding:12px 16px;border:1px solid #dfe3ec;border-radius:12px;background:#fff;font-size:15px;color:#1f2937;font-weight:500;transition:border-color .15s,box-shadow .15s}
+.mna .mna-pf-fields textarea{min-height:110px;line-height:1.55;resize:vertical}
+.mna .mna-pf-body .mna-ff-input:focus,.mna .mna-pf-fields :is(input,textarea,select):focus{outline:0;border-color:#22398a;box-shadow:0 0 0 3px rgba(34,57,138,.12)}
+.mna .mna-pf-body .mna-ff-input::placeholder{color:#a3acc0}
+.mna .mna-pf-fields{gap:18px!important}
+.mna .mna-pf-fields .mna-field>span:first-child,.mna .mna-pf-fields label.mna-field{font-weight:700;color:#1f2937}
+.mna .mna-pf-fields h3{margin:10px 0 0;font-size:15px;font-weight:800;color:#14264b}
+.mna .mna-pf-fields .mna-sep{margin:6px 0;border-top:1px solid #eef1f6}
+.mna .mna-pf-fields .mna-card{border-radius:14px}
+.mna .mna-ff-url summary{cursor:pointer;font-size:12.5px;color:#7a8499}
+.mna .mna-ff-url input{margin-top:8px}

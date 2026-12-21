@@ -1,15 +1,16 @@
 'use client';
 // Admin → Компаниуд: editor for the four company detail pages (/services/<slug>).
 // Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, GROUP_HERO, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, readGroupHero, validMapUrl,
   type CLang, type Company, type CompanyId, type HeroStyle, type Item, type ListSection, type Section, type SectionId, type Tri,
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
-import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft } from '../cms';
+import { HistoryDialog, PublishBar, useCmsDraft } from '../cms';
+import { OPEN_PAGE_EVENT, PAGE_SHOWN_EVENT } from '../AdminShell';
 import { MediaPicker } from '../MediaPicker';
-import { ImageUpload } from '../PageEditor';
+import { DropUpload } from '../PageEditor';
 import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
 
 const LABEL: Record<CompanyId, string> = { ogct: 'OGCT LLC', balida: 'BALIDA Casual Pub', ezvisa: 'EZ-VISA & TOUR', gmt: 'Good Morning Tour' };
@@ -55,19 +56,28 @@ export function TriField({ label, value, lang, onChange, area, hint }: { label: 
 
 export function ImageField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint?: string }) {
   const [picker, setPicker] = useState(false);
-  return <Field label={label} hint={hint}>
-    <div className="mna-stack" style={{ gap: 8 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {value ? <img className="mna-img-preview" src={value} alt="" /> : <span className="mna-small mna-muted">Зураг байхгүй</span>}
-      <input type="url" placeholder="https://…" value={value} onChange={e => onChange(e.target.value.trim())} />
-      <div className="mna-actions">
-        <button type="button" className="mna-btn small" onClick={() => setPicker(true)}>{Icon.media}Зургийн сангаас</button>
-        {value && <button type="button" className="mna-btn small ghost" onClick={() => onChange('')}>{Icon.trash}Арилгах</button>}
+  // A div, not the shared <label> Field: the drop zone has its own file input.
+  return <div className="mna-field">{label}
+    <div className="mna-stack" style={{ gap: 10 }}>
+      <DropUpload onUploaded={onChange} />
+      <div className="mna-ff-thumbs" style={{ marginTop: 0 }}>
+        <div className="mna-ff-thumb">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {value ? <img src={value} alt="" /> : <span className="mna-ff-noimg">Зураг алга</span>}
+          {value && <button type="button" className="mna-ff-thumb-x" title="Зургийг арилгах (зургийн сангаас устахгүй)" aria-label="Зургийг арилгах" onClick={() => onChange('')}>×</button>}
+        </div>
+        <div className="mna-ff-thumb-meta">
+          <small>{value ? 'Одоогийн зураг' : 'Зураг сонгоогүй'}</small>
+          <button type="button" className="mna-btn small" onClick={() => setPicker(true)}>{Icon.media}Зургийн сангаас</button>
+        </div>
       </div>
-      <ImageUpload allLangs onUploaded={onChange} />
+      <details className="mna-ff-url"><summary>Зургийн холбоосоор оруулах</summary>
+        <input type="url" placeholder="https://…" value={value} onChange={e => onChange(e.target.value.trim())} />
+      </details>
     </div>
+    {hint && <small>{hint}</small>}
     {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { onChange(url); setPicker(false); }} />}
-  </Field>;
+  </div>;
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -81,7 +91,7 @@ export function ImagesField({ label, value, onChange, hint }: { label: string; v
     else if (typeof picker === 'number') onChange(value.map((x, k) => (k === picker ? url : x)));
     setPicker(null);
   };
-  return <Field label={`${label} (${value.length}/${MAX_ITEM_IMAGES})`} hint={hint}>
+  return <div className="mna-field">{`${label} (${value.length}/${MAX_ITEM_IMAGES})`}
     <div className="mna-stack" style={{ gap: 8 }}>
       {value.length === 0 && <span className="mna-small mna-muted">Зураг байхгүй</span>}
       {value.map((url, k) => <div key={`${k}-${url}`} className="mna-row" style={{ gap: 8, alignItems: 'center' }}>
@@ -96,10 +106,11 @@ export function ImagesField({ label, value, onChange, hint }: { label: string; v
         <button type="button" className="mna-btn small ghost" title="Устгах (зургийн сангаас устахгүй)" onClick={() => onChange(value.filter((_, j) => j !== k))}>{Icon.trash}</button>
       </div>)}
       {!full && <><div className="mna-actions"><button type="button" className="mna-btn small" onClick={() => setPicker('add')}>{Icon.media}Зургийн сангаас нэмэх</button></div>
-        <ImageUpload allLangs onUploaded={url => onChange([...value, url].slice(0, MAX_ITEM_IMAGES))} /></>}
+        <DropUpload onUploaded={url => onChange([...value, url].slice(0, MAX_ITEM_IMAGES))} /></>}
     </div>
+    {hint && <small>{hint}</small>}
     {picker !== null && <MediaPicker onClose={() => setPicker(null)} onSelect={put} />}
-  </Field>;
+  </div>;
 }
 
 const VENUE_FACT_LABEL: Record<string, string> = { 'venue-capacity': 'Хүлээн авах хүчин чадал', 'venue-hours': 'Ажиллах цаг', 'venue-location': 'Байршил' };
@@ -190,15 +201,29 @@ function ItemsEditor({ kind, items, lang, onChange, special }: { kind: Kind; ite
 
 export default function CompaniesAdmin() {
   const draft = useCmsDraft('companies');
-  const [id, setId] = useState<CompanyId>('ogct');
+  // The company is chosen in the admin sidebar (?company=ogct … or group for the parent company).
+  const wanted = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('company') || '';
+  const [id, setId] = useState<CompanyId>(() => ((COMPANY_IDS as readonly string[]).includes(wanted) ? wanted as CompanyId : 'ogct'));
   // The parent company entry edits only its hero heading (it has no CMS company record of its own).
-  const [group, setGroup] = useState(false);
-  const [sel, setSel] = useState<'basic' | SectionId>('basic');
+  const [group, setGroup] = useState(wanted === 'group');
+  const shown = group ? 'group' : id;
+  useEffect(() => {
+    const on = (e: Event) => {
+      const k = String((e as CustomEvent).detail || '');
+      if (k === 'group') setGroup(true);
+      else if ((COMPANY_IDS as readonly string[]).includes(k)) { setGroup(false); setId(k as CompanyId); }
+    };
+    window.addEventListener(OPEN_PAGE_EVENT, on);
+    return () => window.removeEventListener(OPEN_PAGE_EVENT, on);
+  }, []);
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get('company') !== shown) { u.searchParams.set('company', shown); window.history.replaceState(window.history.state, '', u); }
+    window.dispatchEvent(new CustomEvent(PAGE_SHOWN_EVENT, { detail: shown }));
+    document.querySelector('.mna-pf-body')?.scrollTo({ top: 0 });
+  }, [shown]);
   const [lang, setLang] = useState<CLang>('mn');
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
-  const [reload, setReload] = useState(0);
   const [history, setHistory] = useState(false);
-  const [showLeft, setShowLeft] = useState(false);
   // Raw form values while typing (the server trims and validates on save); reset when the draft reloads.
   const [forms, setForms] = useState<Partial<Record<CompanyId, Company>>>({});
   const [formRows, setFormRows] = useState(draft.rows);
@@ -211,32 +236,17 @@ export default function CompaniesAdmin() {
   };
   const setSection = (sid: SectionId, patch: Partial<Section>) => update({ sections: c.sections.map(s => (s.id === sid ? { ...s, ...patch } : s)) });
   const listed = c.sections.filter(s => !unusedSection(id, s));
-  const section = sel === 'basic' ? null : listed.find(s => s.id === sel) || null;
-  const sIndex = section ? listed.indexOf(section) : -1;
-  /** Move the selected section past its listed neighbour (unlisted slots keep their place). */
-  const moveSection = (d: -1 | 1) => {
-    const other = listed[sIndex + d];
-    if (!section || !other) return;
-    const i = c.sections.indexOf(section), j = c.sections.indexOf(other);
-    const next = [...c.sections]; [next[i], next[j]] = [next[j], next[i]];
-    update({ sections: next });
-  };
   const counts: Record<string, number> = Object.fromEntries(LIST_SECTIONS.map(k => [k, c.items[k].filter(i => i.visible).length]));
 
   const groupHero = readGroupHero(draft.value(GROUP_REF));
   const setGroupHero = (h: HeroStyle) => draft.set(GROUP_REF, JSON.stringify(h) === JSON.stringify(HERO_AUTO) ? null : JSON.stringify({ hero: h }));
   const path = group ? GROUP_PATH : companyPath(id);
 
-  let inspector: ReactNode;
-  if (group) {
-    inspector = <>
-      <h3>Монгол Намшин ХХК · Гарчгийн байрлал, хэмжээ</h3>
+  const renderGroup = () => <>
       <Notice kind="info">“Үйл ажиллагаа” хуудасны “MONGOL NAMSHIN LLC” шүүлтүүрээр харагдах хэсгийн гарчиг. MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Бичвэрийг “Хуудсууд → Үйл ажиллагаа”-аас засна.</Notice>
       <HeroSettings value={groupHero} hasLogo={false} onChange={setGroupHero} />
     </>;
-  } else if (!section) {
-    inspector = <>
-      <h3>Hero ба үндсэн мэдээлэл</h3>
+  const renderBasic = () => <>
       <Field label="Компанийн нэр" hint="Бүх хэл дээр ижил."><input value={c.name} maxLength={80} onChange={e => update({ name: e.target.value })} /></Field>
       <ImageField label="Албан ёсны лого" value={c.logo} onChange={v => update({ logo: v })} hint="Зөвхөн албан ёсны лого оруулна. Хоосон бол нэр бичвэрээр харагдана." />
       <TriField label="Дээд шошго" value={c.kicker} lang={lang} onChange={v => update({ kicker: v })} />
@@ -270,13 +280,21 @@ export default function CompaniesAdmin() {
         </>;
       }} />
     </>;
-  } else {
+  const renderSection = (section: Section) => {
+    const sIndex = listed.indexOf(section);
+    const moveSection = (d: -1 | 1) => {
+      const other = listed[sIndex + d];
+      if (!other) return;
+      const i = c.sections.indexOf(section), j = c.sections.indexOf(other);
+      const next = [...c.sections]; [next[i], next[j]] = [next[j], next[i]];
+      update({ sections: next });
+    };
     const list = (LIST_SECTIONS as readonly string[]).includes(section.id) ? section.id as ListSection : null;
     const v = c.venue, so = c.social;
     const socialWarn = (k: 'facebook' | 'instagram') => (so[k] && !validSocialUrl(k, so[k]) ? `${k === 'facebook' ? 'facebook.com' : 'instagram.com'} хаяг байх ёстой — хадгалахад хасагдана.` : undefined);
-    inspector = <>
+    return <>
       <div className="mna-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0 }}>{SECTION_LABEL[section.id]}</h3>
+        <span className="mna-small mna-muted">Хуудсан дээрх дараалал</span>
         <div className="mna-actions">
           <button type="button" className="mna-btn small ghost" title="Дээш" disabled={sIndex === 0} onClick={() => moveSection(-1)}>{Icon.up}</button>
           <button type="button" className="mna-btn small ghost" title="Доош" disabled={sIndex === listed.length - 1} onClick={() => moveSection(1)}>{Icon.down}</button>
@@ -324,50 +342,36 @@ export default function CompaniesAdmin() {
       {list && <><div className="mna-sep" /><h3>{ITEM_NAME[list]}ууд ({c.items[list].length})</h3>
         <ItemsEditor key={`${id}-${list}`} kind={list} items={c.items[list]} lang={lang} onChange={items => update({ items: { ...c.items, [list]: items } })} /></>}
     </>;
-  }
+  };
 
-  return <div className={`mna-editor${showLeft ? ' show-left' : ''}`}>
-    <aside className="mna-editor-left" aria-label="Компани ба хэсгүүд">
-      <div className="mna-tree-label">Компаниуд</div>
-      <div className="mna-tree">{COMPANY_IDS.map(x => <button key={x} type="button" className={`mna-tree-page${!group && x === id ? ' is-active' : ''}`} onClick={() => { setGroup(false); setId(x); setSel('basic'); setShowLeft(false); }}>
-        {LABEL[x]}{draft.isChanged(ref(x)) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{companyPath(x)}</span></button>)}
-        <button type="button" className={`mna-tree-page${group ? ' is-active' : ''}`} onClick={() => { setGroup(true); setShowLeft(false); }}>
-          Монгол Намшин ХХК{draft.isChanged(GROUP_REF) && <span className="mna-pill warn" style={{ marginLeft: 6 }}>●</span>}<span className="mna-small mna-muted" style={{ display: 'block', fontWeight: 400 }}>{GROUP_PATH} · гарчиг</span></button>
-      </div>
-      {!group && <><div className="mna-tree-label">Хэсгүүд (дэлгэцийн дарааллаар)</div>
-      <div className="mna-sections">
-        <button type="button" className={`mna-section-btn${sel === 'basic' ? ' is-active' : ''}`} onClick={() => { setSel('basic'); setShowLeft(false); }}><span className="num">★</span><span className="grow">Hero ба үндсэн мэдээлэл</span></button>
-        {listed.map((s, i) => <button key={s.id} type="button" className={`mna-section-btn${sel === s.id ? ' is-active' : ''}${s.visible ? '' : ' is-hidden'}`} onClick={() => { setSel(s.id); setShowLeft(false); }}>
-          <span className="num">{i + 1}</span><span className="grow">{SECTION_LABEL[s.id]}{s.id in counts ? ` (${counts[s.id]})` : ''}</span>
-          {!s.visible && <span className="mna-pill bad">нуусан</span>}
-        </button>)}
-      </div></>}
-    </aside>
+  const title = group ? 'Монгол Намшин ХХК' : LABEL[id];
+  const card = (key: string, heading: string, note: ReactNode, body: ReactNode, hidden = false) =>
+    <div className="mna-form" key={key}><div className={`mna-form-card${hidden ? ' is-hidden' : ''}`}>
+      <div className="mna-form-head"><div><h2>{heading}</h2>{note && <p>{note}</p>}</div>
+        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Сайтад харагдаж байна</span>}</div>
+      <div className="mna-stack mna-pf-fields">{body}</div>
+    </div></div>;
+  return <div className="mna-editor is-form is-pageform">
     <section className="mna-editor-center">
       <div className="mna-toolbar">
-        <button type="button" className="mna-btn small mna-show-md" onClick={() => setShowLeft(v => !v)}>☰ Хэсгүүд</button>
-        <LangTabs value={lang} onChange={setLang} />
-        <div className="mna-tabs" aria-label="Төхөөрөмж">
-          <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')} title="Desktop">{Icon.monitor}</button>
-          <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
-        </div>
-        <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Preview шинэчлэх">{Icon.refresh}</button>
-        <a className="mna-btn small ghost" href={path} target="_blank" rel="noreferrer" title="Нийтлэгдсэн хуудсыг нээх">{Icon.external}</a>
+        <div className="mna-pf-title"><h1>{title}</h1><a href={path} target="_blank" rel="noreferrer" title="Сайт дээр нээх">{path} {Icon.external}</a></div>
         <span className="mna-top-spacer" style={{ flex: 1 }} />
-        <PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} />
+        <LangTabs value={lang} onChange={setLang} />
       </div>
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
-      <PreviewFrame path={path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} reloadKey={reload} />
-    </section>
-    <aside className="mna-editor-right" aria-label="Засварлагч">
-      <div className="mna-inspector">
-        {!draft.rows ? <Spinner label="Ачааллаж байна…" /> : <>
-          <p className="mna-small mna-muted" style={{ margin: 0 }}>{group ? 'Монгол Намшин ХХК' : LABEL[id]} · бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</p>
-          {inspector}
-          <Notice kind="info">Өөрчлөлт эхлээд ноорог болно. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
-        </>}
+      <div className="mna-pf-body">
+        {!draft.rows ? <div className="mna-pf-card"><Spinner label="Ачааллаж байна…" /></div> : group
+          ? card('group', 'Гарчгийн байрлал, хэмжээ', null, renderGroup())
+          : <>
+            {card('basic', 'Hero ба үндсэн мэдээлэл', <>Бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</>, renderBasic())}
+            {listed.map(sec => card(sec.id, SECTION_LABEL[sec.id] + (sec.id in counts ? ` (${counts[sec.id]})` : ''), null, renderSection(sec), !sec.visible))}
+          </>}
+        {draft.rows && <div className="mna-pf-save">
+          <span className="mna-small mna-muted">Өөрчлөлт бүр эхлээд ноорог болно. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
+          <div className="mna-pf-actions"><PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} /></div>
+        </div>}
       </div>
-    </aside>
+    </section>
     {history && <HistoryDialog scope="companies" onClose={() => setHistory(false)} onRestored={() => void draft.load()} />}
   </div>;
 }

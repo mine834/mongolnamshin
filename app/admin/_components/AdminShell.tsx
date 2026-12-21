@@ -44,7 +44,9 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: '/admin/media', label: 'Зургийн сан', en: 'Media Library', hint: 'Байршуулсан бүх зураг', icon: Icon.media },
   ] },
   { id: 'companies', label: 'Компаниуд', icon: Icon.dashboard, items: [
-    { href: '/admin/companies', label: 'Компанийн хуудсууд', en: 'Company pages', hint: 'OGCT, BALIDA, EZ-VISA, Good Morning Tour, Монгол Намшин', icon: Icon.pages },
+    { href: '/admin/companies', label: 'Компанийн хуудсууд', en: 'Company pages', hint: 'OGCT, BALIDA, EZ-VISA, Good Morning Tour, Монгол Намшин', icon: Icon.pages,
+      children: [['ogct', 'OGCT LLC'], ['balida', 'BALIDA Casual Pub'], ['ezvisa', 'EZ-VISA & TOUR'], ['gmt', 'Good Morning Tour'], ['group', 'Монгол Намшин ХХК']]
+        .map(([key, label]) => ({ key, label, href: `/admin/companies?company=${key}` })) },
   ] },
   { id: 'site', label: 'Сайтын бүтэц', icon: Icon.nav, items: [
     { href: '/admin/navigation', label: 'Толгой цэс', en: 'Header navigation', hint: 'Дээд цэсний холбоосууд', icon: Icon.nav },
