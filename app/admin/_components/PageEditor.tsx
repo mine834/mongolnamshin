@@ -485,9 +485,9 @@ function SectionInspector({ section, page, draft, order, move }: { section: Sect
 
 // ---------- form view: one labelled form per section (default) ----------
 const FIELD_NAMES: [RegExp, string][] = [
-  [/^(title|heading|headline|name)$/, 'Гарчиг'], [/^(kicker|eyebrow|overline|tagline)$/, 'Гарчгийн дээрх жижиг бичвэр'],
+  [/^(title|heading|headline|name)$/, 'Гарчиг'], [/^(kicker|eyebrow|overline|tagline|label)$/, 'Жижиг гарчиг'],
   [/^(sub|subtitle|subheading)$/, 'Дэд гарчиг'], [/^(intro|lead|desc|description|text|body|summary|copy|content|note)$/, 'Тайлбар'],
-  [/^(cta|button|btn|more|action)/, 'Товч'], [/^link/, 'Холбоос'], [/^label$/, 'Шошго'], [/^(phone|tel)$/, 'Утас'],
+  [/^(cta|button|btn|more|action)/, 'Товч'], [/^link/, 'Холбоос'], [/^(phone|tel)$/, 'Утас'],
   [/^(email|mail)$/, 'И-мэйл'], [/^address$/, 'Хаяг'], [/^(hours|time)$/, 'Цаг'], [/^(year|date)$/, 'Он, огноо'],
   [/^(quote)$/, 'Ишлэл'], [/^(sign|signature|author)$/, 'Гарын үсэг'], [/^(status)$/, 'Төлөв'],
 ];
@@ -495,8 +495,10 @@ function fieldName(i: Item): string {
   if (i.kind === 'image') return i.label && i.label !== i.source && !/^(https?:|\/)/.test(i.label) ? i.label : 'Зураг';
   if (i.hidden && !i.stable) return 'Нуусан бичвэр';
   const last = i.stable ? (i.source.split('.').filter(p => !/^\d+$/.test(p)).pop() || '').toLowerCase() : '';
+  if (/^(title|heading|headline)$/.test(last) && i.tag === 'h1') return 'Том гарчиг';
   for (const [re, name] of FIELD_NAMES) if (re.test(last)) return name;
-  if (/^h[1-3]$/.test(i.tag)) return 'Гарчиг';
+  if (i.tag === 'h1') return 'Том гарчиг';
+  if (/^h[2-3]$/.test(i.tag)) return 'Гарчиг';
   if (/^h[4-6]$/.test(i.tag)) return 'Дэд гарчиг';
   if (i.tag === 'a' || i.tag === 'button') return 'Холбоос, товч';
   if (i.tag === 'li') return 'Жагсаалтын мөр';
@@ -524,8 +526,12 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
       <label>{name}{changed && <span className="mna-ff-dot" title="Хадгалаагүй өөрчлөлттэй" />}</label>
       <span className="mna-ff-meta">
         {hidden && <span className="mna-pill bad">Нуусан</span>}
-        {styled && item.kind === 'text' && <span className="mna-pill">Загвартай</span>}
         {!item.stable && <span className="mna-pill warn" title="Тогтмол ID байхгүй: зөвхөн энэ хэлэнд, эх бичвэрээр нь танигдана.">{lang.toUpperCase()} л</span>}
+        {item.kind === 'text' && <>
+          <button type="button" className={`mna-ff-ic${open ? ' is-on' : ''}${styled ? ' has-value' : ''}`} aria-expanded={open} title="Хэмжээ, өнгө, байрлал" aria-label="Хэмжээ, өнгө, байрлал" onClick={() => { setOpen(v => !v); onFocus(); }}>{Icon.design}</button>
+          <button type="button" className={`mna-ff-ic${hidden ? ' has-value' : ''}`} title={hidden ? 'Харуулах' : 'Нуух'} aria-label={hidden ? 'Харуулах' : 'Нуух'} onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? Icon.eye : Icon.eyeOff}</button>
+          <button type="button" className="mna-ff-ic" title="Анхны бичвэр рүү буцаах" aria-label="Анхны бичвэр рүү буцаах" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)}>{Icon.refresh}</button>
+        </>}
       </span>
     </div>
     {item.kind === 'text' ? <>
@@ -536,11 +542,6 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
         <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href || '/хуудас, https://, tel:'} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
         {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
       </div>}
-      <div className="mna-ff-actions">
-        <button type="button" className={`mna-ff-btn${open ? ' is-on' : ''}`} aria-expanded={open} onClick={() => { setOpen(v => !v); onFocus(); }}>{Icon.design}Хэмжээ, өнгө, байрлал</button>
-        <button type="button" className="mna-ff-btn" onClick={() => draft.set(textRef, hidden ? null : HIDDEN)}>{hidden ? Icon.eye : Icon.eyeOff}{hidden ? 'Харуулах' : 'Нуух'}</button>
-        <button type="button" className="mna-ff-btn" disabled={!current && !draft.isChanged(textRef)} onClick={() => draft.set(textRef, null)} title="Кодын анхны бичвэр рүү буцаах">{Icon.refresh}Анхны бичвэр</button>
-      </div>
       {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} fontProbe={fontProbe} styleOnly /></div>}
     </> : <>
       <div className="mna-ff-image">
@@ -668,6 +669,19 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   const [reload, setReload] = useState(0);
   const [showLeft, setShowLeft] = useState(false);
   const docRef = useRef<Document | null>(null);
+  const [docTick, setDocTick] = useState(0);
+  const [previewH, setPreviewH] = useState(0);
+  const measureRef = useRef<() => void>(() => {});
+  // Form preview renders the desktop site at 1280px and scales it to the available width.
+  const pvBox = useRef<HTMLDivElement>(null);
+  const [pvScale, setPvScale] = useState(1);
+  useEffect(() => {
+    const el = pvBox.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => { const w = e.contentRect.width; setPvScale(w > 0 ? Math.min(1, w / 1280) : 1); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const observer = useRef<MutationObserver | null>(null);
 
   // Tours hero: the admin chooses the slide shown in the preview; arrows clicked inside the preview are followed too.
@@ -684,9 +698,9 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
     else setHeroSlide(shown);
   }, [heroGoto]);
   const chooseSlide = useCallback((i: number) => { const n = ((i % TOURS_HERO_SLIDES.length) + TOURS_HERO_SLIDES.length) % TOURS_HERO_SLIDES.length; setHeroSlide(n); heroWanted.current = n; heroGoto(n); }, [heroGoto]);
-  const rescan = useCallback(() => { const doc = docRef.current; if (doc?.body) { setSections(scan(doc, page, allow)); syncHero(doc); } }, [page, allow, syncHero]);
+  const rescan = useCallback(() => { const doc = docRef.current; if (doc?.body) { setSections(scan(doc, page, allow)); syncHero(doc); measureRef.current(); } }, [page, allow, syncHero]);
   const onDocument = useCallback((doc: Document | null) => {
-    docRef.current = doc; observer.current?.disconnect();
+    docRef.current = doc; observer.current?.disconnect(); setDocTick(t => t + 1);
     if (!doc?.body) { setSections([]); return; }
     heroWanted.current = heroSlideRef.current; // keep the chosen slide after the preview reloads (language switch, refresh)
     rescan();
@@ -700,6 +714,39 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
 
   const section = sections?.find(s => s.id === sel.section);
   const formSection = view === 'form' ? section || sections?.find(s => allow(s.id)) : undefined;
+  const onlyId = formSection?.id || '';
+
+  // Form view: the preview shows only the section being edited, at its own height.
+  useEffect(() => {
+    const doc = docRef.current;
+    if (!doc?.head) return;
+    let st = doc.getElementById('mna-section-only') as HTMLStyleElement | null;
+    if (view !== 'form' || !onlyId) { st?.remove(); measureRef.current = () => {}; return; }
+    if (!st) { st = doc.createElement('style'); st.id = 'mna-section-only'; doc.head.appendChild(st); }
+    const id = CSS.escape(onlyId);
+    st.textContent = `[data-mn-section]:not([data-mn-section="${id}"]):not(:has([data-mn-section="${id}"])){display:none!important}`
+      + `html,body{overflow:hidden!important;scroll-behavior:auto!important}body{padding-top:0!important;margin-top:0!important}`;
+    const measure = () => {
+      const sec = doc.querySelector<HTMLElement>(`[data-mn-section="${id}"]`);
+      const win = doc.defaultView;
+      if (!sec || !win) return;
+      // Sections sized from the viewport (100vh heroes) are measured at a normal desktop-ish frame height.
+      const frame = win.frameElement as HTMLElement | null;
+      frame?.style.setProperty('height', '820px', 'important');
+      win.scrollTo(0, 0);
+      const r = sec.getBoundingClientRect();
+      frame?.style.removeProperty('height');
+      // Start the frame at the section (anything above it is only page chrome).
+      const skip = r.top > 40 ? Math.max(0, Math.floor(r.top - 12)) : 0;
+      const h = Math.round(Math.max(160, Math.min(2400, r.bottom - skip + 2)));
+      setPreviewH(prev => (Math.abs(prev - h) > 2 ? h : prev));
+      if (skip) win.scrollTo(0, skip);
+    };
+    measureRef.current = measure;
+    measure();
+    const t = window.setTimeout(measure, 600);
+    return () => window.clearTimeout(t);
+  }, [view, onlyId, docTick]);
   const item = section?.items.find(i => i.uid === sel.item);
 
   // highlight selection inside the preview
@@ -714,6 +761,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
   }, [sel, item, sections]);
 
   function scrollTo(id: string) {
+    if (view === 'form') return; // the form preview already shows just that section
     docRef.current?.querySelector(`[data-mn-section="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   const onPick = useCallback((target: Element) => {
@@ -801,7 +849,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           <button type="button" role="tab" aria-selected={view === 'preview'} className={view === 'preview' ? 'is-active' : ''} onClick={() => setView('preview')} title="Хуудас дээр дарж засах">{Icon.monitor}Preview</button>
         </div>
         <LangTabs value={lang} onChange={setLang} marks={{ mn: draft.langChanged('mn'), en: draft.langChanged('en'), ko: draft.langChanged('ko') }} />
-        <div className="mna-tabs" aria-label="Төхөөрөмж" hidden={view === 'form'}>
+        <div className="mna-tabs" aria-label="Төхөөрөмж">
           <button type="button" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')} title="Desktop">{Icon.monitor}</button>
           <button type="button" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')} title="Mobile">{Icon.phone}</button>
         </div>
@@ -821,8 +869,9 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
               layout={layoutPanels(false, true, formSection)}
               probes={{ image: src => probeImage(docRef.current, src), font: src => probeFontSize(docRef.current, src) }} />}
         </div>}
-        <div className="mna-editor-preview">
-          {view === 'form' && <div className="mna-preview-label">Урьдчилж харах <span>дарж талбар сонгоно</span></div>}
+        {/* Scale the desktop page only where there is room; on a narrow screen it is shown at its own width. */}
+        <div className={`mna-editor-preview${view === 'form' && device === 'desktop' && pvScale >= 0.47 ? ' is-scaled' : ''}`} ref={pvBox} style={view === 'form' ? { ['--pv-h' as string]: `${previewH || 560}px`, ['--pv-scale' as string]: String(device === 'desktop' && pvScale >= 0.47 ? pvScale : 1) } : undefined}>
+          {view === 'form' && <div className="mna-preview-label">Сайтын бодит хэсгийн жижиг preview <span>Дээрх өөрчлөлт шууд харагдана · дарж талбар сонгоно</span></div>}
           <PreviewFrame path={page.path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} onDocument={onDocument} onPick={view === 'form' || selectMode ? onPick : undefined} reloadKey={reload} />
         </div>
       </div>
