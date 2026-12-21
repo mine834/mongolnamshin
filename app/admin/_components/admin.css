@@ -227,3 +227,61 @@
 .mna-del-note{background:#fffaeb;border:1px solid #fedf89;border-radius:8px;padding:8px 10px;font-size:12px;color:#93370d}
 .mna-del-note p{margin:0;color:inherit}
 .mna-del-errors{padding-left:18px;color:var(--a-bad);word-break:break-word}
+
+/* Organized shell (grouped sidebar, menu search, breadcrumb top bar). Overrides the rules above. */
+.mna{grid-template-columns:264px minmax(0,1fr)}
+.mna-side{background:#fff}
+.mna-brand{padding:16px 18px 12px;border-bottom:0}
+.mna-brand-mark{width:36px;height:36px;border-radius:10px;font-size:14px}
+.mna-brand strong{font-size:14px}
+.mna-search{margin:4px 14px 8px;display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 12px;border:1px solid var(--a-line);border-radius:10px;background:#f8f9fb;color:var(--a-soft);cursor:text}
+.mna-search:focus-within{border-color:var(--a-brand);background:#fff;box-shadow:0 0 0 3px #20347f1a}
+.mna-search svg{width:16px;height:16px;flex:none}
+.mna-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--a-ink);height:100%}
+.mna-search input::placeholder{color:var(--a-soft)}
+.mna-search input::-webkit-search-cancel-button{display:none}
+.mna-search kbd{font:600 11px/1 inherit;color:var(--a-muted);border:1px solid var(--a-line);border-radius:6px;padding:4px 6px;background:#fff}
+.mna-nav{padding:6px 12px 12px;gap:3px}
+.mna-nav a,.mna-nav-head{display:flex;align-items:center;gap:11px;width:100%;min-height:42px;padding:0 12px;border-radius:10px;color:#344054;font-weight:550;font-size:14.5px;border:0;background:none;text-align:left}
+.mna-nav a:hover,.mna-nav-head:hover{background:#f2f4f7}
+.mna-nav a.is-active{background:var(--a-brand);color:#fff;font-weight:650;box-shadow:0 4px 12px #20347f33}
+.mna-nav a.is-active svg{color:#fff}
+.mna-nav svg{width:19px;height:19px;flex:none;color:#667085}
+.mna-nav-head span{flex:1}
+.mna-nav-head.has-active{color:var(--a-ink);font-weight:650}
+.mna-nav-head .mna-chev{width:16px;height:16px;transition:transform .15s;color:var(--a-soft)}
+.mna-nav-group.is-open>.mna-nav-head .mna-chev{transform:rotate(90deg)}
+.mna-nav-sub{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 21px;padding-left:10px;border-left:1px solid var(--a-line)}
+.mna-nav-sub a{min-height:38px;font-size:14px;font-weight:500;padding:0 10px}
+.mna-nav-sub a svg{display:none}
+.mna-nav-empty{padding:10px 12px;color:var(--a-muted);font-size:13px}
+.mna-nav-bottom{flex:none;border-top:1px solid var(--a-line2);padding:10px 12px 14px;overflow:visible}
+.mna-top{height:60px;padding:0 24px;gap:10px}
+.mna-crumbs{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--a-muted);white-space:nowrap;overflow:hidden}
+.mna-crumbs strong{color:var(--a-ink);font-weight:650;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.mna-top-visit,.mna-top-logout{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--a-line);background:#fff;font-weight:600;font-size:13.5px;color:var(--a-ink);white-space:nowrap}
+.mna-top-visit:hover,.mna-top-logout:hover{border-color:#cfd4dc;background:#f8f9fb}
+.mna-top-visit svg,.mna-top-logout svg{width:17px;height:17px;flex:none}
+.mna-top-logout{padding:0 12px;color:#475467}
+.mna-body:not(.is-flush){padding:28px 32px 40px}
+.mna-body:not(.is-flush)>*{max-width:1280px;margin-inline:auto}
+.mna-page-head{margin-bottom:22px;align-items:center}
+.mna-page-head h1{font-size:26px;font-weight:700!important;letter-spacing:-.01em}
+.mna-page-head p{font-size:14.5px;margin-top:6px}
+.mna-card{border-radius:14px;box-shadow:0 1px 2px #1018280a}
+.mna-card-head{padding:14px 18px}
+.mna-card-head h2{font-size:15px}
+.mna-btn.success{background:var(--a-brand2);border-color:var(--a-brand2)}
+.mna-backdrop{display:none}
+@media (max-width:860px){
+  .mna{grid-template-columns:1fr}
+  .mna-side{width:284px}
+  .mna.menu-open .mna-backdrop{display:block;position:fixed;inset:0;z-index:55;background:#10182855}
+  .mna-top{height:56px;padding:0 12px}
+  .mna-body:not(.is-flush){padding:18px 14px 32px}
+  .mna-top-visit span,.mna-top-logout span{display:none}
+  .mna-top-visit,.mna-top-logout{width:38px;padding:0;justify-content:center}
+  .mna-crumbs>span{display:none}
+  .mna-page-head h1{font-size:21px}
+}
+.mna .mna-search input{border:0!important;box-shadow:none!important;padding:0!important;height:100%!important;background:transparent!important;border-radius:0!important}
