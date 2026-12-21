@@ -317,7 +317,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: I
       <Field label="Мөр хоорондын зай"><select value={style.lineHeight} onChange={e => setStyle({ lineHeight: Number(e.target.value) })}><option value={0}>Одоогийн</option>{[1, 1.1, 1.2, 1.35, 1.5, 1.7, 2].map(n => <option key={n} value={n}>{n}</option>)}</select></Field>
       <Field label="Тэгшлэх"><select value={style.align} onChange={e => setStyle({ align: e.target.value as ElementStyle['align'] })}><option value="">Одоогийн</option><option value="left">Зүүн</option><option value="center">Голлох</option><option value="right">Баруун</option></select></Field>
     </div>
-    <ColorField label="Үсгийн өнгө" value={style.color} onChange={v => setStyle({ color: /^#[0-9a-f]{6}$/i.test(v) || !v ? v : style.color })} />
+    <ColorField label="Үсгийн өнгө" value={style.color} onChange={v => setStyle({ color: v })} />
     <div className="mna-field">Байрлал (аюулгүй хязгаар ±300px)
       <div className="mna-row">
         <div className="mna-pad" aria-label="Байрлал зөөх">
@@ -327,7 +327,10 @@ function ElementInspector({ item, page, lang, setLang, draft, probe }: { item: I
           <button type="button" aria-label="Баруун" onClick={() => setStyle({ x: style.x + 4 })}>→</button>
           <span /><button type="button" aria-label="Доош" onClick={() => setStyle({ y: style.y + 4 })}>↓</button><span />
         </div>
-        <span className="mna-small mna-muted">X {style.x}px · Y {style.y}px</span>
+        <div className="mna-stack" style={{ gap: 6 }}>
+          <label className="mna-row mna-small">X <input type="number" min={-300} max={300} step={1} value={style.x} onChange={e => setStyle({ x: Number(e.target.value) || 0 })} style={{ width: 84 }} /> px</label>
+          <label className="mna-row mna-small">Y <input type="number" min={-300} max={300} step={1} value={style.y} onChange={e => setStyle({ y: Number(e.target.value) || 0 })} style={{ width: 84 }} /> px</label>
+        </div>
       </div>
     </div>
     {item.stable && <label className="mna-row mna-small"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /> Хэмжээ/өнгийг бүх хэлэнд хэрэглэх</label>}

@@ -40,9 +40,19 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 export function ColorField({ label, value, placeholder, onChange }: { label: string; value: string; placeholder?: string; onChange: (v: string) => void }) {
   const valid = /^#[0-9a-f]{6}$/i.test(value);
+  // The text box keeps what is being typed; only a full #rrggbb (or empty) is sent on.
+  const [text, setText] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) { setSeen(value); setText(value); }
+  const typed = (raw: string) => {
+    const t = raw.trim(); setText(t);
+    const v = t && !t.startsWith('#') ? `#${t}` : t;
+    if (!v || /^#[0-9a-f]{6}$/i.test(v)) onChange(v.toLowerCase());
+  };
+  const bad = !!text && !/^#?[0-9a-f]{0,6}$/i.test(text);
   return <div className="mna-field">{label}<div className="mna-color">
     <input type="color" aria-label={label} value={valid ? value : (placeholder && /^#[0-9a-f]{6}$/i.test(placeholder) ? placeholder : '#000000')} onChange={e => onChange(e.target.value)} />
-    <input type="text" value={value} placeholder={placeholder || 'Одоогийн'} onChange={e => onChange(e.target.value.trim())} maxLength={7} />
+    <input type="text" value={text} placeholder={placeholder || 'Одоогийн'} onChange={e => typed(e.target.value)} onBlur={() => setText(value)} maxLength={7} aria-invalid={bad || undefined} title="#rrggbb, жишээ нь #22398a" />
     {value && <button type="button" className="mna-btn small ghost" onClick={() => onChange('')} title="Анхны утга руу">↺</button>}
   </div></div>;
 }

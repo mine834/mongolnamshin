@@ -70,7 +70,8 @@ function styleFrom(raw?: string): React.CSSProperties | undefined {
     const fontSize = num('fontSize', 1, 150); if (fontSize !== null) vars['--mn-fs'] = `${fontSize}px`;
     const lineHeight = num('lineHeight', .8, 2.5); if (lineHeight !== null) vars['--mn-lh'] = String(lineHeight);
     // Legacy records always stored align:'left' (a no-op on an inline span); only center/right change layout.
-    if (d.align === 'left' || d.align === 'center' || d.align === 'right') { result.textAlign = d.align; if (d.align !== 'left' && !(x || y)) result.display = 'block'; }
+    // Center/right need a full-width box to align inside; a moved element keeps its offset on that box.
+    if (d.align === 'left' || d.align === 'center' || d.align === 'right') { result.textAlign = d.align; if (d.align !== 'left') result.display = 'block'; }
     if (typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color)) vars['--mn-fc'] = d.color;
     if (typeof d.fontWeight === 'number' && [300, 400, 500, 600, 700, 800, 900].includes(d.fontWeight)) vars['--mn-fw'] = String(d.fontWeight);
     // Font families come only from the two global settings (Design Settings); a family stored in an old
