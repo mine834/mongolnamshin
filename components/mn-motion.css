@@ -108,3 +108,11 @@ html[data-mn-motion] :is(.mnp-hero-media,.mnc-hero-media)[data-mn-reveal="wipe"]
 /* Cards lean toward the pointer; buttons are drawn to it. */
 html[data-mn-motion] :is(.mnh-card,.mnp-card,.mnc-card).mn-tilting{transition:transform .2s ease-out,box-shadow .2s ease!important;transform-style:preserve-3d;will-change:transform}
 html[data-mn-motion] :is(.mnh-button,.mnp-btn,.mnc-btn,.mnh-card-link){transition:translate .35s var(--mn-ease),background-color .2s ease,color .2s ease,box-shadow .2s ease}
+/* MN_HOME_HERO_CINEMA_V1 entrance */
+.mnh .mnh-hero.is-cinema :is(.mnh-hero-eyebrow,.mnh-hero-text,.mnh-hero-actions){animation:mnTitleIn 1.1s var(--mn-ease) both}
+.mnh .mnh-hero.is-cinema .mnh-hero-eyebrow{animation-delay:calc(var(--mn-intro-d) + .2s)}
+.mnh .mnh-hero.is-cinema .mnh-hero-text{animation-delay:calc(var(--mn-intro-d) + .55s)}
+.mnh .mnh-hero.is-cinema .mnh-hero-actions{animation-delay:calc(var(--mn-intro-d) + .75s)}
+html[data-mn-motion] .mnh .mnh-hero.is-cinema.is-single .mnh-hero-img{left:-22px;right:-22px;width:calc(100% + 44px)}
+@media (prefers-reduced-motion:reduce){.mnh .mnh-hero.is-cinema :is(.mnh-hero-eyebrow,.mnh-hero-text,.mnh-hero-actions){animation:none!important}}
+@media (max-width:760px){html[data-mn-motion] .mnh .mnh-hero.is-cinema .mnh-hero-left{left:-22px;width:calc(100% + 44px)}}

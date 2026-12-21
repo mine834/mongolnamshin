@@ -95,3 +95,32 @@ html[data-mn-cms-preview] .mnh-card-link::after{display:none}
 @media (prefers-reduced-motion:reduce){.mnh-card,.mnh-card-link,.mnh-button{transition:none}.mnh-card:hover{transform:none}}
 /* Korean: break lines between words, never inside one. */
 html[lang="ko"] .mnh :is(h1,h2,h3,p,.mnh-news-title){word-break:keep-all;overflow-wrap:anywhere}
+
+/* MN_HOME_HERO_CINEMA_V1: full-height hero, text on the left over the pictures or a background video */
+.mnh-hero.is-cinema{height:auto;min-height:clamp(520px,82vh,860px);align-items:center;background:#0d1626}
+.mnh-hero.is-cinema.is-single .mnh-hero-img{left:0;right:0;width:100%;-webkit-mask-image:none;mask-image:none}
+.mnh-hero-video{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.mnh-hero-video video{width:100%;height:100%;object-fit:cover;display:block}
+.mnh-hero.is-cinema .mnh-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(8,14,28,.82) 0%,rgba(8,14,28,.62) 38%,rgba(8,14,28,.25) 70%,rgba(8,14,28,.12) 100%),linear-gradient(0deg,rgba(8,14,28,.45) 0%,rgba(8,14,28,0) 35%)}
+.mnh-hero.is-cinema .mnh-hero-copy{padding-top:clamp(56px,9vh,104px);padding-bottom:clamp(56px,9vh,104px);text-align:left}
+.mnh-hero-eyebrow{display:flex;align-items:center;gap:18px;margin:0 0 18px;color:rgba(255,255,255,.86);font-size:13px;font-weight:700;letter-spacing:.34em}
+.mnh-hero-eyebrow::before{content:"";width:56px;height:3px;border-radius:2px;background:var(--mn-accent,#38ad90);flex:none}
+html body main.mnh .mnh-hero.is-cinema h1{margin:0;max-width:960px;color:#fff!important;font-weight:800!important;font-size:clamp(32px,4.4vw,64px);line-height:1.12;text-align:left;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.mnh-hero-text{max-width:720px;margin:22px 0 0;color:rgba(255,255,255,.82);font-size:clamp(15px,1.25vw,18px);line-height:1.7}
+.mnh-hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:clamp(28px,3.4vw,40px)}
+.mnh-hero-btn{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 30px;border-radius:6px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.mnh-hero-btn svg{width:18px;height:18px}
+.mnh-hero-btn.is-primary{background:var(--mn-brand-green,#168b73);color:#fff!important;box-shadow:0 10px 26px rgba(22,139,115,.32)}
+.mnh-hero-btn.is-primary:hover{background:var(--mn-accent,#38ad90);transform:translateY(-2px)}
+.mnh-hero-btn.is-ghost{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.08);color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mnh-hero-btn.is-ghost:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.6)}
+@media (max-width:760px){
+  .mnh-hero.is-cinema{min-height:clamp(520px,92vh,720px);align-items:flex-end}
+  .mnh-hero.is-cinema .mnh-hero-img{left:0;right:0;width:100%;-webkit-mask-image:none;mask-image:none}
+  .mnh-hero.is-cinema .mnh-hero-right{display:none}
+  .mnh-hero.is-cinema .mnh-hero-shade{background:linear-gradient(0deg,rgba(8,14,28,.9) 0%,rgba(8,14,28,.6) 50%,rgba(8,14,28,.25) 100%)}
+  .mnh-hero-eyebrow{letter-spacing:.22em;font-size:12px}
+  .mnh-hero-btn{flex:1 1 auto;justify-content:center;padding:0 20px}
+}
+html body main.mnh .mnh-hero.is-cinema .mnh-hero-eyebrow{color:rgba(255,255,255,.88)!important}
+html body main.mnh .mnh-hero.is-cinema .mnh-hero-text{color:rgba(255,255,255,.84)!important}

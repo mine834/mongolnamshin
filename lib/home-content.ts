@@ -19,7 +19,18 @@ export const HOME_HERO = {
     en: 'Connecting Mongolia and Korea through Business & Tourism',
     ko: '비즈니스와 관광으로 몽골과 한국을 연결합니다',
   } as L3,
+  // MN_HOME_HERO_CINEMA_V1: eyebrow, intro and two buttons. The intro is the existing /about wording (HOME_ABOUT.text).
+  eyebrow: { mn: 'MONGOL NAMSHIN GROUP', en: 'MONGOL NAMSHIN GROUP', ko: 'MONGOL NAMSHIN GROUP' } as L3,
+  primary: { mn: 'Бидний үйлчилгээ', en: 'Our services', ko: '서비스 안내' } as L3,
+  primaryHref: '/services',
+  secondary: { mn: 'Холбоо барих', en: 'Contact us', ko: '문의하기' } as L3,
+  secondaryHref: '/contact',
 };
+
+/** A background video URL the hero can play: https, an .mp4 or .webm file. */
+export function isHeroVideo(v: string): boolean {
+  return /^https:\/\/[\w.-]+\/[^\s"'<>`()]*\.(?:mp4|webm)(?:\?[^\s"'<>`()]*)?$/i.test(v);
+}
 
 export const HOME_COMPANIES_HEAD = {
   title: { mn: 'Группийн компаниуд', en: 'Our Group Companies', ko: '계열사 소개' } as L3,

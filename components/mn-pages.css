@@ -310,3 +310,6 @@ html body .nm-site .mnp-cbar-text h2{margin:0!important}
 .mnp-hours>svg{width:24px;height:24px;flex:none;margin-top:1px;color:var(--p-navy)}
 .mnp-hours b{display:block;font-size:12px;letter-spacing:.12em;color:var(--p-muted);margin-bottom:3px}
 .mnp-hours span{font-size:17px;font-weight:700;color:var(--p-navy)}
+/* MN_CONTACT_MAP_V2: map in the form's place, as tall as the contact column */
+.mnp-contact>.mnp-map{align-self:stretch;min-height:420px}
+@media (max-width:860px){.mnp-contact>.mnp-map{min-height:300px}}

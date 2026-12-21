@@ -8,6 +8,7 @@ import {
 import { ImagePositionEditor } from './ImagePositionEditor';
 import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft } from './cms';
 import { MediaPicker } from './MediaPicker';
+import { isHeroVideo } from '../../../lib/home-content';
 import { OPEN_PAGE_EVENT, PAGE_SHOWN_EVENT } from './AdminShell';
 import { checkImageFile, fmtSize, uploadImage } from './api';
 import { ColorField, Field, Icon, LangTabs, Notice, Spinner } from './ui';
@@ -17,6 +18,8 @@ import { HERO_GOTO_EVENT, TOURS_HERO_SECTION, TOURS_HERO_SLIDES } from '../../..
 type Item = {
   uid: string; kind: 'text' | 'image'; source: string; stable: boolean; shared: boolean;
   label: string; text: string; tag: string; href?: string; hidden: boolean;
+  /** A background video slot (data-mn-cms-video): edited as an https .mp4/.webm address. */
+  video?: boolean;
   /** Class of the element the text sits in (used only to name the field). */
   cls?: string;
   /** Repeated card the field sits in (company card, news card…), and its place on the page. */
@@ -76,8 +79,9 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
       seen.add('i:' + key); at.set('i:' + key, el);
       // The element comes from the preview frame, so instanceof against this window's classes is always false.
       const inner = el.tagName === 'IMG' ? el : el.querySelector('img');
-      const shown = inner ? inner.getAttribute('src') || '' : urlFrom(el.style.backgroundImage || '');
-      items.push({ uid: 'i:' + key, kind: 'image', source: key, stable: true, shared, label: el.dataset.mnCmsImageLabel || key, text: shown, tag: 'img', hidden: false });
+      const video = el.hasAttribute('data-mn-cms-video');
+      const shown = video ? el.getAttribute('data-mn-cms-video') || '' : inner ? inner.getAttribute('src') || '' : urlFrom(el.style.backgroundImage || '');
+      items.push({ uid: 'i:' + key, kind: 'image', source: key, stable: true, shared, label: el.dataset.mnCmsImageLabel || key, text: shown, tag: video ? 'video' : 'img', hidden: false, video });
     }
     const images: [string, string, Element][] = [];
     for (const img of Array.from(sec.querySelectorAll<HTMLImageElement>('img'))) {
@@ -607,7 +611,7 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
         {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
       </div>}
       {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} fontProbe={fontProbe} styleOnly /></div>}
-    </> : <>
+    </> : item.video ? <VideoField value={current && current !== HIDDEN ? current : ''} live={item.text} onChange={setAllImages} /> : <>
       <DropUpload onUploaded={setAllImages} />
       <div className="mna-ff-thumbs">
         <div className="mna-ff-thumb">
@@ -625,6 +629,25 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
       {picker && <MediaPicker onClose={() => setPicker(false)} onSelect={url => { setAllImages(url); setPicker(false); }} />}
       {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={probe} /></div>}
     </>}
+  </div>;
+}
+
+/** MN_HOME_HERO_CINEMA_V1: background video slot. Videos are not uploaded here (too large for the image upload);
+ * paste the https address of an .mp4/.webm file. Empty = pictures only. */
+function VideoField({ value, live, onChange }: { value: string; live: string; onChange: (v: string | null) => void }) {
+  const [text, setText] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (seen !== value) { setSeen(value); setText(value); }
+  const ok = !text || isHeroVideo(text.trim());
+  const shown = value || live;
+  return <div className="mna-ff-video">
+    <input type="url" className="mna-ff-input" value={text} placeholder="https://…/video.mp4" aria-invalid={!ok}
+      onChange={e => { const v = e.target.value; setText(v); if (!v.trim()) onChange(null); else if (isHeroVideo(v.trim())) onChange(v.trim()); }} />
+    <small className="mna-small mna-muted">{ok ? 'MP4 эсвэл WEBM бичлэгийн https холбоос. Дуугүй, давталттай тоглоно. Хоосон бол зураг харагдана.' : '⚠ Зөвхөн https://… .mp4 эсвэл .webm холбоос.'}</small>
+    {shown && isHeroVideo(shown) ? <div className="mna-ff-thumbs"><div className="mna-ff-thumb"><video src={shown} muted loop autoPlay playsInline /></div>
+      <div className="mna-ff-thumb-meta"><small>{value ? 'Шинэ бичлэг (ноорог)' : 'Одоогийн бичлэг'}</small>
+        <button type="button" className="mna-btn small ghost" onClick={() => { setText(''); onChange(value ? null : HIDDEN); }}>{value ? 'Болих' : 'Бичлэгийг хасах'}</button></div></div>
+      : null}
   </div>;
 }
 

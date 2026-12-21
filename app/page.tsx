@@ -6,7 +6,7 @@ import { useSiteLanguage } from "../components/SiteLanguage";
 import MnUnifiedFooter from "../components/MnUnifiedFooter";
 import MnUnifiedHeader from "../components/MnUnifiedHeader";
 import { CmsSubtree, CmsTree, useCmsData, useCmsImage } from "../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
-import { HOME_ABOUT, HOME_COMPANIES, HOME_COMPANIES_HEAD, HOME_HERO, HOME_NEWS, type HomeCompany } from "../lib/home-content";
+import { HOME_ABOUT, HOME_COMPANIES, HOME_COMPANIES_HEAD, HOME_HERO, HOME_NEWS, isHeroVideo, type HomeCompany } from "../lib/home-content";
 import { latestPublished, mergePublicNews, tourSeedNews, type News } from "../lib/news-public";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -23,16 +23,29 @@ function Arrow() {
 function HomeHero({ lang }: { lang: Lang }) {
   const left = useCmsImage("home.hero.image.left", HOME_HERO.left);
   const right = useCmsImage("home.hero.image.right", HOME_HERO.right);
-  return <CmsSubtree><section className="mnh-hero" data-mn-section="home.hero" aria-labelledby="mnh-hero-title">
+  // MN_HOME_HERO_CINEMA_V1: a background video (admin: Hero · дэвсгэр бичлэг) plays over the pictures when set.
+  const videoRec = useCmsImage("home.hero.video", "");
+  const video = !videoRec.hidden && isHeroVideo(videoRec.src) ? videoRec.src : "";
+  const single = left.hidden !== right.hidden;
+  return <CmsSubtree><section className={`mnh-hero is-cinema${single ? " is-single" : ""}${video ? " has-video" : ""}`} data-mn-section="home.hero" aria-labelledby="mnh-hero-title">
     {!left.hidden && <div className="mnh-hero-img mnh-hero-left" role="img" aria-label={HOME_HERO.leftAlt[lang]}
       data-mn-cms-image-key="home.hero.image.left" data-mn-cms-image-label="Hero · зүүн зураг (Монгол)" data-cms-ignore
       style={{ backgroundImage: `url("${left.src}")` }} />}
     {!right.hidden && <div className="mnh-hero-img mnh-hero-right" role="img" aria-label={HOME_HERO.rightAlt[lang]}
       data-mn-cms-image-key="home.hero.image.right" data-mn-cms-image-label="Hero · баруун зураг (Солонгос)" data-cms-ignore
       style={{ backgroundImage: `url("${right.src}")` }} />}
+    <div className="mnh-hero-video" data-mn-cms-image-key="home.hero.video" data-mn-cms-image-label="Hero · дэвсгэр бичлэг (MP4)" data-mn-cms-video={video} data-cms-ignore>
+      {video && <video key={video} src={video} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />}
+    </div>
     <div className="mnh-hero-shade" aria-hidden="true" />
     <div className="mnh-wrap mnh-hero-copy">
+      <p className="mnh-hero-eyebrow" data-mn-cms-key="home.hero.eyebrow">{HOME_HERO.eyebrow[lang]}</p>
       <h1 id="mnh-hero-title" data-mn-cms-key="home.hero.title" data-cms-ignore>{HOME_HERO.title[lang]}</h1>
+      <p className="mnh-hero-text" data-mn-cms-key="home.hero.text">{HOME_ABOUT.text[lang]}</p>
+      <div className="mnh-hero-actions">
+        <Link className="mnh-hero-btn is-primary" href={HOME_HERO.primaryHref} data-mn-cms-key="home.hero.primary">{HOME_HERO.primary[lang]}<Arrow /></Link>
+        <Link className="mnh-hero-btn is-ghost" href={HOME_HERO.secondaryHref} data-mn-cms-key="home.hero.secondary">{HOME_HERO.secondary[lang]}</Link>
+      </div>
     </div>
   </section></CmsSubtree>;
 }
