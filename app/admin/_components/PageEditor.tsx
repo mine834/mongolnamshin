@@ -16,6 +16,8 @@ import { HERO_GOTO_EVENT, TOURS_HERO_SECTION, TOURS_HERO_SLIDES } from '../../..
 type Item = {
   uid: string; kind: 'text' | 'image'; source: string; stable: boolean; shared: boolean;
   label: string; text: string; tag: string; href?: string; hidden: boolean;
+  /** Repeated card the field sits in (company card, news card…), and its place on the page. */
+  group?: string; groupLabel?: string; pos?: number;
 };
 type Section = { id: string; label: string; items: Item[]; reorder: boolean };
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -28,6 +30,24 @@ function directText(el: Element) {
   return Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join(' ');
 }
 
+/** Outermost repeated block (one of several siblings with the same tag and class) between el and its section. */
+function cardOf(el: Element, sec: Element): Element | null {
+  let found: Element | null = null;
+  for (let a: Element | null = el; a && a !== sec; a = a.parentElement) {
+    const parent = a.parentElement;
+    if (!parent) break;
+    const me = a;
+    const twins = Array.from(parent.children).filter(c => c.tagName === me.tagName && c.className === me.className);
+    if (twins.length >= 2 && !/^(SPAN|BR|A|P|B|STRONG|EM|I|H[1-6])$/.test(me.tagName)) found = me;
+  }
+  return found;
+}
+function cardTitle(card: Element, n: number): string {
+  const h = card.querySelector('h1,h2,h3,h4,h5,strong,[class*="title"],[class*="name"]');
+  const t = norm(h?.textContent || '');
+  return t ? t.slice(0, 48) : `Карт ${n}`;
+}
+
 /** Read the editable structure of the rendered page from the preview frame. */
 function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Section[] {
   const defs = new Map(page.sections.map(s => [s.id, s]));
@@ -37,11 +57,12 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
     const items: Item[] = [];
     const seen = new Set<string>();
     const owns = (el: Element) => el.closest('[data-mn-section]') === sec;
+    const at = new Map<string, Element>(); // uid → element, for card grouping and page order
     for (const el of Array.from(sec.querySelectorAll<HTMLElement>('[data-mn-cms-key]'))) {
       if (!owns(el)) continue;
       const key = el.dataset.mnCmsKey || '';
       if (!key || seen.has('t:' + key)) continue;
-      seen.add('t:' + key);
+      seen.add('t:' + key); at.set('t:' + key, el);
       const hidden = Boolean(el.querySelector(':scope > [data-mn-cms-id][hidden]'));
       items.push({ uid: 't:' + key, kind: 'text', source: key, stable: true, shared, label: key, text: norm(directText(el)), tag: el.tagName.toLowerCase(), href: el.tagName === 'A' ? el.getAttribute('href') || '' : undefined, hidden });
     }
@@ -49,23 +70,25 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
     for (const el of Array.from(sec.querySelectorAll<HTMLElement>('[data-mn-cms-image-key]'))) {
       const key = el.dataset.mnCmsImageKey || '';
       if (!key || !owns(el) || seen.has('i:' + key)) continue;
-      seen.add('i:' + key);
-      const shown = el instanceof HTMLImageElement ? el.getAttribute('src') || '' : urlFrom(el.style.backgroundImage || '');
+      seen.add('i:' + key); at.set('i:' + key, el);
+      // The element comes from the preview frame, so instanceof against this window's classes is always false.
+      const inner = el.tagName === 'IMG' ? el : el.querySelector('img');
+      const shown = inner ? inner.getAttribute('src') || '' : urlFrom(el.style.backgroundImage || '');
       items.push({ uid: 'i:' + key, kind: 'image', source: key, stable: true, shared, label: el.dataset.mnCmsImageLabel || key, text: shown, tag: 'img', hidden: false });
     }
-    const images: [string, string][] = [];
+    const images: [string, string, Element][] = [];
     for (const img of Array.from(sec.querySelectorAll<HTMLImageElement>('img'))) {
       // data-mn-cms-no-image-edit: pictures managed on another screen (e.g. news thumbnails → News).
       if (!owns(img) || img.classList.contains('mn-cms-logo-image') || img.closest('[data-mn-cms-image-key],[data-mn-cms-no-image-edit]')) continue;
-      images.push([img.dataset.mnCmsImage || img.getAttribute('src') || '', img.alt || 'Зураг']);
+      images.push([img.dataset.mnCmsImage || img.getAttribute('src') || '', img.alt || 'Зураг', img]);
     }
     for (const el of [sec, ...Array.from(sec.querySelectorAll<HTMLElement>('[style*="background-image"]'))]) {
       const raw = urlFrom(el.dataset.mnCmsBg || el.style.backgroundImage || '');
-      if (raw && owns(el) && !el.closest('[data-mn-hero-layer],[data-mn-cms-image-key]')) images.push([raw, 'Дэвсгэр зураг']);
+      if (raw && owns(el) && !el.closest('[data-mn-hero-layer],[data-mn-cms-image-key]')) images.push([raw, 'Дэвсгэр зураг', el]);
     }
-    for (const [src, alt] of images) {
+    for (const [src, alt, el] of images) {
       if (!src || src.startsWith('data:') || seen.has('i:' + src)) continue;
-      seen.add('i:' + src);
+      seen.add('i:' + src); at.set('i:' + src, el);
       items.push({ uid: 'i:' + src, kind: 'image', source: src, stable: true, shared, label: alt, text: src, tag: 'img', hidden: false });
     }
     // Remaining copy without a stable key: edited by its original text in that language (legacy records).
@@ -79,15 +102,34 @@ function scan(doc: Document, page: PageDef, allow: (id: string) => boolean): Sec
       const rendered = parent.closest<HTMLElement>('[data-mn-cms-rendered]');
       const source = rendered?.dataset.mnCmsSource || text;
       if (seen.has('t:' + source)) continue;
-      seen.add('t:' + source);
+      seen.add('t:' + source); at.set('t:' + source, parent);
       items.push({ uid: 't:' + source, kind: 'text', source, stable: false, shared, label: 'Бичвэр', text, tag: parent.tagName.toLowerCase(), hidden: false });
     }
     for (const span of Array.from(sec.querySelectorAll<HTMLElement>('span[data-mn-cms-rendered][hidden]:not([data-mn-cms-id])'))) {
       const source = span.dataset.mnCmsSource || '';
       if (!source || seen.has('t:' + source) || !owns(span)) continue;
-      seen.add('t:' + source);
+      seen.add('t:' + source); at.set('t:' + source, span);
       items.push({ uid: 't:' + source, kind: 'text', source, stable: false, shared, label: 'Нуусан бичвэр', text: source, tag: 'span', hidden: true });
     }
+    // Page order and card grouping, so the form reads like the page.
+    const order = new Map<Element, number>();
+    Array.from(sec.querySelectorAll('*')).forEach((e, i) => order.set(e, i + 1));
+    const cards = new Map<Element, { id: string; label: string }>();
+    for (const it of items) {
+      const el = at.get(it.uid);
+      if (!el) continue;
+      it.pos = order.get(el) ?? 0;
+      const card = cardOf(el, sec);
+      if (!card) continue;
+      let c = cards.get(card);
+      if (!c) { c = { id: 'card' + (order.get(card) ?? cards.size), label: cardTitle(card, cards.size + 1) }; cards.set(card, c); }
+      it.group = c.id; it.groupLabel = c.label;
+    }
+    // A "card" holding only one field is just a line; keep it with the other fields.
+    const sizes = new Map<string, number>();
+    for (const it of items) if (it.group) sizes.set(it.group, (sizes.get(it.group) || 0) + 1);
+    for (const it of items) if (it.group && (sizes.get(it.group) || 0) < 2) { it.group = undefined; it.groupLabel = undefined; }
+    items.sort((a, b) => (a.pos ?? 1e9) - (b.pos ?? 1e9));
     return { id, label: defs.get(id)?.label || (id === 'site.header' ? 'Толгой цэс' : id === 'site.footer' ? 'Footer' : id), items, reorder: Boolean(defs.get(id)?.reorder) };
   });
 }
@@ -228,7 +270,7 @@ function probeImage(doc: Document | null, source: string): ImageProbe | null {
   if (!doc) return null;
   const el = doc.querySelector<HTMLElement>(`[data-mn-cms-image-key="${CSS.escape(source)}"]`)
     || Array.from(doc.querySelectorAll<HTMLImageElement>('img')).find(i => (i.dataset.mnCmsImage || i.getAttribute('src')) === source) || null;
-  const img = el instanceof HTMLImageElement ? el : el?.querySelector('img');
+  const img = (el?.tagName === 'IMG' ? el : el?.querySelector('img')) as HTMLImageElement | null | undefined; // cross-frame: no instanceof
   if (!img || !img.offsetWidth || !img.offsetHeight) return null;
   // Read the page's own CSS, not the saved framing: take the framing class off for the measurement.
   const framed = img.classList.contains(IMAGE_POS_CLASS);
@@ -520,14 +562,34 @@ function SectionForm({ section, page, lang, setLang, draft, order, move, focus, 
 }) {
   const visRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION + section.id };
   const hidden = draft.value(visRef) === HIDDEN || draft.value(visRef) === '__MN_SECTION_REMOVED_V1__';
-  const texts = section.items.filter(i => i.kind === 'text');
-  const images = section.items.filter(i => i.kind === 'image');
+  // Fields outside any card first, then one box per repeated card (company, news…), each in page order.
+  const loose = section.items.filter(i => !i.group);
+  const groups: { id: string; label: string; items: Item[] }[] = [];
+  for (const i of section.items) if (i.group) {
+    let g = groups.find(x => x.id === i.group);
+    if (!g) { g = { id: i.group, label: i.groupLabel || 'Карт', items: [] }; groups.push(g); }
+    g.items.push(i);
+  }
+  // Names are numbered only inside their own list (a card's "Гарчиг", not "Гарчиг 3").
   const names = new Map<string, string>();
-  const count = new Map<string, number>();
-  for (const i of section.items) { const n = fieldName(i); const k = (count.get(n) || 0) + 1; count.set(n, k); names.set(i.uid, k > 1 ? `${n} ${k}` : n); }
-  for (const i of section.items) { const n = fieldName(i); if ((count.get(n) || 0) > 1 && names.get(i.uid) === n) names.set(i.uid, `${n} 1`); }
+  for (const list of [loose, ...groups.map(g => g.items)]) {
+    const total = new Map<string, number>();
+    for (const i of list) total.set(fieldName(i), (total.get(fieldName(i)) || 0) + 1);
+    const seenN = new Map<string, number>();
+    for (const i of list) { const n = fieldName(i); const k = (seenN.get(n) || 0) + 1; seenN.set(n, k); names.set(i.uid, (total.get(n) || 0) > 1 ? `${n} ${k}` : n); }
+    // Inside a card, drop the card's own name from labels such as "OGCT LLC · зураг".
+    for (const i of list) {
+      const n = names.get(i.uid) || '';
+      if (i.groupLabel && n.toLowerCase().startsWith(i.groupLabel.toLowerCase() + ' · ')) { const rest = n.slice(i.groupLabel.length + 3); names.set(i.uid, rest.charAt(0).toUpperCase() + rest.slice(1)); }
+    }
+  }
+  const isChangedItem = (i: Item) => { const route: CmsRoute = i.shared ? '/' : page.record; return draft.isChanged({ route, lang, kind: i.kind, source: i.source }) || draft.isChanged({ route, lang, kind: 'format', source: STYLE + i.source }); };
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const focusGroup = section.items.find(i => i.uid === focus)?.group;
   // A click in the preview brings its field into view.
   const box = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- open the card that holds the field picked in the preview
+  useEffect(() => { if (focusGroup) setOpenGroups(o => (o[focusGroup] ? o : { ...o, [focusGroup]: true })); }, [focusGroup]);
   useEffect(() => {
     if (!focus) return;
     box.current?.querySelector(`[data-mna-field="${CSS.escape(focus)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -546,13 +608,30 @@ function SectionForm({ section, page, lang, setLang, draft, order, move, focus, 
         {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Сайтад харагдаж байна</span>}
       </div>
       {top && <div className="mna-form-block">{top}</div>}
-      {texts.length > 0 && <div className="mna-form-group">
-        <div className="mna-form-group-title">Бичвэр <span>{texts.length}</span></div>
-        {texts.map(field)}
+      {loose.length > 0 && <div className="mna-form-group">
+        {groups.length > 0 && <div className="mna-form-group-title">Ерөнхий <span>{loose.length}</span></div>}
+        {loose.map(field)}
       </div>}
-      {images.length > 0 && <div className="mna-form-group">
-        <div className="mna-form-group-title">Зураг <span>{images.length}</span></div>
-        {images.map(field)}
+      {groups.length > 0 && <div className="mna-form-group">
+        <div className="mna-form-group-title">Картууд <span>{groups.length}</span></div>
+        <div className="mna-cards">
+          {groups.map((g, n) => {
+            const open = openGroups[g.id] ?? false;
+            const changedN = g.items.filter(isChangedItem).length;
+            const pic = g.items.find(i => i.kind === 'image');
+            const thumb = pic ? (draft.value({ route: pic.shared ? '/' : page.record, lang, kind: 'image', source: pic.source }) || pic.text || pic.source) : '';
+            return <div key={g.id} className={`mna-cardbox${open ? ' is-open' : ''}`}>
+              <button type="button" className="mna-cardbox-head" aria-expanded={open} onClick={() => setOpenGroups(o => ({ ...o, [g.id]: !open }))}>
+                <span className="mna-cardbox-num">{n + 1}</span>
+                {thumb && isPicture(thumb) ? <img src={thumb} alt="" /> : null}
+                <span className="mna-cardbox-title"><strong>{g.label}</strong><small>{g.items.length} талбар{changedN ? ` · ${changedN} өөрчлөгдсөн` : ''}</small></span>
+                {changedN > 0 && <span className="mna-ff-dot" />}
+                <span className="mna-cardbox-chev" aria-hidden="true" />
+              </button>
+              {open && <div className="mna-cardbox-body">{g.items.map(field)}</div>}
+            </div>;
+          })}
+        </div>
       </div>}
       {!section.items.length && !top && <p className="mna-small mna-muted">Энэ хэсэгт засах бичвэр, зураг олдсонгүй.</p>}
       <details className="mna-form-more">
