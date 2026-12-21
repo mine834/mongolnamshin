@@ -5,11 +5,14 @@
 import { useSiteLanguage } from "../components/SiteLanguage";
 import MnUnifiedFooter from "../components/MnUnifiedFooter";
 import MnUnifiedHeader from "../components/MnUnifiedHeader";
-import { CmsSubtree, CmsTree, useCmsImage } from "../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
+import { CmsSubtree, CmsTree, useCmsData, useCmsImage } from "../components/MnCmsRender"; // MN_CMS_DECLARATIVE_V1
 import { HOME_ABOUT, HOME_COMPANIES, HOME_COMPANIES_HEAD, HOME_HERO, HOME_NEWS, type HomeCompany } from "../lib/home-content";
 import { latestPublished, mergePublicNews, tourSeedNews, type News } from "../lib/news-public";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MnIntro, useMnReveal, type RevealRule } from "../components/MnMotion"; // MN_MOTION_V1
+import HomeHistoryTabs from "../components/HomeHistoryTabs";
+import { LOGO_TEXT } from "../lib/cms-shared";
 import "./home-corporate.css";
 
 type Lang = "mn" | "en" | "ko";
@@ -111,8 +114,27 @@ function HomeNews({ lang }: { lang: Lang }) {
   </section></CmsSubtree>;
 }
 
+// Scroll reveals on the homepage (patterns only; see components/MnMotion.tsx).
+const REVEAL: RevealRule[] = [
+  [".mnh-section-head .mnh-rule", "rule"],
+  [".mnh-section-head h2", "up"],
+  [".mnh-section-sub", "up"],
+  [".mnh-cards > *", "up", 110],
+  [".mnh-hx", "up"],
+  [".mnh-hx-foot", "fade"],
+  [".mnh-accent", "left"],
+  [".mnh-about-copy > p, .mnh-about-copy > .mnh-button", "up", 90],
+  [".mnh-about-media", "wipe"],
+  [".mnh-news-list > li", "right", 100],
+];
+
 export default function Home() {
   const [lang, setLang] = useSiteLanguage();
+  const mainRef = useRef<HTMLElement>(null);
+  useMnReveal(mainRef, REVEAL, ".mnh-about-media img");
+  const cms = useCmsData();
+  const brand = (cms.mn || []).filter(r => r.kind === "text" && r.source === LOGO_TEXT && r.value.trim())
+    .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0]?.value || "MONGOL NAMSHIN";
   // MN_REACT_HYDRATED_GATE_V1: CMS DOM edits must wait for React hydration.
   useEffect(() => {
     document.documentElement.dataset.mnReactReady = location.pathname;
@@ -122,10 +144,12 @@ export default function Home() {
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   return (
-    <CmsTree route="/" lang={lang}><main className="mn mnh" id="top">
+    <CmsTree route="/" lang={lang}><main className="mn mnh" id="top" ref={mainRef}>
+      <MnIntro brand={brand} />
       <MnUnifiedHeader lang={lang} setLang={setLang} /> {/* MN_SHARED_HEADER_COMPONENT_20261208 */}
       <HomeHero lang={lang} />
       <HomeCompanies lang={lang} />
+      <HomeHistoryTabs lang={lang} />
       <div className="mnh-wrap mnh-lower">
         <HomeAbout lang={lang} />
         <HomeNews lang={lang} />

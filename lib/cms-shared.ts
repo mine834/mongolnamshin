@@ -94,6 +94,7 @@ export const PAGES: PageDef[] = [
   { path: '/', record: '/', label: 'Нүүр хуудас', sections: [
     { id: 'home.hero', label: 'Hero / нүүр баннер' },
     { id: 'home.companies', label: 'Группийн компаниуд' },
+    { id: 'home.history', label: 'Түүхэн замнал' },
     { id: 'home.about', label: 'Монгол Намшин ХХК' },
     { id: 'home.news', label: 'Мэдээ, мэдээлэл' },
   ] },
