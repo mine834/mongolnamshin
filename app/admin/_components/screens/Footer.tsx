@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DEFAULT_SITE, LANGS, PAGES, RICH, SITE, SOCIAL_HOST_HINT, isSafeHref, sanitizeSite, validSocialUrl, type Lang, type SiteSettings, type SocialKind } from '../../../../lib/cms-shared';
 import { FOOTER_IDS, FOOTER_NAV_HREFS, FOOTER_SCOPE, FOOTER_TEXT, footerDefault } from '../../../../lib/footer-content';
 import { HistoryDialog, PreviewFrame, PublishBar, useCmsDraft, type CmsDraft, type CmsRow } from '../cms';
@@ -77,7 +77,7 @@ export default function FooterAdmin() {
   const draft = useCmsDraft(FOOTER_SCOPE);
   const [lang, setLang] = useState<Lang>('mn');
   const [path, setPath] = useState('/contact');
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [preview, setPreview] = useState(false);
   const [reload, setReload] = useState(0);
   const [history, setHistory] = useState(false);
   // Raw input while typing; only valid values are written to the draft.
@@ -144,72 +144,96 @@ export default function FooterAdmin() {
   const rawOr = (k: string, v: string) => (k in raw ? raw[k] : v);
   const err = (k: string, e: string) => (k in raw ? e : '');
 
-  return <div className="mna-editor is-two">
+  const card = (title: string, sub: string, body: ReactNode, open = false) => <div className="mna-form"><details className="mna-form-card mna-co-card" open={open}>
+    <summary className="mna-form-head mna-form-toggle"><div><h2>{title}</h2><p>{sub}</p></div><span className="mna-cardbox-chev" aria-hidden="true" /></summary>
+    <div className="mna-stack mna-pf-fields">{body}</div>
+  </details></div>;
+
+  return <div className="mna-editor is-form is-pageform">
     <section className="mna-editor-center">
       <div className="mna-toolbar">
-        <select value={path} onChange={e => setPath(e.target.value)} style={{ width: 'auto', minHeight: 30, padding: '4px 8px' }} aria-label="Preview хуудас">
-          {PAGES.map(p => <option key={p.path} value={p.path}>{p.label}</option>)}
-        </select>
-        <div className="mna-tabs"><button type="button" aria-label="Desktop" className={device === 'desktop' ? 'is-active' : ''} onClick={() => setDevice('desktop')}>{Icon.monitor}</button><button type="button" aria-label="Mobile" className={device === 'mobile' ? 'is-active' : ''} onClick={() => setDevice('mobile')}>{Icon.phone}</button></div>
-        <button type="button" className="mna-btn small ghost" aria-label="Preview шинэчлэх" onClick={() => setReload(v => v + 1)}>{Icon.refresh}</button>
-        <span style={{ flex: 1 }} />
-        <PublishBar draft={draft} label="Footer ба сошиал холбоос" onHistory={() => setHistory(true)} />
+        <div className="mna-pf-title"><h1>Footer, сошиал</h1><span className="mna-small mna-muted">Бүх хуудсанд нэг footer</span></div>
+        <span className="mna-top-spacer" style={{ flex: 1 }} />
       </div>
-      <PreviewFrame path={path} lang={lang} data={draft.rows ? draft.preview : undefined} device={device} reloadKey={reload} onDocument={onDocument} />
-    </section>
-    <aside className="mna-editor-right">
-      <div className="mna-inspector">
-        <h3 style={{ marginTop: 0 }}>Footer & Social Links</h3>
+      <div className="mna-pf-body">
         {draft.error && <Notice kind="bad">{draft.error}</Notice>}
         {!draft.rows ? <p className="mna-muted mna-small">Ачааллаж байна…</p> : <>
-          <Notice kind="info">Footer бүх хуудсанд нэг байна: энд нэг удаа өөрчилбөл бүх хуудсанд шинэчлэгдэнэ. “Нийтлэх” дарах хүртэл бодит сайт өөрчлөгдөхгүй.</Notice>
           {errors.length > 0 && <Notice kind="warn">{errors.length} талбар буруу байна. Буруу утга хадгалагдахгүй, өмнөх утга хэвээр үлдэнэ.</Notice>}
 
-          <h3>Хэл тус бүрийн бичвэр</h3>
-          <LangTabs value={lang} onChange={setLang} marks={langMarks} />
-          {TEXT_FIELDS.map(f => {
-            const k = `${lang}|${f.id}`, ref = textRef(lang, f.id);
-            const value = rawOr(k, textValue(lang, f.id)), e = err(k, textError(value, f.max));
-            const Input = f.multiline ? 'textarea' : 'input';
-            return <div className="mna-field" key={k}>
-              <span className="mna-row" style={{ justifyContent: 'space-between' }}>{f.label}{draft.isChanged(ref) && <button type="button" className="mna-btn small ghost" onClick={() => resetField([{ ref, raw: k }])}>Буцаах</button>}</span>
-              <Input type={f.multiline ? undefined : 'text'} value={value} maxLength={f.max + 20} rows={f.multiline ? 3 : undefined} aria-invalid={Boolean(e)} lang={lang} onChange={ev => setText(lang, f.id, f.max, ev.target.value)} />
-              <small>{e ? `⚠ ${e}` : f.hint || <>ID: <code>{f.id}</code></>}</small>
-            </div>;
-          })}
+          {card('Бичвэр', `Брэнд, уриа, тайлбар, хаяг · ${lang.toUpperCase()}`, <>
+            <LangTabs value={lang} onChange={setLang} marks={langMarks} />
+            {TEXT_FIELDS.map(f => {
+              const k = `${lang}|${f.id}`, ref = textRef(lang, f.id);
+              const value = rawOr(k, textValue(lang, f.id)), e = err(k, textError(value, f.max));
+              const Input = f.multiline ? 'textarea' : 'input';
+              return <div className="mna-field" key={k}>
+                <span className="mna-row" style={{ justifyContent: 'space-between' }}>{f.label}{draft.isChanged(ref) && <button type="button" className="mna-btn small ghost" onClick={() => resetField([{ ref, raw: k }])}>Буцаах</button>}</span>
+                <Input className="mna-ff-input" type={f.multiline ? undefined : 'text'} value={value} maxLength={f.max + 20} rows={f.multiline ? 3 : undefined} aria-invalid={Boolean(e)} lang={lang} onChange={ev => setText(lang, f.id, f.max, ev.target.value)} />
+                {(e || f.hint) && <small>{e ? `⚠ ${e}` : f.hint}</small>}
+              </div>;
+            })}
+          </>, true)}
 
-          <h3>Footer цэс ({lang.toUpperCase()} нэр · бүх хэлэнд ижил холбоос)</h3>
-          {Array.from({ length: NAV_COUNT }, (_, i) => {
-            const lk = `${lang}|${FOOTER_IDS.nav(i)}`, hk = `href|${i}`, lref = textRef(lang, FOOTER_IDS.nav(i));
-            const label = rawOr(lk, textValue(lang, FOOTER_IDS.nav(i))), href = rawOr(hk, hrefValue(i));
-            const le = err(lk, textError(label, 40)), he = hk in raw && !isSafeHref(href.trim()) ? 'Зөвхөн /хуудас, #id, https://, mailto:, tel:' : '';
-            const changed = draft.isChanged(lref) || LANGS.some(l => draft.isChanged(textRef(l, FOOTER_IDS.navHref(i))));
-            return <div key={i} className="mna-card mna-card-pad mna-stack" style={{ gap: 6, padding: 10 }}>
-              <span className="mna-row mna-small" style={{ justifyContent: 'space-between' }}><b>Холбоос {i + 1}</b>{changed && <button type="button" className="mna-btn small ghost" onClick={() => resetField([{ ref: lref, raw: lk }, ...LANGS.map(l => ({ ref: textRef(l, FOOTER_IDS.navHref(i)), raw: hk }))])}>Буцаах</button>}</span>
-              <label className="mna-field">Нэр<input type="text" value={label} maxLength={60} aria-invalid={Boolean(le)} lang={lang} onChange={ev => setText(lang, FOOTER_IDS.nav(i), 40, ev.target.value)} />{le && <small>⚠ {le}</small>}</label>
-              <label className="mna-field">Холбоос<input type="text" value={href} maxLength={500} aria-invalid={Boolean(he)} placeholder={FOOTER_NAV_HREFS[i]} onChange={ev => setHref(i, ev.target.value)} /><small>{he ? `⚠ ${he}` : <>Анх: {FOOTER_NAV_HREFS[i]} · ID: <code>{FOOTER_IDS.nav(i)}</code></>}</small></label>
-            </div>;
-          })}
+          {card('Холбоо барих ба сошиал', 'И-мэйл, утас, Kakao, Instagram, Facebook, copyright · бүх хэлэнд ижил', <>
+            {GLOBAL.map(g => {
+              const k = `site|${g.key}`;
+              const value = rawOr(k, site[g.key]), e = err(k, globalError(g.key, value));
+              const social = SOCIAL.has(g.key);
+              const active = social && Boolean(site[g.key]);
+              return <label className="mna-field" key={g.key}>
+                <span className="mna-row" style={{ justifyContent: 'space-between' }}>{g.label}{social && <span className={`mna-pill ${active ? 'ok' : ''}`}>{active ? 'Холбоос идэвхтэй' : 'Тохируулаагүй'}</span>}</span>
+                <input className="mna-ff-input" type={g.type || 'text'} value={value} maxLength={300} placeholder={social ? SOCIAL_HOST_HINT[g.key as SocialKind] : DEFAULT_SITE[g.key]} aria-invalid={Boolean(e)} onChange={ev => setGlobal(g.key, ev.target.value)} />
+                <small>{e ? `⚠ ${e} (${site[g.key] || 'хоосон'} хэвээр)` : social && !value ? 'Хоосон бол сайт дээр харагдахгүй.' : g.hint}</small>
+                {active && <a className="mna-small" href={site[g.key]} target="_blank" rel="noopener noreferrer">Шалгах ↗</a>}
+              </label>;
+            })}
+            <p className="mna-small mna-muted">Сошиал холбоос зөвхөн тухайн сайтын албан ёсны https хаягаар хадгалагдана. Байхгүй бол хоосон үлдээнэ үү.</p>
+          </>)}
 
-          <div className="mna-sep" />
-          <h3>Холбоо барих ба сошиал (бүх хэлэнд ижил)</h3>
-          {GLOBAL.map(g => {
-            const k = `site|${g.key}`;
-            const value = rawOr(k, site[g.key]), e = err(k, globalError(g.key, value));
-            const social = SOCIAL.has(g.key);
-            const active = social && Boolean(site[g.key]);
-            return <label className="mna-field" key={g.key}>
-              <span className="mna-row" style={{ justifyContent: 'space-between' }}>{g.label}{social && <span className={`mna-pill ${active ? 'ok' : ''}`}>{active ? 'Холбоос идэвхтэй' : 'Тохируулаагүй'}</span>}</span>
-              <input type={g.type || 'text'} value={value} maxLength={300} placeholder={social ? SOCIAL_HOST_HINT[g.key as SocialKind] : DEFAULT_SITE[g.key]} aria-invalid={Boolean(e)} onChange={ev => setGlobal(g.key, ev.target.value)} />
-              <small>{e ? `⚠ ${e} (${site[g.key] || 'хоосон'} хэвээр)` : social && !value ? 'Хоосон бол бодит сайт дээр харагдахгүй (энд зөвхөн тасархай хүрээтэй харагдана).' : g.hint}</small>
-              {active && <a className="mna-small" href={site[g.key]} target="_blank" rel="noopener noreferrer">Шалгах ↗</a>}
-            </label>;
-          })}
-          <p className="mna-small mna-muted">Сошиал холбоос зөвхөн тухайн сайтын албан ёсны https хаягаар хадгалагдана (сервер дээр дахин шалгана). Хаяг зохиож оруулахгүй, байхгүй бол хоосон үлдээнэ үү.</p>
-          <p className="mna-small mna-muted">{t.nav.length} цэсний холбоос, {TEXT_FIELDS.length} бичвэр × 3 хэл, {GLOBAL.length} нийтлэг талбар.</p>
+          {card('Footer цэс', `${t.nav.length} холбоос · нэр ${lang.toUpperCase()}, холбоос бүх хэлэнд ижил`, <>
+            <LangTabs value={lang} onChange={setLang} marks={langMarks} />
+            <div className="mna-ft-nav">
+              <span className="mna-ft-nav-h" /><span className="mna-ft-nav-h">Нэр</span><span className="mna-ft-nav-h">Холбоос</span><span className="mna-ft-nav-h" />
+              {Array.from({ length: NAV_COUNT }, (_, i) => {
+                const lk = `${lang}|${FOOTER_IDS.nav(i)}`, hk = `href|${i}`, lref = textRef(lang, FOOTER_IDS.nav(i));
+                const label = rawOr(lk, textValue(lang, FOOTER_IDS.nav(i))), href = rawOr(hk, hrefValue(i));
+                const le = err(lk, textError(label, 40)), he = hk in raw && !isSafeHref(href.trim()) ? 'Зөвхөн /хуудас, #id, https://, mailto:, tel:' : '';
+                const changed = draft.isChanged(lref) || LANGS.some(l => draft.isChanged(textRef(l, FOOTER_IDS.navHref(i))));
+                return <div key={i} className="mna-ft-nav-row">
+                  <b>{i + 1}</b>
+                  <input className="mna-ff-input" type="text" aria-label={`Холбоос ${i + 1} нэр`} value={label} maxLength={60} aria-invalid={Boolean(le)} lang={lang} onChange={ev => setText(lang, FOOTER_IDS.nav(i), 40, ev.target.value)} />
+                  <input className="mna-ff-input" type="text" aria-label={`Холбоос ${i + 1} хаяг`} value={href} maxLength={500} aria-invalid={Boolean(he)} placeholder={FOOTER_NAV_HREFS[i]} onChange={ev => setHref(i, ev.target.value)} />
+                  {changed ? <button type="button" className="mna-btn small ghost" title="Буцаах" onClick={() => resetField([{ ref: lref, raw: lk }, ...LANGS.map(l => ({ ref: textRef(l, FOOTER_IDS.navHref(i)), raw: hk }))])}>↺</button> : <span />}
+                  {(le || he) && <small className="mna-ft-nav-err">⚠ {le || he}</small>}
+                </div>;
+              })}
+            </div>
+          </>)}
+
+          <div className="mna-pf-card mna-ds-preview">
+            <button type="button" className="mna-ds-preview-head" aria-expanded={preview} onClick={() => setPreview(v => !v)}>
+              <strong>{Icon.monitor} Урьдчилан харах</strong><span className="mna-small mna-muted">Footer ямар харагдахыг шалгах</span>
+              <span className="mna-cardbox-chev" aria-hidden="true" />
+            </button>
+            {preview && <>
+              <div className="mna-row" style={{ gap: 8, margin: '12px 0' }}>
+                <select value={path} onChange={e => setPath(e.target.value)} style={{ width: 'auto' }} aria-label="Preview хуудас">
+                  {PAGES.map(p => <option key={p.path} value={p.path}>{p.label}</option>)}
+                </select>
+                <LangTabs value={lang} onChange={setLang} marks={langMarks} />
+                <button type="button" className="mna-btn small ghost" onClick={() => setReload(v => v + 1)} title="Шинэчлэх">{Icon.refresh}</button>
+              </div>
+              <div className="mna-ds-frame"><PreviewFrame path={path} lang={lang} data={draft.preview} device="desktop" reloadKey={reload} onDocument={onDocument} /></div>
+            </>}
+          </div>
         </>}
+
+        <div className="mna-pf-save">
+          <span className="mna-small mna-muted">Footer бүх хуудсанд нэг. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
+          <div className="mna-pf-actions"><PublishBar draft={draft} label="Footer ба сошиал холбоос" onHistory={() => setHistory(true)} /></div>
+        </div>
       </div>
-    </aside>
+    </section>
     {history && <HistoryDialog scope={FOOTER_SCOPE} onClose={() => setHistory(false)} onRestored={() => { void draft.load(); setReload(v => v + 1); }} />}
   </div>;
 }

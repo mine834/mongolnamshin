@@ -697,3 +697,11 @@
 .mna .mna-ds-preview[aria-expanded],.mna .mna-ds-preview>:not(.mna-ds-preview-head){margin:0 22px}
 .mna .mna-ds-frame{height:620px;margin-bottom:22px!important;border:1px solid #e4e8f2;border-radius:12px;overflow:hidden}
 .mna .mna-ds-frame .mna-frame-wrap{height:100%}
+
+/* MN_ADMIN_FOOTER_FORM_V1: footer nav as a compact table */
+.mna .mna-ft-nav{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1.3fr) 34px;gap:8px 10px;align-items:center}
+.mna .mna-ft-nav-h{font-size:12px;font-weight:700;color:#7a8499}
+.mna .mna-ft-nav-row{display:contents}
+.mna .mna-ft-nav-row>b{font-size:12px;color:#8a93a6;text-align:center}
+.mna .mna-ft-nav-err{grid-column:2/4;color:#b42318}
+@media (max-width:700px){.mna .mna-ft-nav{grid-template-columns:22px 1fr 34px}.mna .mna-ft-nav-row>input:nth-of-type(2){grid-column:2}.mna .mna-ft-nav-h:nth-child(3){display:none}}
