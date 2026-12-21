@@ -84,7 +84,7 @@ const COMMON: RevealRule[] = [
 const ROUTE: { test: (p: string) => boolean; rules: RevealRule[] }[] = [
   { test: p => p === "/", rules: [
     [".mnh-section-head .mnh-rule", "rule"], [".mnh-section-head h2", "up"], [".mnh-section-sub", "up"],
-    [".mnh-sc-item", "up", 110], [".mnh-sc-stage", "wipe"], [".mnh-accent", "left"],
+    [".mnh-mq", "fade"], [".mnh-accent", "left"],
     [".mnh-about-copy > p, .mnh-about-copy > .mnh-button", "up", 90], [".mnh-about-media", "wipe"],
     [".mnh-news-list > li", "right", 100],
   ] },
