@@ -79,15 +79,13 @@ export default function DesignAdmin() {
         <div className="mna-pf-card mna-ds">
           <h2 className="mna-ds-h">Өнгө</h2>
           <div className="mna-ds-tiles" role="radiogroup" aria-label="Өнгөний загвар">
-            <button type="button" role="radio" aria-checked={noColors} className={`mna-ds-tile${noColors ? ' is-on' : ''}`} title="Монгол Намшины брэнд өнгө (анхны)"
+            <button type="button" role="radio" aria-checked={noColors} className={`mna-ds-tile${noColors ? ' is-on' : ''}`} aria-label="Брэнд өнгө (анхны)"
               onClick={() => update(colorsOf())}>
               <span className="mna-ds-swatch" style={{ background: brandTile.surface }}><i style={{ background: brandTile.primary }} /><i className="is-2" style={{ background: brandTile.accent }} /></span>
-              <small>Брэнд (анхны)</small>
             </button>
-            {THEMES.map(t => <button key={t.id} type="button" role="radio" aria-checked={activeTheme?.id === t.id} className={`mna-ds-tile${activeTheme?.id === t.id ? ' is-on' : ''}`} title={t.name}
+            {THEMES.map(t => <button key={t.id} type="button" role="radio" aria-checked={activeTheme?.id === t.id} className={`mna-ds-tile${activeTheme?.id === t.id ? ' is-on' : ''}`} aria-label={t.name}
               onClick={() => update(colorsOf(t))}>
               <span className="mna-ds-swatch" style={{ background: t.surface }}><i style={{ background: t.primary }} /><i className="is-2" style={{ background: t.accent }} /></span>
-              <small>{t.name}</small>
             </button>)}
           </div>
           {custom && <p className="mna-small mna-muted">Одоо гараар тохируулсан өнгө ашиглаж байна. Дээрх загвараас сонговол бүх өнгө солигдоно.</p>}

@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   EMPTY_SECTION_STYLE, HIDDEN, IMAGE_POS, IMAGE_POS_CLASS, LANGS, LAYOUT, LAYOUT_ITEMS, LINK, RICH, SECTION, SECTION_ORDER, SECTION_STYLE, STYLE,
   isEmptyStyle, isSafeHref, isSafeImage, readImagePos, sanitizeElementStyle, sanitizeImagePos, sanitizeOffset, sanitizeRich, sanitizeSectionStyle,
@@ -344,30 +344,111 @@ function probeImage(doc: Document | null, source: string): ImageProbe | null {
 // Colours already used by the site theme (logo navy and green, body text, muted text, white).
 const BRAND_SWATCHES = [['#22398a', 'Брэнд navy'], ['#1d2f74', 'Гүн navy'], ['#38ad90', 'Логоны ногоон'], ['#172033', 'Үндсэн бичвэр'], ['#5b6473', 'Саарал бичвэр'], ['#ffffff', 'Цагаан']] as const;
 
-function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, styleOnly = false }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => FontProbe | null; styleOnly?: boolean }) {
+/** MN_TEXT_TOOLBAR_V1: one compact, word-processor-like row for a text's size, style, colour, alignment, spacing and position. */
+const TEXT_SIZES = [10, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 120];
+function TextToolbar({ item, page, lang, draft, fontProbe }: { item: Item; page: PageDef; lang: Lang; draft: CmsDraft; fontProbe?: () => FontProbe | null }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
-  const textRef = { route, lang, kind: item.kind, source: item.source } as const;
   const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
-  const linkRef = { route, lang, kind: 'text' as const, source: LINK + item.source };
-  const current = draft.value(textRef);
   const style = readJson<ElementStyle>(draft.value(styleRef), sanitizeElementStyle, sanitizeElementStyle({}));
   const [allLangs, setAllLangs] = useState(true);
-  const [picker, setPicker] = useState(false);
   const [step, setStep] = useState(4);
-  const [base] = useState(() => (item.kind === 'text' ? fontProbe?.() ?? null : null));
+  const [menu, setMenu] = useState<'' | 'color' | 'move'>('');
+  const bar = useRef<HTMLDivElement>(null);
+  const [base] = useState(() => fontProbe?.() ?? null);
   const baseSize = base?.size ?? null, baseBold = base ? base.bold : /^h[1-6]$/.test(item.tag);
-  const hidden = current === HIDDEN;
-  const langsFor = (all: boolean) => all && item.stable ? LANGS : [lang];
+  const bold = style.fontWeight ? style.fontWeight >= 600 : baseBold;
+  const size = style.fontSize || baseSize || 16;
+  const langs = allLangs && item.stable ? LANGS : [lang];
+
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => { if (!bar.current?.contains(e.target as Node)) setMenu(''); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(''); };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [menu]);
 
   function setStyle(patch: Partial<ElementStyle>) {
     const next = sanitizeElementStyle({ ...style, ...patch });
-    for (const l of langsFor(allLangs)) {
+    for (const l of langs) {
       const ref = { ...styleRef, lang: l };
       const own = readJson<ElementStyle>(draft.value(ref), sanitizeElementStyle, sanitizeElementStyle({}));
       const merged = sanitizeElementStyle(l === lang ? next : { ...own, ...patch });
       draft.set(ref, isEmptyStyle(merged) ? null : JSON.stringify(merged));
     }
   }
+  const nudge = (dx: number, dy: number) => setStyle({ x: style.x + dx * step, y: style.y + dy * step });
+  const svg = (d: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+  const btn = (label: string, body: ReactNode, onClick: () => void, on?: boolean) =>
+    <button type="button" title={label} aria-label={label} aria-pressed={on} onClick={onClick}>{body}</button>;
+
+  return <div className="mna-tb" ref={bar} role="group" aria-label="Үсгийн тохиргоо">
+    <span className="mna-tb-size" title="Үсгийн хэмжээ (px)">
+      <input type="number" min={0} max={150} value={style.fontSize || ''} placeholder={baseSize ? String(baseSize) : 'Авто'} aria-label="Үсгийн хэмжээ (px)" onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} />
+      <select value="" aria-label="Хэмжээ сонгох" onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })}>
+        <option value="" disabled hidden /><option value="0">Авто</option>{TEXT_SIZES.map(n => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </span>
+    {btn('Томруулах', <span className="mna-tb-a">A<sup>+</sup></span>, () => setStyle({ fontSize: Math.min(150, size + 1) }))}
+    {btn('Жижигрүүлэх', <span className="mna-tb-a is-s">A<sup>−</sup></span>, () => setStyle({ fontSize: Math.max(8, size - 1) }))}
+    <i className="mna-tb-sep" aria-hidden="true" />
+    {/* Bold off on text the design makes bold is stored as regular weight. */}
+    {btn('Тод', <b>B</b>, () => setStyle({ fontWeight: bold === baseBold ? (bold ? 400 : 700) : 0 }), bold)}
+    {btn('Налуу', <em>I</em>, () => setStyle({ italic: style.italic ? undefined : true }), !!style.italic)}
+    {btn('Доогуур зураас', <u>U</u>, () => setStyle({ underline: style.underline ? undefined : true }), !!style.underline)}
+    <button type="button" className="mna-tb-drop" title="Үсгийн өнгө" aria-label="Үсгийн өнгө" aria-expanded={menu === 'color'} onClick={() => setMenu(m => m === 'color' ? '' : 'color')}>
+      <span className="mna-tb-color">A<i className={style.color ? '' : 'is-auto'} style={style.color ? { background: style.color } : undefined} /></span>{svg('m7 10 5 5 5-5')}
+    </button>
+    <i className="mna-tb-sep" aria-hidden="true" />
+    {([['left', 'Зүүн тийш', 'M4 6h16M4 10h10M4 14h16M4 18h10'], ['center', 'Голлуулах', 'M4 6h16M7 10h10M4 14h16M7 18h10'], ['right', 'Баруун тийш', 'M4 6h16M10 10h10M4 14h16M10 18h10']] as const).map(([a, l, d]) =>
+      <Fragment key={a}>{btn(l, svg(d), () => setStyle({ align: style.align === a ? '' : a }), style.align === a)}</Fragment>)}
+    <span className={`mna-tb-line${style.lineHeight ? ' is-on' : ''}`} title="Мөр хоорондын зай">{svg('M11 6h9M11 12h9M11 18h9M5 5v14M3 7l2-2 2 2M3 17l2 2 2-2')}
+      <select value={style.lineHeight} aria-label="Мөр хоорондын зай" onChange={e => setStyle({ lineHeight: Number(e.target.value) })}>
+        <option value={0}>Авто</option>{[...new Set([1.1, 1.35, 1.6, 2, ...(style.lineHeight ? [style.lineHeight] : [])])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </span>
+    <button type="button" className={`mna-tb-drop${style.x || style.y ? ' is-on' : ''}`} title="Байрлал зөөх" aria-label="Байрлал зөөх" aria-expanded={menu === 'move'} onClick={() => setMenu(m => m === 'move' ? '' : 'move')}>
+      {svg('M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3')}{svg('m7 10 5 5 5-5')}
+    </button>
+    <i className="mna-tb-sep" aria-hidden="true" />
+    <button type="button" title="Бүх загварыг арилгах" aria-label="Бүх загварыг арилгах" disabled={isEmptyStyle(style)} onClick={() => { for (const l of langs) draft.set({ ...styleRef, lang: l }, null); }}>{svg('m7 20-4-4a1.5 1.5 0 0 1 0-2L13 4a1.5 1.5 0 0 1 2 0l5 5a1.5 1.5 0 0 1 0 2l-9 9H7ZM8 9l7 7M11 20h9')}</button>
+    {item.stable && <label className="mna-tb-langs" title="Загварыг гурван хэлэнд зэрэг өөрчлөх"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} />3 хэлэнд</label>}
+
+    {menu === 'color' && <div className="mna-tb-pop">
+      <div className="mna-swatches" role="group" aria-label="Брэндийн өнгө">
+        {BRAND_SWATCHES.map(([c, l]) => <button key={c} type="button" aria-label={l} aria-pressed={style.color.toLowerCase() === c} style={{ background: c }} onClick={() => setStyle({ color: c })} />)}
+      </div>
+      <ColorField label="Өөр өнгө" value={style.color} onChange={v => setStyle({ color: v })} />
+      {style.color && <button type="button" className="mna-btn small ghost" onClick={() => { setStyle({ color: '' }); setMenu(''); }}>Анхны өнгө</button>}
+    </div>}
+    {menu === 'move' && <div className="mna-tb-pop"><div className="mna-insp-move">
+      <div className="mna-joy" role="group" aria-label="Байрлал зөөх">
+        <button type="button" className="u" aria-label="Дээш" onClick={() => nudge(0, -1)}>↑</button>
+        <button type="button" className="l" aria-label="Зүүн" onClick={() => nudge(-1, 0)}>←</button>
+        <button type="button" className="c" aria-label="Байранд нь" title="Байранд нь" onClick={() => setStyle({ x: 0, y: 0 })}>●</button>
+        <button type="button" className="r" aria-label="Баруун" onClick={() => nudge(1, 0)}>→</button>
+        <button type="button" className="d" aria-label="Доош" onClick={() => nudge(0, 1)}>↓</button>
+      </div>
+      <div className="mna-insp-xy">
+        <label><span>X</span><input type="number" min={-300} max={300} value={style.x} onChange={e => setStyle({ x: Number(e.target.value) || 0 })} /><i>px</i></label>
+        <label><span>Y</span><input type="number" min={-300} max={300} value={style.y} onChange={e => setStyle({ y: Number(e.target.value) || 0 })} /><i>px</i></label>
+        <div className="mna-seg mna-seg-sm" role="group" aria-label="Нэг дарахад">
+          {[1, 4, 10, 20].map(n => <button key={n} type="button" aria-pressed={step === n} onClick={() => setStep(n)}>{n}px</button>)}
+        </div>
+      </div>
+    </div></div>}
+  </div>;
+}
+
+function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => FontProbe | null }) {
+  const route: CmsRoute = item.shared ? '/' : page.record;
+  const textRef = { route, lang, kind: item.kind, source: item.source } as const;
+  const linkRef = { route, lang, kind: 'text' as const, source: LINK + item.source };
+  const current = draft.value(textRef);
+  const [allLangs, setAllLangs] = useState(true);
+  const [picker, setPicker] = useState(false);
+  const hidden = current === HIDDEN;
+
   function setImage(url: string | null) {
     for (const l of (allLangs ? LANGS : [lang])) draft.set({ ...textRef, lang: l }, url);
   }
@@ -407,12 +488,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
     </div>;
   }
 
-  const styled = !isEmptyStyle(style);
-  const bold = style.fontWeight ? style.fontWeight >= 600 : baseBold;
-  const resetStyle = () => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); };
-  const nudge = (dx: number, dy: number) => setStyle({ x: style.x + dx * step, y: style.y + dy * step });
   return <div className="mna-insp">
-    {!styleOnly && <>
     <div className="mna-insp-head">
       <div style={{ minWidth: 0 }}>
         <small>{/^h[1-3]$/.test(item.tag) ? 'Гарчиг' : /^h[4-6]$/.test(item.tag) ? 'Дэд гарчиг' : item.tag === 'a' || item.tag === 'button' ? 'Холбоос, товч' : 'Бичвэр'}</small>
@@ -424,6 +500,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
     <section className="mna-insp-card">
       <header><span>Бичвэр</span><LangTabs value={lang} onChange={setLang} marks={{ mn: draft.isChanged({ ...textRef, lang: 'mn' }), en: draft.isChanged({ ...textRef, lang: 'en' }), ko: draft.isChanged({ ...textRef, lang: 'ko' }) }} /></header>
       {!item.stable && <p className="mna-insp-note">Энэ бичвэр зөвхөн {lang.toUpperCase()} хэл дээр засагдана. Бусад хэлийг тухайн хэлний preview-ээс сонгож засна.</p>}
+      {!hidden && <TextToolbar item={item} page={page} lang={lang} draft={draft} fontProbe={fontProbe} />}
       {hidden ? <Notice kind="warn">Энэ хэл дээр нуугдсан.</Notice> :
         <RichEditor key={`${item.uid}|${lang}`} resetKey={`${item.uid}|${lang}|${draft.rows?.length}`} initial={current ?? item.text} onChange={v => draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v)} />}
       <div className="mna-insp-actions">
@@ -435,75 +512,6 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
         {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
       </Field>}
     </section>
-    </>}
-
-    <section className="mna-insp-card">
-      <header><span>Үсэг</span>{(style.fontSize || style.fontWeight || style.lineHeight || style.align || style.italic || style.underline) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ fontSize: 0, fontWeight: 0, lineHeight: 0, align: '', italic: undefined, underline: undefined })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
-      <div className="mna-insp-label">Хэмжээ <b>{style.fontSize ? `${style.fontSize}px` : baseSize ? `Одоогийн · ${baseSize}px` : 'Одоогийн'}</b></div>
-      <div className="mna-insp-size">
-        <button type="button" aria-label="Жижигрүүлэх" onClick={() => setStyle({ fontSize: Math.max(8, (style.fontSize || baseSize || 16) - 2) })}>A−</button>
-        <input type="range" min={8} max={150} step={1} value={style.fontSize || baseSize || 16} onChange={e => setStyle({ fontSize: Number(e.target.value) })} aria-label="Үсгийн хэмжээ" className={style.fontSize ? '' : 'is-unset'} />
-        <button type="button" aria-label="Томруулах" onClick={() => setStyle({ fontSize: Math.min(150, (style.fontSize || baseSize || 16) + 2) })}>A+</button>
-        <input type="number" min={0} max={150} value={style.fontSize || ''} placeholder={baseSize ? String(baseSize) : '—'} onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} aria-label="Үсгийн хэмжээ (px)" />
-      </div>
-      {/* MN_TEXT_BIU_V1: Word-style toggles. Bold off on text the design makes bold is stored as regular weight. */}
-      <div className="mna-insp-label">Хэлбэр</div>
-      <div className="mna-biu" role="group" aria-label="Үсгийн хэлбэр">
-        <button type="button" aria-pressed={bold} title="Тод" aria-label="Тод" onClick={() => setStyle({ fontWeight: bold === baseBold ? (bold ? 400 : 700) : 0 })}><b>B</b></button>
-        <button type="button" aria-pressed={!!style.italic} title="Налуу" aria-label="Налуу" onClick={() => setStyle({ italic: style.italic ? undefined : true })}><i>I</i></button>
-        <button type="button" aria-pressed={!!style.underline} title="Доогуур зураас" aria-label="Доогуур зураас" onClick={() => setStyle({ underline: style.underline ? undefined : true })}><u>U</u></button>
-      </div>
-      <div className="mna-insp-two">
-        <div>
-          <div className="mna-insp-label">Тэгшлэх</div>
-          <div className="mna-seg" role="group" aria-label="Тэгшлэх">
-            {([['', 'Одоогийн', null], ['left', 'Зүүн', 'M4 6h16M4 10h10M4 14h16M4 18h10'], ['center', 'Голлох', 'M4 6h16M7 10h10M4 14h16M7 18h10'], ['right', 'Баруун', 'M4 6h16M10 10h10M4 14h16M10 18h10']] as const).map(([a, l, d]) =>
-              <button key={a} type="button" aria-pressed={style.align === a} title={l} aria-label={l} onClick={() => setStyle({ align: a })}>{d ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={d} /></svg> : 'Авто'}</button>)}
-          </div>
-        </div>
-        <div>
-          <div className="mna-insp-label">Мөрийн зай</div>
-          <div className="mna-seg" role="group" aria-label="Мөр хоорондын зай">
-            {([[0, 'Авто'], [1.1, '1.1'], [1.35, '1.35'], [1.6, '1.6'], [2, '2']] as const).map(([n, l]) =>
-              <button key={n} type="button" aria-pressed={style.lineHeight === n} onClick={() => setStyle({ lineHeight: n })}>{l}</button>)}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section className="mna-insp-card">
-      <header><span>Өнгө</span>{style.color ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ color: '' })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
-      <div className="mna-swatches" role="group" aria-label="Брэндийн өнгө">
-        {BRAND_SWATCHES.map(([c, l]) => <button key={c} type="button" title={`${l} ${c}`} aria-label={l} aria-pressed={style.color.toLowerCase() === c} style={{ background: c }} onClick={() => setStyle({ color: c })} />)}
-      </div>
-      <ColorField label="Өөр өнгө" value={style.color} onChange={v => setStyle({ color: v })} />
-    </section>
-
-    <section className="mna-insp-card">
-      <header><span>Байрлал</span>{(style.x || style.y) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ x: 0, y: 0 })}>Байранд нь</button> : <em>Байрандаа</em>}</header>
-      <div className="mna-insp-move">
-        <div className="mna-joy" aria-label="Байрлал зөөх">
-          <button type="button" className="u" aria-label="Дээш" onClick={() => nudge(0, -1)}>↑</button>
-          <button type="button" className="l" aria-label="Зүүн" onClick={() => nudge(-1, 0)}>←</button>
-          <button type="button" className="c" aria-label="Тэглэх" title="Байранд нь" onClick={() => setStyle({ x: 0, y: 0 })}>●</button>
-          <button type="button" className="r" aria-label="Баруун" onClick={() => nudge(1, 0)}>→</button>
-          <button type="button" className="d" aria-label="Доош" onClick={() => nudge(0, 1)}>↓</button>
-        </div>
-        <div className="mna-insp-xy">
-          <label><span>X</span><input type="number" min={-300} max={300} value={style.x} onChange={e => setStyle({ x: Number(e.target.value) || 0 })} /><i>px</i></label>
-          <label><span>Y</span><input type="number" min={-300} max={300} value={style.y} onChange={e => setStyle({ y: Number(e.target.value) || 0 })} /><i>px</i></label>
-          <div className="mna-seg mna-seg-sm" role="group" aria-label="Нэг дарахад">
-            {[1, 4, 10, 20].map(n => <button key={n} type="button" aria-pressed={step === n} onClick={() => setStep(n)}>{n}px</button>)}
-          </div>
-        </div>
-      </div>
-      <p className="mna-insp-note">Хязгаар ±300px. Нэг дарахад зөөх зайг дээрээс сонгоно.</p>
-    </section>
-
-    <footer className="mna-insp-foot">
-      {item.stable && <label className="mna-switch"><input type="checkbox" checked={allLangs} onChange={e => setAllLangs(e.target.checked)} /><span aria-hidden="true" />Загварыг MN / EN / KO бүгдэд</label>}
-      <button type="button" className="mna-btn small" disabled={!styled} onClick={resetStyle}>{Icon.refresh}Загварыг бүхэлд нь арилгах</button>
-    </footer>
   </div>;
 }
 
@@ -614,6 +622,7 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
       </span>
     </div>
     {item.kind === 'text' ? <>
+      {open && <TextToolbar item={item} page={page} lang={lang} draft={draft} fontProbe={fontProbe} />}
       {hidden ? <div className="mna-ff-hidden">Энэ бичвэр {lang.toUpperCase()} хэл дээр нуугдсан.</div> :
         short ? <input type="text" className="mna-ff-input" value={current ?? item.text} placeholder={item.text}
           onChange={e => { const v = e.target.value; draft.set(textRef, v === item.text && !draft.isPublished(textRef) ? null : v); }} /> :
@@ -623,7 +632,6 @@ function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, p
         <input type="text" value={draft.value(linkRef) ?? ''} placeholder={item.href || '/хуудас, https://, tel:'} onChange={e => { const v = e.target.value.trim(); for (const l of LANGS) draft.set({ ...linkRef, lang: l }, v || null); }} />
         {draft.value(linkRef) && !isSafeHref(draft.value(linkRef)) && <Notice kind="bad">Зөвшөөрөгдөөгүй холбоос.</Notice>}
       </div>}
-      {open && <div className="mna-ff-more"><ElementInspector item={item} page={page} lang={lang} setLang={setLang} draft={draft} fontProbe={fontProbe} styleOnly /></div>}
     </> : item.video ? <VideoField value={current && current !== HIDDEN ? current : ''} live={item.text} onChange={setAllImages} /> : <>
       <DropUpload onUploaded={setAllImages} />
       <div className="mna-ff-thumbs">
