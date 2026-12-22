@@ -93,6 +93,59 @@ const T = {
 };
 const pastTag = t('Түүхэн үйл ажиллагаа', 'Past activity', '과거 활동');
 
+// ---------- EZ-VISA checklists ----------
+/** MN_VISA_CHECKLISTS_V1: material lists supplied by the company (2026-12-22). `[mn, en, ko]` lines, shown as bullets. */
+type Line = readonly [string, string, string];
+const VL = {
+  form: ['Виз мэдүүлгийн анкет', 'Visa application form', '비자 신청서'],
+  passport: ['Гадаад паспорт (эх хувь)', 'Passport (original)', '여권 (원본)'],
+  photo: ['Цээж зураг 1 хувь (3.5 × 4.5 см)', '1 passport-style photo (3.5 × 4.5 cm)', '증명사진 1매 (3.5 × 4.5cm)'],
+  krVisa: ['БНСУ-ын виз, штамп', 'Republic of Korea visa and stamps', '대한민국 비자 및 출입국 도장'],
+  marriage: ['Гэрлэлтийн лавлагаа эсвэл гэрлэлт бүртгэлгүйн лавлагаа (E-Mongolia-аас гадаад хэлээр авах)', 'Marriage certificate or certificate of no marriage record (from E-Mongolia, in a foreign language)', '혼인관계 증명서 또는 혼인 기록 없음 증명서 (E-Mongolia에서 외국어로 발급)'],
+  statement: ['Дансны сүүлийн 6 сарын хураангуй хуулга', 'Summary bank statement for the last 6 months', '최근 6개월 계좌 거래 요약 내역서'],
+  fee: ['KVAC үйлчилгээний төлбөр болох 57,000₮ тушаасан баримт', 'Receipt for the KVAC service fee of 57,000₮', 'KVAC 서비스 수수료 57,000₮ 납부 영수증'],
+} as const satisfies Record<string, Line>;
+const VISA_ACCOUNT: Line = ['Төлбөрийн данс: ХХБ — MN 020004000 404202900', 'Payment account: TDB (Trade and Development Bank) — MN 020004000 404202900', '납부 계좌: TDB(무역개발은행) — MN 020004000 404202900'];
+function checklist(lines: Line[], criteria?: Line, extra?: Line): Tri {
+  const label = ['Шалгуур', 'Eligibility', '대상'], heading = ['Бүрдүүлэх материал:', 'Required documents:', '구비서류:'];
+  const [mn, en, ko] = [0, 1, 2].map(k => [
+    criteria && `${label[k]}: ${criteria[k]}`, [heading[k], ...lines.map(l => `• ${l[k]}`)].join('\n'), extra?.[k], VISA_ACCOUNT[k],
+  ].filter(Boolean).join('\n\n'));
+  return t(mn, en, ko);
+}
+const VISA_TEXT = {
+  selfEmployed: checklist([VL.form, VL.passport, VL.photo,
+    ['Түрээслэгч компанийн тодорхойлолт (14 хоногийн хүчинтэй байх)', 'Reference letter from the rental company (valid for 14 days)', '임대 회사 확인서 (14일간 유효)'],
+    ['Түрээсийн гэрээ (хүчинтэй хугацаа дуусаагүй байх)', 'Rental agreement (not expired)', '임대차 계약서 (유효기간 이내)'],
+    ['Сүүлийн 6 сарын түрээс төлсөн баримт', 'Rent payment receipts for the last 6 months', '최근 6개월 임대료 납부 영수증'],
+    ['Гэрлэлтийн лавлагаа эсвэл гэрлэлт бүртгэлгүйн лавлагаа (E-Mongolia-аас англи хэлээр авах)', 'Marriage certificate or certificate of no marriage record (from E-Mongolia, in English)', '혼인관계 증명서 또는 혼인 기록 없음 증명서 (E-Mongolia에서 영문으로 발급)'],
+    VL.statement, VL.fee]),
+  salary: checklist([VL.form, VL.passport, VL.photo, VL.krVisa,
+    ['Ажлын газрын тодорхойлолт (14 хоногийн хүчинтэй байх)', 'Employment certificate (valid for 14 days)', '재직증명서 (14일간 유효)'],
+    ['Нийгмийн даатгалын шимтгэл төлөлтийн лавлагаа (E-Mongolia-аас авах)', 'Social insurance contribution statement (from E-Mongolia)', '사회보험료 납부 확인서 (E-Mongolia에서 발급)'],
+    VL.marriage, VL.fee],
+    ['Сүүлийн 6 сарын дундаж цалин 4,460,000₮-өөс дээш иргэн.', 'Citizens whose average salary over the last 6 months is above 4,460,000₮.', '최근 6개월 평균 급여가 4,460,000₮를 초과하는 국민.']),
+  assets: checklist([VL.form, VL.passport, VL.photo, VL.krVisa,
+    ['Үл хөдлөх хөрөнгийн лавлагаа', 'Real estate reference', '부동산 확인서'],
+    ['Үл хөдлөх хөрөнгийн гэрчилгээ', 'Real estate ownership certificate', '부동산 소유 증명서'],
+    ['Үл хөдлөх хөрөнгийн үнэлгээний тайлан (дэлгэрэнгүй зөвлөгөө авах)', 'Real estate valuation report (ask us for details)', '부동산 감정평가서 (자세한 내용은 상담)'],
+    VL.marriage, VL.statement, VL.fee],
+    ['500 сая төгрөгөөс дээш үнэ бүхий үл хөдлөх хөрөнгө, мөнгөн хадгаламжтай иргэн.', 'Citizens with real estate or savings worth more than 500 million ₮.', '5억 투그릭을 초과하는 부동산 또는 예금을 보유한 국민.']),
+  oecd: checklist([VL.form, VL.passport, VL.photo,
+    ['OECD-ийн гишүүн орны виз, штамп', 'Visa and stamps of an OECD member country', 'OECD 회원국 비자 및 출입국 도장'],
+    VL.marriage, VL.statement, VL.fee],
+    ['OECD-ийн гишүүн оронд зорчсон иргэн.', 'Citizens who have travelled to an OECD member country.', 'OECD 회원국 방문 이력이 있는 국민.'],
+    ['Нэмэлт: Эрхэлж буй ажил, бизнестэй холбоотой материалаа бүрдүүлнэ.', 'Additional: include documents related to your job or business.', '추가: 직업 또는 사업 관련 서류를 함께 준비해 주세요.']),
+};
+/** A saved visa card that was never filled in (no text, not published) takes the supplied checklist and goes public.
+ *  A card with any text of its own, or already published, is left exactly as the admin saved it.
+ *  The draft poster pictures repeat the same list, so they are not shown; the files stay in the media library. */
+const fillVisa = (list: Item[], defaults: Item[]) => list.map(i => {
+  const d = defaults.find(x => x.id === i.id);
+  const own = visaText(i);
+  return d?.published && !i.published && !own.mn.trim() && !own.en.trim() && !own.ko.trim() ? { ...i, text: d.text, date: d.date, images: [], published: true } : i;
+});
+
 // ---------- verified defaults ----------
 const ogct: Base = {
   name: 'OGCT LLC', logo: '',
@@ -216,13 +269,12 @@ const ezvisa: Base = {
   ],
   items: {
     ...emptyLists(),
-    // Titles only: the checklists come from the reference sheets once an admin has checked them against the
-    // embassy / KVAC requirements (“шалгах” flag = active). Empty checklists show “ask a consultant”, nothing invented.
+    // Checklists supplied by the company: MN_VISA_CHECKLISTS_V1 above.
     visa: [
-      item('v-self-employed', { icon: 'briefcase', active: true, title: t('Хувиараа бизнес эрхлэгч, түрээслэгч', 'Self-employed and rental-income applicants', '개인사업자 및 임대사업자') }),
-      item('v-oecd', { icon: 'plane', active: true, title: t('OECD-ийн гишүүн орнуудад зорчсон иргэний олон удаагийн виз', 'Multiple-entry visa for travellers to OECD countries', 'OECD 회원국 방문 이력자 복수비자') }),
-      item('v-assets', { icon: 'hotel', active: true, title: t('Үл хөдлөх хөрөнгө, хадгаламжийн нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on real estate or savings', '부동산·예금 요건 복수비자') }),
-      item('v-salary', { icon: 'doc', active: true, title: t('Цалингийн орлогын нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on salary income', '급여 소득 요건 복수비자') }),
+      item('v-self-employed', { icon: 'briefcase', active: true, published: true, date: '2026-12-22', text: VISA_TEXT.selfEmployed, title: t('Хувиараа бизнес эрхлэгч, түрээслэгч', 'Self-employed and rental-income applicants', '개인사업자 및 임대사업자') }),
+      item('v-oecd', { icon: 'plane', active: true, published: true, date: '2026-12-22', text: VISA_TEXT.oecd, title: t('OECD-ийн гишүүн орнуудад зорчсон иргэний олон удаагийн виз', 'Multiple-entry visa for travellers to OECD countries', 'OECD 회원국 방문 이력자 복수비자') }),
+      item('v-assets', { icon: 'hotel', active: true, published: true, date: '2026-12-22', text: VISA_TEXT.assets, title: t('Үл хөдлөх хөрөнгө, хадгаламжийн нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on real estate or savings', '부동산·예금 요건 복수비자') }),
+      item('v-salary', { icon: 'doc', active: true, published: true, date: '2026-12-22', text: VISA_TEXT.salary, title: t('Цалингийн орлогын нөхцөлтэй олон удаагийн виз', 'Multiple-entry visa based on salary income', '급여 소득 요건 복수비자') }),
     ],
     about: [
       item('a1', { title: t('Визийн материалын зөвлөгөө', 'Visa-related consultation', '비자 관련 상담') }),
@@ -450,6 +502,7 @@ export function sanitizeCompany(id: CompanyId, input: unknown): Company {
   const io = obj(o.items);
   const lists = emptyLists();
   for (const k of LIST_SECTIONS) lists[k] = items(io[k], d.items[k]);
+  lists.visa = fillVisa(lists.visa, d.items.visa);
   const v = obj(o.venue), so = obj(o.social);
   const num = (x: unknown) => { const s = str(x, 12); return /^\d{1,6}$/.test(s) ? s : ''; };
   const phone = (x: unknown) => { const s = str(x, 40); return /^\+?[\d\s()-]{5,30}$/.test(s) ? s : ''; };

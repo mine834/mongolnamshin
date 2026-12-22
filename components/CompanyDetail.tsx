@@ -207,6 +207,8 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
           <div><h3 id="mnc-visa-title">{L(lang, open.title)}</h3>{sub && <p className="mnc-dialog-sub">{sub}</p>}</div>
           <button type="button" className="mnc-dialog-close" onClick={close} aria-label={u(lang, 'close')}>×</button>
         </div>
+        {/* Shown as typed: line breaks and blank lines are kept. */}
+        {body && <p className="mnc-dialog-extra">{body}</p>}
         {n > 0 && <figure className="mnc-shots">
           <div className="mnc-shot">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -225,8 +227,6 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
             <img src={x} alt="" />
           </button>)}</div>}
         </figure>}
-        {/* Shown as typed: line breaks and blank lines are kept. */}
-        {body && <p className="mnc-dialog-extra">{body}</p>}
         <dl className="mnc-dialog-meta">
           {open.date && <div><dt>{u(lang, 'visaUpdated')}</dt><dd>{open.date}</dd></div>}
           {open.doc && <div><dt>{u(lang, 'visaSource')}</dt><dd><a href={open.doc} target={open.doc.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{open.doc.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></div>}
