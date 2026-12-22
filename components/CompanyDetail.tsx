@@ -331,6 +331,18 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
         // Venue cards show only when their venue value is filled in; admins can retitle, hide and reorder all cards.
         const facts = shown(c.facts).filter(f => f.id === 'venue-capacity' ? !!v.capacity : f.id === 'venue-hours' ? !!hours : f.id === 'venue-location' ? hasLocation : true);
         const notice = L(lang, c.notice);
+        // MN_COMPANY_ABOUT_SPLIT_V1: with a picture on the right, the fact cards sit under the text on the left.
+        const factCards = facts.length > 0 && <dl className={`mnc-facts${facts.filter(f => f.id !== 'venue-location').length === 4 ? ' is-four' : ''}`}>
+          {facts.map(f => {
+            if (f.id === 'venue-capacity') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'capacityFact')}</dt><dd>{v.capacity} {u(lang, 'people')}</dd></div>;
+            if (f.id === 'venue-hours') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'hoursFact')}</dt><dd>{hours}</dd></div>;
+            if (f.id === 'venue-location') return <div key={f.id} className="is-wide mnc-fact-location"><dt>{L(lang, f.title) || u(lang, 'location')}</dt><dd>
+              {address && <span>{address}</span>}
+              {v.mapUrl && <a className="mnc-btn small mnc-map-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer"><CIcon name="map" size={16} />{u(lang, 'viewMap')}</a>}
+            </dd></div>;
+            return <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>;
+          })}
+        </dl>;
         return <section key={s.id} className="mnc-section" data-mnc-section="about" aria-labelledby="mnc-about">
           <div className={`mnc-wrap mnc-about${c.aboutImage ? '' : ' no-image'}`}>
             <div>
@@ -339,20 +351,11 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
               {paragraphs(L(lang, c.aboutText)).map((p, k) => <p key={k} className="mnc-lead">{p}</p>)}
               {list.length > 0 && <ul className="mnc-points">{list.map(i => <li key={i.id}><span aria-hidden="true"><CIcon name="check" size={15} /></span>{L(lang, i.title)}</li>)}</ul>}
               {notice && <p className="mnc-notice" role="note">{notice}</p>}
+              {c.aboutImage && factCards}
             </div>
             <div className="mnc-about-side">
               {c.aboutImage && <figure className="mnc-about-media">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={c.aboutImage} alt="" loading="lazy" /></figure>}
-              {facts.length > 0 && <dl className="mnc-facts">
-                {facts.map(f => {
-                  if (f.id === 'venue-capacity') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'capacityFact')}</dt><dd>{v.capacity} {u(lang, 'people')}</dd></div>;
-                  if (f.id === 'venue-hours') return <div key={f.id}><dt>{L(lang, f.title) || u(lang, 'hoursFact')}</dt><dd>{hours}</dd></div>;
-                  if (f.id === 'venue-location') return <div key={f.id} className="is-wide mnc-fact-location"><dt>{L(lang, f.title) || u(lang, 'location')}</dt><dd>
-                    {address && <span>{address}</span>}
-                    {v.mapUrl && <a className="mnc-btn small mnc-map-btn" href={v.mapUrl} target="_blank" rel="noopener noreferrer"><CIcon name="map" size={16} />{u(lang, 'viewMap')}</a>}
-                  </dd></div>;
-                  return <div key={f.id}><dt>{L(lang, f.title)}</dt><dd>{L(lang, f.text)}</dd></div>;
-                })}
-              </dl>}
+              {!c.aboutImage && factCards}
             </div>
           </div>
         </section>;
@@ -440,9 +443,9 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
         const own = c.social;
         const { phone, email, facebook, instagram } = own;
         return <section key={s.id} className="mnc-section mnc-contact" data-mnc-section="contact" aria-labelledby="mnc-contact">
-          <div className="mnc-wrap mnc-contact-inner">
-            {/* MN_COMPANY_CONTACT_CARDS_V1: heading + inquiry button on top, each contact in its own card below */}
-            <div className="mnc-contact-top">
+          {/* MN_COMPANY_CONTACT_CARDS_V2: heading + inquiry button in one box; each contact is its own card below the box */}
+          <div className="mnc-wrap">
+            <div className="mnc-contact-inner mnc-contact-top">
               <div><h2 id="mnc-contact">{L(lang, s.title)}</h2><p>{L(lang, s.intro) || u(lang, 'contactLead')}</p></div>
               {own.inquiry && <Link className="mnc-btn gold" href={own.inquiry}>{u(lang, 'inquiry')}{ARROW}</Link>}
             </div>

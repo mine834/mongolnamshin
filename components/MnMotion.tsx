@@ -145,7 +145,8 @@ function startPointer() {
   // Cursor ring + dot
   let ring: HTMLDivElement | null = null, dot: HTMLDivElement | null = null;
   let rx = mx, ry = my;
-  if (fine) {
+  // MN_NATIVE_CURSOR_V1: the custom green cursor ring is off; the normal system mouse pointer is used.
+  if (false as boolean) {
     ring = document.createElement("div"); ring.className = "mn-cursor"; ring.setAttribute("aria-hidden", "true");
     dot = document.createElement("div"); dot.className = "mn-cursor-dot"; dot.setAttribute("aria-hidden", "true");
     document.body.append(ring, dot);

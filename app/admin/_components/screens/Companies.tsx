@@ -261,7 +261,8 @@ export default function CompaniesAdmin() {
       <h3>Онцлох статус</h3>
       <p className="mna-small mna-muted">Нэрийн доор товч тодруулга, танилцуулгын эхний догол мөр болж харагдана.</p>
       <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={c.status.on} onChange={e => update({ status: { ...c.status, on: e.target.checked } })} />Сайт дээр харуулах</label>
-      <Notice kind="warn">Албан ёсны томилгооны баримт эсвэл албан ёсны эх сурвалжаар (ж: visaforkorea.mn → Албан ёсны төлөөлөн гүйцэтгэх байгууллагууд) хүчинтэй эсэхийг шалгасны дараа л асаана уу.{id === 'ezvisa' && ' Асаахаас өмнө “Түгээмэл асуулт” хэсгийн “Та нар элчин сайдын яамны төлөөлөгч мөн үү? — Үгүй” гэсэн хариултыг шинэчилнэ үү, эс бөгөөс хоорондоо зөрнө.'}</Notice>
+      {/* Only EZ-VISA can claim an official visa status, so only its page carries this warning. */}
+      {id === 'ezvisa' && <Notice kind="warn">Албан ёсны томилгооны баримт эсвэл албан ёсны эх сурвалжаар (ж: visaforkorea.mn → Албан ёсны төлөөлөн гүйцэтгэх байгууллагууд) хүчинтэй эсэхийг шалгасны дараа л асаана уу. Асаахаас өмнө “Түгээмэл асуулт” хэсгийн “Та нар элчин сайдын яамны төлөөлөгч мөн үү? — Үгүй” гэсэн хариултыг шинэчилнэ үү, эс бөгөөс хоорондоо зөрнө.</Notice>}
       <TriField label="Статусын бичвэр" value={c.status.text} lang={lang} area onChange={v => update({ status: { ...c.status, text: v } })} />
       <div className="mna-sep" />
       <h3>Танилцуулгын хэсэг</h3>

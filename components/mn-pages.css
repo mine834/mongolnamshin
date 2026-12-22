@@ -313,3 +313,5 @@ html body .nm-site .mnp-cbar-text h2{margin:0!important}
 /* MN_CONTACT_MAP_V2: map in the form's place, as tall as the contact column */
 .mnp-contact>.mnp-map{align-self:stretch;min-height:420px}
 @media (max-width:860px){.mnp-contact>.mnp-map{min-height:300px}}
+/* MN_CONTACT_MAP_NOCARD_V1: crop the top of the map so Google's place card (name, address, "Open in Maps") is hidden */
+.mnp-contact>.mnp-map iframe{inset:auto 0 0 0;top:-190px;height:calc(100% + 190px)}
