@@ -143,7 +143,6 @@ export default function DesignAdmin() {
         </div>
 
         <div className="mna-pf-save">
-          <span className="mna-small mna-muted">Сонголт эхлээд ноорог болно. “Нийтлэх” дарвал бүх хуудсанд үйлчилнэ.</span>
           <div className="mna-pf-actions"><PublishBar draft={draft} label="Дизайны тохиргоо" onHistory={() => setHistory(true)} /></div>
         </div>
       </div>

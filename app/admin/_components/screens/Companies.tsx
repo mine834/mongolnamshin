@@ -381,7 +381,6 @@ export default function CompaniesAdmin() {
         <TriField label="Хэсгийн гарчиг" value={section.title} lang={lang} onChange={t => setSection(section.id, { title: t })} />
         <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
       </>}
-      {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Карт бүрийг нээж текст ба/эсвэл зураг оруулаад, ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “Нийтэлсэн”-ийг сонгоно. Ноорог эсвэл хоосон карт сайт дээр “Мэдээлэл бэлтгэгдэж байна” гэж харагдах бөгөөд цонх нээгдэхгүй. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
       {section.id === 'visa' && <>
         <h3 style={{ marginTop: 6 }}>Албан ёсны материалын жагсаалтын холбоос</h3>
         <p className="mna-small mna-muted">Дөрвөн картын доор том товч болж харагдана, шинэ tab-д нээгдэнэ. Хаягийг хоосон болговол товч харагдахгүй.</p>
@@ -439,7 +438,6 @@ export default function CompaniesAdmin() {
             ? card(openSection.id, SECTION_LABEL[openSection.id] + (openSection.id !== 'about' && openSection.id in counts ? ` (${counts[openSection.id]})` : ''), renderSection(openSection), !openSection.visible)
             : card('basic', 'Hero ба үндсэн мэдээлэл', renderBasic())}
         {draft.rows && <div className="mna-pf-save">
-          <span className="mna-small mna-muted">Өөрчлөлт бүр эхлээд ноорог болно. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
           <div className="mna-pf-actions"><PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} /></div>
         </div>}
       </div>

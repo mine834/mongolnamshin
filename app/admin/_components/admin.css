@@ -596,7 +596,6 @@
   .mna .mna-pf-body{padding:14px}
   .mna .mna-ff-thumb img,.mna .mna-ff-thumb .mna-ff-noimg{width:96px;height:96px}
 }
-.mna .mna-pf-save>span{flex:1 1 260px}
 .mna .mna-pf-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
 .mna .mna-pf-actions .mna-btn.success{min-width:110px}
 .mna .mna-pf-actions{margin-left:auto}
@@ -750,3 +749,14 @@
 .mna .mna-nav-parts button:hover{background:#ffffff14;color:#fff}
 .mna .mna-nav-parts button.is-off:not(.is-active){opacity:.55}
 .mna .mna-nav-parts button.is-active{background:#fff;color:#102339;font-weight:650;box-shadow:0 4px 12px #0610202e}
+
+/* MN_ADMIN_SAVE_BAR_COMPACT_V1: a small floating bar, bottom right, only as wide as its buttons */
+.mna .mna-pf-save{width:fit-content;max-width:100%;margin-left:auto;padding:6px 8px 6px 12px;border-radius:12px;bottom:4px;z-index:3;box-shadow:0 6px 20px rgba(20,38,75,.12)}
+.mna .mna-pf-actions{gap:6px}
+.mna .mna-pf-actions .mna-btn{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.mna .mna-pf-actions .mna-btn svg{width:15px;height:15px}
+.mna .mna-pf-actions .mna-btn.success{min-width:78px}
+.mna .mna-pf-actions .mna-pill{font-size:11.5px;padding:2px 8px}
+.mna .mna-pf-actions .mna-dirty{font-size:12px}
+/* phones: the top bar already says “unsaved”, so the buttons fit on one line */
+@media (max-width:480px){.mna .mna-pf-save{padding:6px}.mna .mna-pf-actions .mna-dirty{display:none}.mna .mna-pf-actions{gap:4px}.mna .mna-pf-actions .mna-btn{padding:0 7px;font-size:12px}}

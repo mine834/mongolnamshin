@@ -229,7 +229,6 @@ export default function FooterAdmin() {
         </>}
 
         <div className="mna-pf-save">
-          <span className="mna-small mna-muted">Footer бүх хуудсанд нэг. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
           <div className="mna-pf-actions"><PublishBar draft={draft} label="Footer ба сошиал холбоос" onHistory={() => setHistory(true)} /></div>
         </div>
       </div>

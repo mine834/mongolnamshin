@@ -991,7 +991,6 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
             top={sectionTop(sec.id)} layout={layoutPanels(false, true, sec)}
             probes={{ image: src => probeImage(docRef.current, src), font: src => probeFontSize(docRef.current, src) }} />)}
         {formSections.length > 0 && <div className="mna-pf-save">
-          <span className="mna-small mna-muted">{draft.dirty ? 'Хадгалаагүй өөрчлөлт байна. Ноорог хадгалаад, бэлэн болохоор “Нийтлэх” дарна уу.' : 'Өөрчлөлт бүр эхлээд ноорог болно. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.'}</span>
           <div className="mna-pf-actions"><PublishBar draft={draft} label={`${page.label} (${page.path})`} onHistory={() => setHistory(true)} /></div>
         </div>}
       </div>
