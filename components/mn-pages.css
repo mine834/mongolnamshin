@@ -72,7 +72,7 @@ html body .nm-site .mnp-head h2{position:relative;margin:0!important;padding-lef
 .mnp-card.is-accent{border-top:3px solid var(--p-gold)}
 html body .nm-site .mnp-card h3{margin:0!important;font-size:18.5px!important;line-height:1.3!important}
 .mnp-card p{margin:0;color:var(--p-muted);line-height:1.65;font-size:15px}
-.mnp-num{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--p-navy);color:var(--p-gold);font-weight:800;font-size:14px;letter-spacing:.04em;flex:none}
+.mnp-num{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--p-navy);color:#fff;font-weight:800;font-size:14px;letter-spacing:.04em;flex:none}
 .mnp-media{margin:0;border-radius:16px;overflow:hidden;background:#e9edf3;box-shadow:0 12px 28px rgba(20,38,75,.12)}
 .mnp-media img{width:100%;height:100%;object-fit:cover;display:block}
 .mnp-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4.5vw,64px);align-items:center}
@@ -110,7 +110,7 @@ html body .nm-site .mnp-biz-copy h2{margin:0 0 6px!important;font-size:clamp(23p
 .mnp-goals strong{display:block;color:var(--p-navy);font-size:15px}
 .mnp-goals li span span{display:block;color:var(--p-muted);font-size:14.5px;line-height:1.5}
 .mnp-card-top{display:flex;align-items:center;gap:14px}
-.mnp-card-top .mnp-eyebrow{margin:0!important}
+.mnp-card-top .mnp-eyebrow{margin:0!important;color:var(--p-muted)!important}
 .mnp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:clamp(14px,2vw,22px)}
 .mnp-stat{padding:24px;border-radius:16px;background:#fff;border:1px solid var(--p-line);border-top:3px solid var(--p-gold);box-shadow:var(--p-shadow)}
 .mnp-stat p{margin:0;color:var(--p-muted);font-size:14px;font-weight:600}
@@ -159,7 +159,7 @@ html body .nm-site .mnp-tour-copy h3{margin:0 0 14px!important;font-size:clamp(2
 html body .nm-site .mnp-tour-panel h4{margin:0 0 14px!important;font-size:17px!important}
 .mnp-tour-panel ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .mnp-tour-panel li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--p-line)}
-.mnp-tour-panel li span{display:grid;place-items:center;height:30px;border-radius:8px;background:var(--p-navy);color:var(--p-gold);font-weight:800;font-size:13px}
+.mnp-tour-panel li span{display:grid;place-items:center;height:30px;border-radius:8px;background:var(--p-navy);color:#fff;font-weight:800;font-size:13px}
 .mnp-tour-panel li p,.mnp-tour-panel>p{margin:0;line-height:1.65;color:var(--p-ink);white-space:pre-line}
 .mnp-empty{padding:26px;border:1px dashed #cdd4e1;border-radius:14px;text-align:center;color:var(--p-muted)}
 
@@ -200,7 +200,7 @@ html body .nm-site .mnp-article h1,html body .nm-site .mnp-article h2.mnp-articl
 .mnp-contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .mnp-contact-list{display:grid;gap:12px;margin-top:8px}
 .mnp-contact-item{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid var(--p-line);box-shadow:var(--p-shadow)}
-.mnp-contact-item .nm-detail-icon{width:48px;height:48px;padding:12px;border-radius:14px;background:var(--p-navy);color:var(--p-gold);display:block}
+.mnp-contact-item .nm-detail-icon{width:48px;height:48px;padding:12px;border-radius:14px;background:var(--p-navy);color:#fff;display:block}
 .mnp-contact-item b{display:block;font-size:12px;letter-spacing:.12em;color:var(--p-muted);margin-bottom:3px}
 .mnp-contact-item a,.mnp-contact-item span{font-size:17px;font-weight:700;color:var(--p-navy)!important;text-decoration:none;overflow-wrap:anywhere}
 .mnp-form{padding:clamp(22px,3vw,34px);border-radius:20px;background:#fff;border:1px solid var(--p-line);box-shadow:var(--p-shadow)}
@@ -297,7 +297,7 @@ html body .nm-site .mnp-cbar-text h2{margin:0!important}
 .mnp-cbar-btn{text-decoration:none}
 .mnp-location{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr);gap:clamp(16px,2.4vw,28px);margin-top:clamp(20px,3vw,32px)}
 .mnp-location-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:clamp(22px,3vw,32px);border-radius:20px;background:#fff;border:1px solid var(--p-line);box-shadow:var(--p-shadow)}
-.mnp-location-card .nm-detail-icon{width:48px;height:48px;padding:12px;border-radius:14px;background:var(--p-navy);color:var(--p-gold);margin-bottom:6px}
+.mnp-location-card .nm-detail-icon{width:48px;height:48px;padding:12px;border-radius:14px;background:var(--p-navy);color:#fff;margin-bottom:6px}
 .mnp-location-card b{font-size:12px;letter-spacing:.12em;color:var(--p-muted)}
 .mnp-location-card>span{font-size:17px;font-weight:700;line-height:1.55;color:var(--p-navy)}
 .mnp-location-btn{margin-top:auto;text-decoration:none}

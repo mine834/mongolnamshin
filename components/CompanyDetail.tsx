@@ -1,6 +1,7 @@
 'use client';
 // Company detail page (/services/<slug>). Content: one CMS record per company (lib/company-content.ts),
 // edited in Admin → Компаниуд. In the admin preview the editor's draft arrives through CmsDataProvider.
+import { Symbol as FooterIcon } from './MnUnifiedFooter';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useCmsData } from './MnCmsRender';
@@ -99,8 +100,8 @@ export function CIcon({ name, size = 22 }: { name: IconName | '' ; size?: number
   if (!name) return null;
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[name]} /></svg>;
 }
-const FB = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z" /></svg>;
-const IG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" /></svg>;
+const FB = <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13.8 21v-8.1h2.7l.4-3.2h-3.1V7.65c0-.93.26-1.56 1.6-1.56h1.69V3.23A22 22 0 0 0 14.62 3C12.19 3 10.52 4.48 10.52 7.2v2.5H7.8v3.2h2.72V21z" /></svg>; // same marks as the site footer
+const IG = <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg>;
 const ARROW = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 
 const shown = (list: Item[]) => list.filter(i => i.visible);
@@ -450,8 +451,8 @@ export function CompanyView({ c, lang, actions, crumbCurrent, newsCompany }: { c
               {own.inquiry && <Link className="mnc-btn gold" href={own.inquiry}>{u(lang, 'inquiry')}{ARROW}</Link>}
             </div>
             {(phone || email || facebook || instagram) && <div className="mnc-contact-cards">
-              {phone && <a className="mnc-contact-card" href={`tel:${phone.replace(/[^\d+]/g, '')}`}><span className="mnc-contact-ic"><CIcon name="chat" size={20} /></span><span><b>{u(lang, 'phone')}</b>{phone}</span></a>}
-              {email && <a className="mnc-contact-card" href={`mailto:${email}`}><span className="mnc-contact-ic"><CIcon name="doc" size={20} /></span><span><b>{u(lang, 'email')}</b>{email}</span></a>}
+              {phone && <a className="mnc-contact-card" href={`tel:${phone.replace(/[^\d+]/g, '')}`}><span className="mnc-contact-ic"><FooterIcon kind="phone" /></span><span><b>{u(lang, 'phone')}</b>{phone}</span></a>}
+              {email && <a className="mnc-contact-card" href={`mailto:${email}`}><span className="mnc-contact-ic"><FooterIcon kind="mail" /></span><span><b>{u(lang, 'email')}</b>{email}</span></a>}
               {facebook && <a className="mnc-contact-card" href={facebook} target="_blank" rel="noopener noreferrer"><span className="mnc-contact-ic">{FB}</span><span><b>Facebook</b>{u(lang, 'openPage')}</span></a>}
               {instagram && <a className="mnc-contact-card" href={instagram} target="_blank" rel="noopener noreferrer"><span className="mnc-contact-ic">{IG}</span><span><b>Instagram</b>{u(lang, 'openPage')}</span></a>}
             </div>}

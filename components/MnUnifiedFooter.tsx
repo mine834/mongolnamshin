@@ -11,7 +11,7 @@ import "./MnUnifiedFooter.css";
 type Lang = "mn" | "en" | "ko";
 const newTab = {mn:"шинэ цонхонд нээгдэнэ",en:"opens in a new tab",ko:"새 창에서 열림"} as const;
 
-function Symbol({kind}:{kind:"mail"|"phone"|"pin"|"kakao"}) {
+export function Symbol({kind}:{kind:"mail"|"phone"|"pin"|"kakao"}) {
   if (kind==="kakao") return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M12 3c-5.5 0-10 3.3-10 7.5 0 2.5 1.6 4.7 4.2 6.1L5 20.5l4.7-2.7c.7.1 1.5.2 2.3.2 5.5 0 10-3.3 10-7.5S17.5 3 12 3Z"/></svg>;
   if (kind==="mail") return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 7 9 7 9-7"/></svg>;
   if (kind==="phone") return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M21 16.7v3.1a2 2 0 0 1-2.2 2 19 19 0 0 1-16.6-16.6A2 2 0 0 1 4.2 3h3.1a2 2 0 0 1 2 1.7l.5 2.9a2 2 0 0 1-.6 1.7l-1.6 1.6a15 15 0 0 0 5.5 5.5l1.6-1.6a2 2 0 0 1 1.7-.6l2.9.5a2 2 0 0 1 1.7 1.5Z"/></svg>;

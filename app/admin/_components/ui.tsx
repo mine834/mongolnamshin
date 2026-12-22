@@ -52,7 +52,7 @@ export function ColorField({ label, value, placeholder, onChange }: { label: str
   const bad = !!text && !/^#?[0-9a-f]{0,6}$/i.test(text);
   return <div className="mna-field">{label}<div className="mna-color">
     <input type="color" aria-label={label} value={valid ? value : (placeholder && /^#[0-9a-f]{6}$/i.test(placeholder) ? placeholder : '#000000')} onChange={e => onChange(e.target.value)} />
-    <input type="text" value={text} placeholder={placeholder || 'Одоогийн'} onChange={e => typed(e.target.value)} onBlur={() => setText(value)} maxLength={7} aria-invalid={bad || undefined} title="#rrggbb, жишээ нь #22398a" />
+    <input type="text" value={text} placeholder={placeholder || 'Одоогийн'} onChange={e => typed(e.target.value)} onBlur={() => setText(value)} maxLength={7} aria-invalid={bad || undefined} title="#rrggbb, жишээ нь #1b3354" />
     {value && <button type="button" className="mna-btn small ghost" onClick={() => onChange('')} title="Анхны утга руу">↺</button>}
   </div></div>;
 }

@@ -55,14 +55,14 @@ export default function Dashboard() {
       </div>
       <svg className="mna-hello-art" viewBox="0 0 230 150" fill="none" aria-hidden="true">
         <circle cx="196" cy="28" r="18" fill="#38ad90" opacity=".18" />
-        <circle cx="26" cy="122" r="12" fill="#22398a" opacity=".12" />
+        <circle cx="26" cy="122" r="12" fill="#1b3354" opacity=".12" />
         <rect x="34" y="18" width="164" height="112" rx="14" fill="#fff" stroke="#d5dcef" />
-        <rect x="34" y="18" width="164" height="22" rx="14" fill="#22398a" />
-        <rect x="34" y="30" width="164" height="10" fill="#22398a" />
+        <rect x="34" y="18" width="164" height="22" rx="14" fill="#1b3354" />
+        <rect x="34" y="30" width="164" height="10" fill="#1b3354" />
         <circle cx="48" cy="29" r="3" fill="#fff" opacity=".7" /><circle cx="58" cy="29" r="3" fill="#fff" opacity=".5" /><circle cx="68" cy="29" r="3" fill="#fff" opacity=".35" />
         <rect x="48" y="52" width="62" height="44" rx="8" fill="#e3f4ee" />
         <path d="m54 88 14-16 10 10 8-7 18 13z" fill="#38ad90" opacity=".75" /><circle cx="96" cy="64" r="5" fill="#38ad90" opacity=".6" />
-        <rect x="122" y="54" width="62" height="7" rx="3.5" fill="#22398a" opacity=".85" />
+        <rect x="122" y="54" width="62" height="7" rx="3.5" fill="#1b3354" opacity=".85" />
         <rect x="122" y="68" width="50" height="5" rx="2.5" fill="#c9d2ea" /><rect x="122" y="79" width="56" height="5" rx="2.5" fill="#c9d2ea" /><rect x="122" y="90" width="38" height="5" rx="2.5" fill="#c9d2ea" />
         <rect x="48" y="106" width="44" height="12" rx="6" fill="#38ad90" />
         <rect x="160" y="96" width="52" height="40" rx="10" fill="#fff" stroke="#d5dcef" />
