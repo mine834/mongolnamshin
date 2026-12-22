@@ -20,18 +20,18 @@ const SECTION_LABEL: Record<SectionId, string> = {
   gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
   visa: 'Визийн материалын мэдээлэл', news: 'Мэдээ (Мэдээ хэсгээс автомат)',
 };
-const ITEM_NAME: Record<ListSection | 'facts', string> = { about: 'Гол чиглэл', services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', facts: 'Тоон мэдээлэл', visa: 'Визийн карт' };
-type Kind = ListSection | 'facts';
+type Kind = Exclude<ListSection, 'about'>;
+const ITEM_NAME: Record<Kind, string> = { services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', visa: 'Визийн карт' };
 const FIELDS: Record<Kind, ('icon' | 'image' | 'images' | 'title' | 'text' | 'note' | 'extra' | 'date' | 'tag' | 'doc' | 'active' | 'published')[]> = {
-  about: ['title'], services: ['icon', 'image', 'title', 'text'], extras: ['icon', 'image', 'title', 'text'],
+  services: ['icon', 'image', 'title', 'text'], extras: ['icon', 'image', 'title', 'text'],
   categories: ['icon', 'image', 'title', 'text', 'active'], process: ['icon', 'title', 'text'],
-  timeline: ['date', 'tag', 'title', 'text', 'image', 'doc'], gallery: ['image', 'title', 'tag'], faq: ['title', 'text'], facts: ['title', 'text'],
+  timeline: ['date', 'tag', 'title', 'text', 'image', 'doc'], gallery: ['image', 'title', 'tag'], faq: ['title', 'text'],
   visa: ['published', 'icon', 'title', 'tag', 'text', 'extra', 'note', 'images', 'date', 'doc'],
 };
 const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag' | 'note' | 'extra' | 'date' | 'doc' | 'active', string>>>> = {
   visa: { title: 'Гарчиг (визийн төрөл)', tag: 'Дэд гарчиг (заавал биш)', text: 'Материалын жагсаалт (мөр бүрт нэг материал)', extra: 'Нэмэлт тайлбар (заавал биш)', note: 'Анхаарах зүйлс (мөр бүрт нэг)', date: 'Сүүлд шинэчилсэн огноо (засахад автоматаар өнөөдрөөр)', doc: 'Эх сурвалж (ЭСЯ, KVAC зэрэг албан ёсны хуудасны холбоос)' },
   gallery: { title: 'Тайлбар (caption)', tag: 'Ангилал (жишээ: Дотоод орчин, Хоол)' }, faq: { title: 'Асуулт', text: 'Хариулт' },
-  facts: { title: 'Нэр (жишээ: Байгуулагдсан)', text: 'Утга (жишээ: 2014)' }, timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
+  timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
 };
 const ref = (id: CompanyId) => ({ route: COMPANY_ROUTE, lang: 'mn' as const, kind: 'text' as const, source: COMPANY + id });
 /** Parent company (Business Areas → MONGOL NAMSHIN LLC): only its hero heading settings are stored. */
@@ -152,9 +152,83 @@ function HeroSettings({ value, hasLogo, onChange }: { value: HeroStyle; hasLogo:
   </div>;
 }
 
-function ItemsEditor({ kind, items, lang, onChange, special }: { kind: Kind; items: Item[]; lang: CLang; onChange: (v: Item[]) => void;
-  /** Built-in cards (facts filled from the venue fields): own value editor, cannot be deleted. */
-  special?: (it: Item) => ReactNode }) {
+/** MN_COMPANY_ABOUT_FORM_V1: rebuilds a list from the lines typed in one box. An unchanged line keeps its item (and
+ *  its translations) wherever it moved to; a changed line keeps the item that followed the previous line. */
+function linesToItems(lines: string[], from: Item[], seed: string): Item[] {
+  const used = new Set<number>();
+  const exact = lines.map(l => { const k = from.findIndex((it, j) => !used.has(j) && it.title.mn.trim() === l); if (k >= 0) used.add(k); return k; });
+  let last = -1;
+  return lines.map((l, n) => {
+    let k = exact[n];
+    if (k < 0 && last + 1 < from.length && !used.has(last + 1)) { k = last + 1; used.add(k); }
+    if (k < 0) return { ...newItem(), id: `${seed}${n}`, title: { ...emptyTri(), mn: l } };
+    last = k;
+    return { ...from[k], title: { ...from[k].title, mn: l } };
+  });
+}
+
+/** Check-mark list in one text box, one entry per line. EN / KO translate the Mongolian lines one by one. */
+function LinesEditor({ items, lang, onChange }: { items: Item[]; lang: CLang; onChange: (v: Item[]) => void }) {
+  const [edit, setEdit] = useState<{ text: string; from: Item[]; seed: string } | null>(null);
+  const on = items.filter(i => i.visible), off = items.filter(i => !i.visible);
+  if (lang !== 'mn') return <div className="mna-field">{`Жагсаалт · ${lang.toUpperCase()}`}
+    {on.length === 0 ? <small>Эхлээд MN хэл дээр мөрүүдээ бичнэ үү.</small> : <div className="mna-ab-lines">
+      {on.map(it => <label key={it.id}><small>{it.title.mn || '—'}</small>
+        <input value={it.title[lang]} onChange={e => onChange(items.map(x => (x.id === it.id ? { ...x, title: { ...x.title, [lang]: e.target.value } } : x)))} /></label>)}
+    </div>}
+  </div>;
+  const text = edit ? edit.text : on.map(i => i.title.mn).join('\n');
+  return <><Field label="Жагсаалт · MN" hint="Мөр бүр сайт дээр ✓ тэмдэгтэй нэг мөр болно. Enter дарж мөр нэмнэ, мөрийг арилгавал хасагдана.">
+    <textarea rows={Math.max(4, text.split('\n').length + 1)} value={text}
+      onFocus={() => setEdit({ text, from: on, seed: `n${Date.now().toString(36)}` })} onBlur={() => setEdit(null)}
+      onChange={e => {
+        const cur = edit ?? { text, from: on, seed: `n${Date.now().toString(36)}` };
+        setEdit({ ...cur, text: e.target.value });
+        onChange([...linesToItems(e.target.value.split('\n').map(l => l.trim()).filter(Boolean), cur.from, cur.seed), ...off]);
+      }} />
+  </Field>
+  {off.length > 0 && <p className="mna-small mna-muted">Нуусан мөр: {off.map(i => i.title.mn).join(' · ')} <button type="button" className="mna-btn small ghost" onClick={() => onChange(items.map(i => ({ ...i, visible: true })))}>Харуулах</button></p>}</>;
+}
+
+/** Fact cards as one table: every name and value is open, nothing to unfold. Venue cards keep their value in c.venue. */
+function FactsTable({ c, lang, update }: { c: Company; lang: CLang; update: (p: Partial<Company>) => void }) {
+  const v = c.venue, facts = c.facts;
+  const set = (i: number, patch: Partial<Item>) => update({ facts: facts.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+  const venue = (patch: Partial<Company['venue']>) => update({ venue: { ...v, ...patch } });
+  const badMap = !!v.mapUrl && !validMapUrl(v.mapUrl);
+  return <div className="mna-field">{`Мэдээллийн картууд · ${lang.toUpperCase()}`}
+    <div className="mna-ab-facts">
+      <div className="mna-ab-fact is-head" aria-hidden="true"><span>Нэр</span><span>Утга</span></div>
+      {facts.map((it, i) => {
+        const builtIn = isVenueFact(it.id), name = it.title[lang] || it.title.mn || VENUE_FACT_LABEL[it.id] || '(нэргүй)';
+        const hint = 'Хоосон бол харагдахгүй';
+        return <div key={it.id} className={`mna-ab-fact${it.visible ? '' : ' is-off'}`}>
+          <input aria-label={`${i + 1}. Нэр`} value={it.title[lang]} placeholder={VENUE_FACT_LABEL[it.id] || 'Жишээ: Байгуулагдсан'} onChange={e => set(i, { title: { ...it.title, [lang]: e.target.value } })} />
+          <div className="mna-ab-fact-val">
+            {it.id === 'venue-capacity' ? <input aria-label={`${name}: утга`} inputMode="numeric" value={v.capacity} maxLength={15} placeholder={`Хүний тоо. ${hint}`} onChange={e => venue({ capacity: e.target.value.replace(/[^\d\s–—-]/g, '') })} />
+              : it.id === 'venue-hours' ? <input aria-label={`${name}: утга`} value={v.hours[lang]} placeholder={hint} onChange={e => venue({ hours: { ...v.hours, [lang]: e.target.value } })} />
+              : it.id === 'venue-location' ? <>
+                <input aria-label={`${name}: хаяг`} value={v.address[lang]} placeholder={`Хаяг. ${hint}`} onChange={e => venue({ address: { ...v.address, [lang]: e.target.value } })} />
+                <input aria-label={`${name}: Google Maps холбоос`} value={v.mapUrl} maxLength={300} placeholder="Google Maps холбоос" aria-invalid={badMap || undefined} onChange={e => venue({ mapUrl: e.target.value.trim() })} />
+                {badMap && <small>Google Maps холбоос (https://maps.app.goo.gl/… эсвэл https://www.google.com/maps/…) байх ёстой — хадгалахад хасагдана.</small>}
+              </> : <input aria-label={`${name}: утга`} value={it.text[lang]} placeholder="Жишээ: 2014" onChange={e => set(i, { text: { ...it.text, [lang]: e.target.value } })} />}
+          </div>
+          <div className="mna-ab-fact-tools">
+            <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => update({ facts: move(facts, i, -1) })}>{Icon.up}</button>
+            <button type="button" className="mna-btn small ghost" title="Доош" disabled={i === facts.length - 1} onClick={() => update({ facts: move(facts, i, 1) })}>{Icon.down}</button>
+            <button type="button" className="mna-btn small ghost" title={it.visible ? 'Нуух' : 'Харуулах'} onClick={() => set(i, { visible: !it.visible })}>{it.visible ? Icon.eye : Icon.eyeOff}</button>
+            {!builtIn && <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${name}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) update({ facts: facts.filter((_, k) => k !== i) }); }}>{Icon.trash}</button>}
+          </div>
+        </div>;
+      })}
+      <button type="button" className="mna-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => update({ facts: [...facts, newItem()] })}>{Icon.plus}Мөр нэмэх</button>
+    </div>
+  </div>;
+}
+
+function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[]; lang: CLang; onChange: (v: Item[]) => void }) {
+  // Only the long visa cards fold; every other list shows all its fields at once.
+  const folds = kind === 'visa';
   const [open, setOpen] = useState<string | null>(null);
   const f = FIELDS[kind];
   // Visa cards keep their “last updated” date current unless the editor sets it.
@@ -162,33 +236,28 @@ function ItemsEditor({ kind, items, lang, onChange, special }: { kind: Kind; ite
   return <div className="mna-stack" style={{ gap: 8 }}>
     {items.length === 0 && <p className="mna-small mna-muted">Одоогоор хоосон. Хоосон хэсэг сайт дээр харагдахгүй.</p>}
     {items.map((it, i) => {
-      const isOpen = open === it.id;
-      const builtIn = kind === 'facts' && isVenueFact(it.id);
-      const title = it.title[lang] || it.title.mn || (builtIn ? VENUE_FACT_LABEL[it.id] : '') || (it.image ? 'Зураг' : '(нэргүй)');
+      const isOpen = !folds || open === it.id;
+      const title = it.title[lang] || it.title.mn || (it.image ? 'Зураг' : '(нэргүй)');
+      const heading = <>{i + 1}. {it.date ? `${it.date} · ` : ''}{title}{!it.visible && <span className="mna-pill bad" style={{ marginLeft: 6 }}>нуусан</span>}{kind === 'visa' ? (it.published ? <span className="mna-pill ok" style={{ marginLeft: 6 }}>нийтэлсэн</span> : <span className="mna-pill warn" style={{ marginLeft: 6 }}>ноорог</span>) : it.active && <span className="mna-pill ok" style={{ marginLeft: 6 }}>идэвхтэй</span>}</>;
       return <div key={it.id} className="mna-card" style={{ padding: 10, opacity: it.visible ? 1 : .6 }}>
         <div className="mna-row" style={{ gap: 6, alignItems: 'center' }}>
-          <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : it.id)} aria-expanded={isOpen}>
-            {i + 1}. {it.date ? `${it.date} · ` : ''}{title}{!it.visible && <span className="mna-pill bad" style={{ marginLeft: 6 }}>нуусан</span>}{kind === 'visa' ? (it.published ? <span className="mna-pill ok" style={{ marginLeft: 6 }}>нийтэлсэн</span> : <span className="mna-pill warn" style={{ marginLeft: 6 }}>ноорог</span>) : it.active && <span className="mna-pill ok" style={{ marginLeft: 6 }}>идэвхтэй</span>}
-          </button>
+          {folds ? <button type="button" className="mna-linkbtn" style={{ flex: 1, textAlign: 'left', fontWeight: 600 }} onClick={() => setOpen(isOpen ? null : it.id)} aria-expanded={isOpen}>{heading}</button>
+            : <span style={{ flex: 1, fontWeight: 600 }}>{heading}</span>}
           <button type="button" className="mna-btn small ghost" title="Дээш" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}>{Icon.up}</button>
           <button type="button" className="mna-btn small ghost" title="Доош" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}>{Icon.down}</button>
           <button type="button" className="mna-btn small ghost" title={it.visible ? 'Нуух' : 'Харуулах'} onClick={() => set(i, { visible: !it.visible })}>{it.visible ? Icon.eye : Icon.eyeOff}</button>
-          {!builtIn && <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>}
+          <button type="button" className="mna-btn small ghost" title="Устгах" onClick={() => { if (window.confirm(`“${title}”-г устгах уу? (Нийтлэхээс өмнө “Цуцлах”-аар буцаана.)`)) onChange(items.filter((_, k) => k !== i)); }}>{Icon.trash}</button>
         </div>
-        {isOpen && builtIn && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
-          <TriField label="Картын гарчиг" value={it.title} lang={lang} onChange={v => set(i, { title: v })} hint={`Хоосон бол: “${VENUE_FACT_LABEL[it.id]}”`} />
-          {special?.(it)}
-        </div>}
-        {isOpen && !builtIn && <div className="mna-stack" style={{ gap: 10, marginTop: 10 }}>
+        {isOpen && <div className={`mna-stack${f.includes('image') ? ' mna-ab-item' : ''}`} style={{ gap: 10, marginTop: 10 }}>
           {f.includes('published') && <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={it.published} onChange={e => set(i, { published: e.target.checked })} />Нийтэлсэн — сайт дээр “Материал харах” идэвхжинэ (ноорог бол картанд “Мэдээлэл бэлтгэгдэж байна” гэж харагдана)</label>}
           {f.includes('date') && <Field label={FIELD_LABEL[kind]?.date || 'Он, огноо'} hint={kind === 'visa' ? undefined : 'Жишээ: 2014, 2015–2018, 2016 оноос'}><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
           {f.includes('title') && <TriField label={FIELD_LABEL[kind]?.title || 'Гарчиг'} value={it.title} lang={lang} onChange={v => set(i, { title: v })} />}
-          {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={it.text} lang={lang} area={kind !== 'facts'} onChange={v => set(i, { text: v })} />}
+          {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={it.text} lang={lang} area onChange={v => set(i, { text: v })} />}
           {f.includes('extra') && <TriField label={FIELD_LABEL[kind]?.extra || 'Нэмэлт тайлбар'} value={it.extra} lang={lang} area onChange={v => set(i, { extra: v })} />}
           {f.includes('note') && <TriField label={FIELD_LABEL[kind]?.note || 'Нэмэлт тайлбар'} value={it.note} lang={lang} area onChange={v => set(i, { note: v })} />}
           {f.includes('tag') && <TriField label={FIELD_LABEL[kind]?.tag || 'Шошго'} value={it.tag} lang={lang} onChange={v => set(i, { tag: v })} />}
           {f.includes('icon') && <Field label="Дүрс (icon)" hint="Зураг оруулбал дүрсний оронд зураг харагдана."><select value={it.icon} onChange={e => set(i, { icon: e.target.value as Item['icon'] })}><option value="">—</option>{ICONS.map(n => <option key={n} value={n}>{n}</option>)}</select></Field>}
-          {f.includes('image') && <ImageField label={kind === 'gallery' ? 'Зураг (бодит компанийн зураг)' : 'Зураг (заавал биш)'} value={it.image} onChange={v => set(i, { image: v })} />}
+          {f.includes('image') && <aside><ImageField label={kind === 'gallery' ? 'Зураг (бодит компанийн зураг)' : 'Зураг (заавал биш)'} value={it.image} onChange={v => set(i, { image: v })} /></aside>}
           {f.includes('images') && <ImagesField label="Зургууд (бүх хэлэнд ижил)" value={it.images} onChange={v => set(i, { images: v })} hint="Материалын жагсаалтын зураг гэх мэт. Сайт дээр тайрахгүй, бүтнээр нь харуулна. Текст, зураг аль нэгийг эсвэл хоёуланг нь оруулж болно." />}
           {f.includes('doc') && <Field label={FIELD_LABEL[kind]?.doc || 'Холбогдох баримт (заавал биш)'} hint="https://… эсвэл /… холбоос"><input value={it.doc} onChange={e => set(i, { doc: e.target.value.trim() })} /></Field>}
           {f.includes('active') && <label className="mna-row mna-small"><input type="checkbox" checked={it.active} onChange={e => set(i, { active: e.target.checked })} />{FIELD_LABEL[kind]?.active || 'Одоо бүртгэж буй (бодит аялал байгаа үед л идэвхжүүлнэ)'}</label>}
@@ -264,23 +333,19 @@ export default function CompaniesAdmin() {
       {/* Only EZ-VISA can claim an official visa status, so only its page carries this warning. */}
       {id === 'ezvisa' && <Notice kind="warn">Албан ёсны томилгооны баримт эсвэл албан ёсны эх сурвалжаар (ж: visaforkorea.mn → Албан ёсны төлөөлөн гүйцэтгэх байгууллагууд) хүчинтэй эсэхийг шалгасны дараа л асаана уу. Асаахаас өмнө “Түгээмэл асуулт” хэсгийн “Та нар элчин сайдын яамны төлөөлөгч мөн үү? — Үгүй” гэсэн хариултыг шинэчилнэ үү, эс бөгөөс хоорондоо зөрнө.</Notice>}
       <TriField label="Статусын бичвэр" value={c.status.text} lang={lang} area onChange={v => update({ status: { ...c.status, text: v } })} />
-      <div className="mna-sep" />
-      <h3>Танилцуулгын хэсэг</h3>
-      <TriField label="Танилцуулга бичвэр" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} hint="Хоосон мөрөөр тусгаарласан хэсэг тусдаа догол мөр болно." />
-      <ImageField label="Танилцуулгын зураг" value={c.aboutImage} onChange={v => update({ aboutImage: v })} />
-      <TriField label="Анхааруулга / тайлбар" value={c.notice} lang={lang} area onChange={v => update({ notice: v })} hint="Хоосон бол харагдахгүй." />
-      <h3 style={{ marginTop: 6 }}>Мэдээллийн картууд</h3>
-      <p className="mna-small mna-muted">Картын гарчиг, утга, харуулах/нуух (нүд), дарааллыг (сум) энд засна. Хүчин чадал, ажиллах цаг, байршил нь утгаа оруулсан үед л харагдана.</p>
-      <ItemsEditor kind="facts" items={c.facts} lang={lang} onChange={v => update({ facts: v })} special={it => {
-        const v = c.venue;
-        if (it.id === 'venue-capacity') return <Field label="Утга (хүн)" hint="Жишээ: 60 эсвэл 50–60. Хоосон бол карт харагдахгүй."><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>;
-        if (it.id === 'venue-hours') return <TriField label="Утга (цагийн хуваарь)" value={v.hours} lang={lang} onChange={t => update({ venue: { ...v, hours: t } })} hint="Хоосон бол карт харагдахгүй." />;
-        return <>
-          <TriField label="Хаяг" value={v.address} lang={lang} onChange={t => update({ venue: { ...v, address: t } })} />
-          <Field label="Google Maps холбоос" hint={v.mapUrl && !validMapUrl(v.mapUrl) ? 'Google Maps холбоос (https://maps.app.goo.gl/… эсвэл https://www.google.com/maps/…) байх ёстой — хадгалахад хасагдана.' : 'Хаяг, холбоос хоёул хоосон бол карт харагдахгүй.'}><input value={v.mapUrl} maxLength={300} onChange={e => update({ venue: { ...v, mapUrl: e.target.value.trim() } })} /></Field>
-        </>;
-      }} />
     </>;
+  // MN_COMPANY_ABOUT_FORM_V1: everything the “about” block shows on the site, in site order, picture on the right.
+  const renderAbout = (section: Section) => <div className="mna-ab">
+    <div className="mna-stack" style={{ gap: 18 }}>
+      <TriField label="Гарчиг" value={section.title} lang={lang} onChange={t => setSection('about', { title: t })} />
+      {Object.values(section.intro).some(Boolean) && <TriField label="Гарчгийн доорх тайлбар" value={section.intro} lang={lang} onChange={t => setSection('about', { intro: t })} />}
+      <TriField label="Тайлбар" value={c.aboutText} lang={lang} area onChange={v => update({ aboutText: v })} hint="Хоосон мөр үлдээвэл шинэ догол мөр эхэлнэ." />
+      <LinesEditor key={id} items={c.items.about} lang={lang} onChange={v => update({ items: { ...c.items, about: v } })} />
+      <FactsTable c={c} lang={lang} update={update} />
+      <TriField label="Анхааруулга (заавал биш)" value={c.notice} lang={lang} onChange={v => update({ notice: v })} hint="Хоосон бол харагдахгүй." />
+    </div>
+    <aside><ImageField label="Танилцуулгын зураг" value={c.aboutImage} onChange={v => update({ aboutImage: v })} /></aside>
+  </div>;
   const renderSection = (section: Section) => {
     const sIndex = listed.indexOf(section);
     const moveSection = (d: -1 | 1) => {
@@ -290,7 +355,7 @@ export default function CompaniesAdmin() {
       const next = [...c.sections]; [next[i], next[j]] = [next[j], next[i]];
       update({ sections: next });
     };
-    const list = (LIST_SECTIONS as readonly string[]).includes(section.id) ? section.id as ListSection : null;
+    const list = section.id !== 'about' && (LIST_SECTIONS as readonly string[]).includes(section.id) ? section.id as Kind : null;
     const v = c.venue, so = c.social;
     const socialWarn = (k: 'facebook' | 'instagram') => (so[k] && !validSocialUrl(k, so[k]) ? `${k === 'facebook' ? 'facebook.com' : 'instagram.com'} хаяг байх ёстой — хадгалахад хасагдана.` : undefined);
     return <>
@@ -302,9 +367,10 @@ export default function CompaniesAdmin() {
         </div>
       </div>
       <label className="mna-row mna-small"><input type="checkbox" checked={section.visible} onChange={e => setSection(section.id, { visible: e.target.checked })} />Сайт дээр харуулах</label>
-      <TriField label="Хэсгийн гарчиг" value={section.title} lang={lang} onChange={t => setSection(section.id, { title: t })} />
-      <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
-      {section.id === 'about' && <Notice kind="info">Танилцуулгын бичвэр, зураг, тоон мэдээллийг “Hero ба үндсэн мэдээлэл”-ээс засна.</Notice>}
+      {section.id === 'about' ? renderAbout(section) : <>
+        <TriField label="Хэсгийн гарчиг" value={section.title} lang={lang} onChange={t => setSection(section.id, { title: t })} />
+        <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
+      </>}
       {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
       {section.id === 'news' && <Notice kind="info">Энэ компанид холбогдсон, нийтлэгдсэн мэдээ “Мэдээ” цэснээс (Холбогдох компани талбараар) автоматаар харагдана. Мэдээгүй үед хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Карт бүрийг нээж текст ба/эсвэл зураг оруулаад, ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “Нийтэлсэн”-ийг сонгоно. Ноорог эсвэл хоосон карт сайт дээр “Мэдээлэл бэлтгэгдэж байна” гэж харагдах бөгөөд цонх нээгдэхгүй. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
@@ -317,7 +383,7 @@ export default function CompaniesAdmin() {
       </>}
       {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
-        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана (гарчиг, дараалал, нуухыг “Hero ба үндсэн мэдээлэл → Мэдээллийн картууд”-аас).</Notice>
+        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана (гарчиг, дараалал, нуухыг “Танилцуулга → Мэдээллийн картууд”-аас).</Notice>
         <div className="mna-grid mna-grid-2">
           <Field label="Хүлээн авах хүчин чадал (хүн)" hint="Жишээ: 60 эсвэл 50–60"><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>
           <Field label="Хаалттай арга хэмжээ (хүн)"><input inputMode="numeric" value={v.privateCapacity} onChange={e => update({ venue: { ...v, privateCapacity: e.target.value.replace(/\D/g, '') } })} /></Field>
@@ -367,7 +433,7 @@ export default function CompaniesAdmin() {
           ? card('group', 'Гарчгийн байрлал, хэмжээ', null, renderGroup(), false, true)
           : <>
             {card('basic', 'Hero ба үндсэн мэдээлэл', <>Бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</>, renderBasic(), false, true)}
-            {listed.map(sec => card(sec.id, SECTION_LABEL[sec.id] + (sec.id in counts ? ` (${counts[sec.id]})` : ''), null, renderSection(sec), !sec.visible))}
+            {listed.map(sec => card(sec.id, SECTION_LABEL[sec.id] + (sec.id !== 'about' && sec.id in counts ? ` (${counts[sec.id]})` : ''), null, renderSection(sec), !sec.visible))}
           </>}
         {draft.rows && <div className="mna-pf-save">
           <span className="mna-small mna-muted">Өөрчлөлт бүр эхлээд ноорог болно. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
