@@ -353,7 +353,7 @@ export function validateChange(input: unknown): { ok: true; change: Change } | {
   const base = { route: c.route, lang: c.lang, kind: c.kind, source: c.source } as const;
   if (c.value === null) return { ok: true, change: { ...base, value: null } };
   // The history timeline keeps every entry's MN/EN/KO text in one record, so it may be longer.
-  if (typeof c.value !== 'string' || c.value.length > (c.source === HISTORY ? 200000 : 30000)) return { ok: false, error: 'Утга хэт урт эсвэл буруу.' };
+  if (typeof c.value !== 'string' || c.value.length > (c.source === HISTORY ? 200000 : c.source.startsWith(COMPANY) ? 100000 : 30000)) return { ok: false, error: 'Утга хэт урт эсвэл буруу.' };
   let value = c.value;
   const src = c.source;
   if (c.kind === 'format') {

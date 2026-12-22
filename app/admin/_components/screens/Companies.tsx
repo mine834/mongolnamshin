@@ -3,7 +3,7 @@
 // Same layout, draft/publish flow and preview as the page editor; one CMS record per company (lib/company-content.ts).
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, GROUP_HERO, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, readGroupHero, validMapUrl,
+  COMPANY, COMPANY_DEFAULTS, COMPANY_IDS, COMPANY_ROUTE, GROUP_HERO, HERO_AUTO, HERO_LIMITS, ICONS, LIST_SECTIONS, MAX_ITEM_IMAGES, companyPath, isVenueFact, readCompany, readGroupHero, validMapUrl, visaText,
   type CLang, type Company, type CompanyId, type HeroStyle, type Item, type ListSection, type Section, type SectionId, type Tri,
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
@@ -22,14 +22,14 @@ const SECTION_LABEL: Record<SectionId, string> = {
 };
 type Kind = Exclude<ListSection, 'about'>;
 const ITEM_NAME: Record<Kind, string> = { services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', visa: 'Визийн карт' };
-const FIELDS: Record<Kind, ('icon' | 'image' | 'images' | 'title' | 'text' | 'note' | 'extra' | 'date' | 'tag' | 'doc' | 'active' | 'published')[]> = {
+const FIELDS: Record<Kind, ('icon' | 'image' | 'images' | 'title' | 'text' | 'date' | 'tag' | 'doc' | 'active' | 'published')[]> = {
   services: ['icon', 'image', 'title', 'text'], extras: ['icon', 'image', 'title', 'text'],
   categories: ['icon', 'image', 'title', 'text', 'active'], process: ['icon', 'title', 'text'],
   timeline: ['date', 'tag', 'title', 'text', 'image', 'doc'], gallery: ['image', 'title', 'tag'], faq: ['title', 'text'],
-  visa: ['published', 'icon', 'title', 'tag', 'text', 'extra', 'note', 'images', 'date', 'doc'],
+  visa: ['published', 'icon', 'title', 'tag', 'text', 'images', 'date', 'doc'],
 };
-const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag' | 'note' | 'extra' | 'date' | 'doc' | 'active', string>>>> = {
-  visa: { title: 'Гарчиг (визийн төрөл)', tag: 'Дэд гарчиг (заавал биш)', text: 'Материалын жагсаалт (мөр бүрт нэг материал)', extra: 'Нэмэлт тайлбар (заавал биш)', note: 'Анхаарах зүйлс (мөр бүрт нэг)', date: 'Сүүлд шинэчилсэн огноо (засахад автоматаар өнөөдрөөр)', doc: 'Эх сурвалж (ЭСЯ, KVAC зэрэг албан ёсны хуудасны холбоос)' },
+const FIELD_LABEL: Partial<Record<Kind, Partial<Record<'title' | 'text' | 'tag' | 'date' | 'doc' | 'active', string>>>> = {
+  visa: { title: 'Гарчиг (визийн төрөл)', tag: 'Дэд гарчиг (заавал биш)', text: 'Материалын мэдээлэл', date: 'Сүүлд шинэчилсэн огноо', doc: 'Эх сурвалж (ЭСЯ, KVAC зэрэг албан ёсны хуудасны холбоос)' },
   gallery: { title: 'Тайлбар (caption)', tag: 'Ангилал (жишээ: Дотоод орчин, Хоол)' }, faq: { title: 'Асуулт', text: 'Хариулт' },
   timeline: { tag: 'Шошго (жишээ: Түүхэн үйл ажиллагаа)' },
 };
@@ -45,11 +45,11 @@ const unusedSection = (cid: CompanyId, s: Section) => !s.visible && COMPANY_DEFA
 export const move = <T,>(list: T[], i: number, d: -1 | 1) => { const j = i + d; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; };
 const missing = (v: Tri) => (['mn', 'en', 'ko'] as CLang[]).filter(l => !v[l].trim()).map(l => l.toUpperCase());
 
-export function TriField({ label, value, lang, onChange, area, hint }: { label: string; value: Tri; lang: CLang; onChange: (v: Tri) => void; area?: boolean; hint?: string }) {
+export function TriField({ label, value, lang, onChange, area, rows = 4, hint }: { label: string; value: Tri; lang: CLang; onChange: (v: Tri) => void; area?: boolean; rows?: number; hint?: string }) {
   const empty = missing(value);
   const h = [hint, value.mn && empty.length && empty.length < 3 ? `Орчуулга дутуу: ${empty.join(', ')}` : ''].filter(Boolean).join(' · ');
   return <Field label={`${label} · ${lang.toUpperCase()}`} hint={h || undefined}>
-    {area ? <textarea rows={4} value={value[lang]} onChange={e => onChange({ ...value, [lang]: e.target.value })} />
+    {area ? <textarea rows={rows} value={value[lang]} onChange={e => onChange({ ...value, [lang]: e.target.value })} />
       : <input value={value[lang]} onChange={e => onChange({ ...value, [lang]: e.target.value })} />}
   </Field>;
 }
@@ -252,9 +252,7 @@ function ItemsEditor({ kind, items, lang, onChange }: { kind: Kind; items: Item[
           {f.includes('published') && <label className="mna-row mna-small" style={{ fontWeight: 600 }}><input type="checkbox" checked={it.published} onChange={e => set(i, { published: e.target.checked })} />Нийтэлсэн — сайт дээр “Материал харах” идэвхжинэ (ноорог бол картанд “Мэдээлэл бэлтгэгдэж байна” гэж харагдана)</label>}
           {f.includes('date') && <Field label={FIELD_LABEL[kind]?.date || 'Он, огноо'} hint={kind === 'visa' ? undefined : 'Жишээ: 2014, 2015–2018, 2016 оноос'}><input value={it.date} maxLength={40} onChange={e => set(i, { date: e.target.value })} /></Field>}
           {f.includes('title') && <TriField label={FIELD_LABEL[kind]?.title || 'Гарчиг'} value={it.title} lang={lang} onChange={v => set(i, { title: v })} />}
-          {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={it.text} lang={lang} area onChange={v => set(i, { text: v })} />}
-          {f.includes('extra') && <TriField label={FIELD_LABEL[kind]?.extra || 'Нэмэлт тайлбар'} value={it.extra} lang={lang} area onChange={v => set(i, { extra: v })} />}
-          {f.includes('note') && <TriField label={FIELD_LABEL[kind]?.note || 'Нэмэлт тайлбар'} value={it.note} lang={lang} area onChange={v => set(i, { note: v })} />}
+          {f.includes('text') && <TriField label={FIELD_LABEL[kind]?.text || 'Тайлбар'} value={kind === 'visa' ? visaText(it) : it.text} lang={lang} area rows={kind === 'visa' ? 14 : undefined} onChange={v => set(i, kind === 'visa' ? { text: v, extra: emptyTri(), note: emptyTri() } : { text: v })} />}
           {f.includes('tag') && <TriField label={FIELD_LABEL[kind]?.tag || 'Шошго'} value={it.tag} lang={lang} onChange={v => set(i, { tag: v })} />}
           {f.includes('icon') && <Field label="Дүрс (icon)" hint="Зураг оруулбал дүрсний оронд зураг харагдана."><select value={it.icon} onChange={e => set(i, { icon: e.target.value as Item['icon'] })}><option value="">—</option>{ICONS.map(n => <option key={n} value={n}>{n}</option>)}</select></Field>}
           {f.includes('image') && <aside><ImageField label={kind === 'gallery' ? 'Зураг (бодит компанийн зураг)' : 'Зураг (заавал биш)'} value={it.image} onChange={v => set(i, { image: v })} /></aside>}

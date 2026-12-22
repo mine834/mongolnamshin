@@ -212,7 +212,7 @@ html body .nm-site .mnc .mnc-news-card h3{margin:0;font-size:18px;line-height:1.
 .mnc-visa-card.is-pending{cursor:default}
 .mnc-visa-card.is-pending:hover{transform:none;box-shadow:none}
 .mnc-dialog-sub{margin:6px 0 0;color:var(--muted);line-height:1.5}
-.mnc-dialog-extra{margin:16px 0 0;line-height:1.65;white-space:pre-line}
+.mnc-dialog-extra{margin:16px 0 0;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .mnc-shots{margin:18px 0 4px}
 .mnc-shot{position:relative;display:grid;place-items:center;border-radius:14px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
 .mnc-shot img{display:block;width:100%;height:auto;max-height:min(62vh,560px);object-fit:contain}
@@ -234,10 +234,6 @@ html body .nm-site .mnc .mnc-dialog h3{margin:0;font-size:clamp(19px,2vw,22px);l
 html body .nm-site .mnc .mnc-dialog h4{margin:20px 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)!important}
 .mnc-dialog-close{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}
 .mnc-dialog-close:hover{background:var(--soft)}
-.mnc-visa-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-.mnc-visa-list li{position:relative;padding-left:22px;line-height:1.55}
-.mnc-visa-list li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.mnc-visa-list.is-notes li::before{border-radius:2px;background:var(--navy)}
 .mnc-dialog-meta{display:grid;gap:8px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .mnc-dialog-meta div{display:flex;flex-wrap:wrap;gap:4px 12px}
 .mnc-dialog-meta dt{min-width:130px;font-size:13.5px;font-weight:700;color:var(--muted)}
@@ -304,3 +300,11 @@ html body .nm-site .mnc .mnc-status-lead{font-weight:700;color:var(--navy)}
 /* MN_COMPANY_ABOUT_SPLIT_V1 */
 .mnc-about>div:first-child>.mnc-facts{margin-top:clamp(22px,2.6vw,32px)}
 .mnc-facts.is-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* MN_COMPANY_ABOUT_TALL_IMAGE_V1: the picture runs the full height of the text column beside it (cropped to fit, never
+   stretching the row). Without a picture the fact cards take its place on the right. */
+@media (min-width:821px){
+  .mnc-about:not(.no-image){align-items:stretch}
+  .mnc-about:not(.no-image) .mnc-about-media{position:relative;aspect-ratio:auto;height:100%;min-height:clamp(300px,30vw,420px)}
+  .mnc-about:not(.no-image) .mnc-about-media img{position:absolute;inset:0}
+}

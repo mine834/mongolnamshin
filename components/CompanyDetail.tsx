@@ -8,7 +8,7 @@ import { useCmsData } from './MnCmsRender';
 import { useLayoutOffset } from './MnDesignStyle';
 import { Shell, useLang, type Lang } from './site';
 import {
-  COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate,
+  COMPANY, COMPANY_ROUTE, COMPANY_IDS, companyPath, readCompany, tourStartDate, visaText,
   type Company, type CompanyId, type HeroStyle, type IconName, type Item, type Section, type Tri,
 } from '../lib/company-content';
 import bundledTours from '../data/tours.json';
@@ -56,13 +56,11 @@ const UI = {
   allNews: { mn: 'Бүх мэдээ', en: 'All news', ko: '전체 소식' },
   close: { mn: 'Хаах', en: 'Close', ko: '닫기' },
   visaOpen: { mn: 'Материал харах', en: 'View checklist', ko: '서류 보기' },
-  visaDocs: { mn: 'Бүрдүүлэх материал', en: 'Required documents', ko: '준비 서류' },
   visaPending: { mn: 'Мэдээлэл бэлтгэгдэж байна', en: 'Information in preparation', ko: '안내 준비 중' },
   visaPrev: { mn: 'Өмнөх зураг', en: 'Previous image', ko: '이전 이미지' },
   visaNext: { mn: 'Дараагийн зураг', en: 'Next image', ko: '다음 이미지' },
   visaFull: { mn: 'Бүтэн хэмжээгээр үзэх', en: 'View full size', ko: '원본 크기로 보기' },
   visaImage: { mn: 'зураг', en: 'image', ko: '이미지' },
-  visaNotes: { mn: 'Анхаарах зүйлс', en: 'Points to note', ko: '유의사항' },
   visaUpdated: { mn: 'Сүүлд шинэчилсэн', en: 'Last updated', ko: '최종 업데이트' },
   visaSource: { mn: 'Эх сурвалж', en: 'Source', ko: '출처' },
   visaCheck: { mn: 'Шаардлага өөрчлөгдөж болно. Мэдүүлэхээс өмнө Солонгосын ЭСЯ / KVAC-ийн албан ёсны мэдээллээр баталгаажуулна уу.', en: 'Requirements can change. Confirm with the official Korean Embassy / KVAC information before applying.', ko: '요건은 변경될 수 있습니다. 신청 전 주몽골 대한민국 대사관 / KVAC 공식 안내를 확인해 주세요.' },
@@ -168,13 +166,12 @@ function CompanyNews({ s, lang, company }: { s: Section; lang: Lang; company: Ne
   </Block>;
 }
 
-const lines = (v: string) => v.split('\n').map(x => x.replace(/^\s*[-•*·]\s*/, '').trim()).filter(Boolean);
 /** Text split at blank lines into paragraphs (a single line break stays inside its paragraph). */
 const paragraphs = (v: string) => v.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
 
 /** EZ-VISA “visa information” cards; a card opens its checklist in a dialog. */
 /** A card opens only when its material is published and has something to show in this language (text or photos). */
-const visaReady = (i: Item, lang: Lang) => i.published && (i.images.length > 0 || [i.tag, i.text, i.extra, i.note].some(v => L(lang, v).trim()));
+const visaReady = (i: Item, lang: Lang) => i.published && (i.images.length > 0 || [i.tag, visaText(i)].some(v => L(lang, v).trim()));
 
 function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; list: Item[] }) {
   const [open, setOpen] = useState<Item | null>(null);
@@ -184,9 +181,7 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
   const close = () => { ref.current?.close(); };
   const phone = c.social.phone || c.venue.phone;
   const consult = c.social.inquiry || '#mnc-contact';
-  const docs = open ? lines(L(lang, open.text)) : [];
-  const notes = open ? lines(L(lang, open.note)) : [];
-  const extra = open ? L(lang, open.extra).trim() : '';
+  const body = open ? L(lang, visaText(open)).trim() : '';
   const sub = open ? L(lang, open.tag).trim() : '';
   const imgs = open?.images || [];
   const n = imgs.length;
@@ -230,9 +225,8 @@ function VisaCards({ s, lang, c, list }: { s: Section; lang: Lang; c: Company; l
             <img src={x} alt="" />
           </button>)}</div>}
         </figure>}
-        {docs.length > 0 && <><h4>{u(lang, 'visaDocs')}</h4><ul className="mnc-visa-list">{docs.map((d, k) => <li key={k}>{d}</li>)}</ul></>}
-        {extra && <p className="mnc-dialog-extra">{extra}</p>}
-        {notes.length > 0 && <><h4>{u(lang, 'visaNotes')}</h4><ul className="mnc-visa-list is-notes">{notes.map((d, k) => <li key={k}>{d}</li>)}</ul></>}
+        {/* Shown as typed: line breaks and blank lines are kept. */}
+        {body && <p className="mnc-dialog-extra">{body}</p>}
         <dl className="mnc-dialog-meta">
           {open.date && <div><dt>{u(lang, 'visaUpdated')}</dt><dd>{open.date}</dd></div>}
           {open.doc && <div><dt>{u(lang, 'visaSource')}</dt><dd><a href={open.doc} target={open.doc.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{open.doc.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></dd></div>}

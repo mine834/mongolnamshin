@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import { CmsSubtree, CmsTree, useCmsData } from "../../components/MnCmsRender";
 import { Shell, useLang, pick, type Lang } from "../../components/site";
 import { PageHero } from "../../components/mn-ui";
-import { useSiteSettings } from "../../components/MnDesignStyle";
 import { CompanyView, CIcon, useCompany } from "../../components/CompanyDetail";
 
 import { COMPANY, COMPANY_ROUTE, GROUP_COMPANY, GROUP_HERO, companyPath, readGroupHero, type Company, type CompanyId } from "../../lib/company-content";
@@ -39,14 +38,12 @@ const L = (lang: Lang, v: { mn: string; en: string; ko: string }) => v[lang] || 
 function useCompanies(lang: Lang): Record<FilterId, Company> {
   const ogct = useCompany("ogct"), balida = useCompany("balida"), visa = useCompany("ezvisa"), travel = useCompany("gmt");
   // Parent company name per language (same wording as the OGCT "Parent company" fact).
-  // Its social links are the group's own (Admin → Сайтын тохиргоо); phone and e-mail stay in the footer only.
-  const site = useSiteSettings();
+  // The group's phone, e-mail and social links are in the footer only.
   // Its hero heading settings (title size, horizontal position) are edited in Admin → Компаниуд → Монгол Намшин ХХК.
   const cms = useCmsData();
   const heroRaw = (cms.mn || []).filter(r => r.route === COMPANY_ROUTE && r.kind === "text" && r.source === COMPANY + GROUP_HERO)
     .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""))[0]?.value;
-  const company = { ...GROUP_COMPANY, hero: readGroupHero(heroRaw), name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사"),
-    social: { ...GROUP_COMPANY.social, facebook: site.facebook, instagram: site.instagram } };
+  const company = { ...GROUP_COMPANY, hero: readGroupHero(heroRaw), name: pick(lang, GROUP_COMPANY.name, "Mongol Namshin LLC", "몽골남신 유한회사") };
   return { company, ogct, balida, visa, travel };
 }
 /** Where a filter's company lives: its own page, or (parent company) this overview filtered to it. */

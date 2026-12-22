@@ -24,6 +24,12 @@ export type Item = { id: string; visible: boolean; title: Tri; text: Tri; image:
   /** Visa cards: extra explanation, ordered photos (shared by all languages) and whether the card's material is public. */
   extra: Tri; images: string[]; published: boolean };
 export const MAX_ITEM_IMAGES = 12;
+/** MN_VISA_ONE_TEXT_V1: a visa card has one free text. Older records split it in three (list, extra, points to note);
+ *  those are read as one, in that order, and saved back into `text` on the next edit. */
+export const visaText = (i: Item): Tri => {
+  const join = (l: CLang) => [i.text[l], i.extra[l], i.note[l]].filter(x => x.trim()).join('\n\n');
+  return { mn: join('mn'), en: join('en'), ko: join('ko') };
+};
 export const SECTION_IDS = ['about', 'venue', 'services', 'categories', 'tours', 'extras', 'process', 'timeline', 'gallery', 'faq', 'contact', 'visa', 'news'] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 /** Sections that hold an editable list of items. */
@@ -409,7 +415,7 @@ function sanitizeItem(v: unknown, i: number, seen: Set<string>): Item {
   while (seen.has(id)) id = `${id}-x`;
   seen.add(id);
   return {
-    id, visible: o.visible !== false, title: tri(o.title, 200), text: tri(o.text, 2000), image: img(o.image),
+    id, visible: o.visible !== false, title: tri(o.title, 200), text: tri(o.text, 6000), image: img(o.image),
     date: str(o.date, 40), doc: href(o.doc), tag: tri(o.tag, 200),
     icon: (ICONS as readonly string[]).includes(o.icon as string) ? o.icon as IconName : '', active: o.active === true, note: tri(o.note, 2000),
     extra: tri(o.extra, 2000), images: Array.isArray(o.images) ? o.images.filter(isSafeImage).slice(0, MAX_ITEM_IMAGES) : [], published: o.published === true,
