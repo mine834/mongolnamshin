@@ -8,7 +8,7 @@ import {
 } from '../../../../lib/company-content';
 import { validSocialUrl } from '../../../../lib/cms-shared';
 import { HistoryDialog, PublishBar, useCmsDraft } from '../cms';
-import { OPEN_PAGE_EVENT, PAGE_SHOWN_EVENT } from '../AdminShell';
+import { OPEN_PAGE_EVENT, PAGE_PARTS_EVENT, PAGE_SHOWN_EVENT, type PageParts } from '../AdminShell';
 import { MediaPicker } from '../MediaPicker';
 import { DropUpload } from '../PageEditor';
 import { Field, Icon, LangTabs, Notice, Spinner } from '../ui';
@@ -18,7 +18,7 @@ const SECTION_LABEL: Record<SectionId, string> = {
   about: 'Танилцуулга', venue: 'Байршил, багтаамж, цаг', services: 'Үйлчилгээний картууд', categories: 'Аяллын төрлүүд',
   tours: 'Одоогийн аяллууд (автомат)', extras: 'Нэмэлт үйлчилгээ', process: 'Үйлчилгээний алхам', timeline: 'Түүх / timeline',
   gallery: 'Зургийн цомог', faq: 'Түгээмэл асуулт (FAQ)', contact: 'Холбоо барих, сошиал',
-  visa: 'Визийн материалын мэдээлэл', news: 'Мэдээ (Мэдээ хэсгээс автомат)',
+  visa: 'Визийн материалын мэдээлэл', news: 'Мэдээ (автомат)',
 };
 type Kind = Exclude<ListSection, 'about'>;
 const ITEM_NAME: Record<Kind, string> = { services: 'Үйлчилгээ', categories: 'Ангилал', extras: 'Үйлчилгээ', process: 'Алхам', timeline: 'Үйл явдал', gallery: 'Зураг', faq: 'Асуулт', visa: 'Визийн карт' };
@@ -276,21 +276,19 @@ export default function CompaniesAdmin() {
   // The parent company entry edits only its hero heading (it has no CMS company record of its own).
   const [group, setGroup] = useState(wanted === 'group');
   const shown = group ? 'group' : id;
+  // MN_COMPANY_SIDEBAR_PARTS_V1: one part of the company page at a time, chosen in the sidebar (?section=about …).
+  const [part, setPart] = useState(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('section') || '') || 'basic');
   useEffect(() => {
     const on = (e: Event) => {
-      const k = String((e as CustomEvent).detail || '');
+      const [k, sub] = String((e as CustomEvent).detail || '').split('/');
       if (k === 'group') setGroup(true);
       else if ((COMPANY_IDS as readonly string[]).includes(k)) { setGroup(false); setId(k as CompanyId); }
+      else return;
+      setPart(sub || 'basic');
     };
     window.addEventListener(OPEN_PAGE_EVENT, on);
     return () => window.removeEventListener(OPEN_PAGE_EVENT, on);
   }, []);
-  useEffect(() => {
-    const u = new URL(window.location.href);
-    if (u.searchParams.get('company') !== shown) { u.searchParams.set('company', shown); window.history.replaceState(window.history.state, '', u); }
-    window.dispatchEvent(new CustomEvent(PAGE_SHOWN_EVENT, { detail: shown }));
-    document.querySelector('.mna-pf-body')?.scrollTo({ top: 0 });
-  }, [shown]);
   const [lang, setLang] = useState<CLang>('mn');
   const [history, setHistory] = useState(false);
   // Raw form values while typing (the server trims and validates on save); reset when the draft reloads.
@@ -305,6 +303,22 @@ export default function CompaniesAdmin() {
   };
   const setSection = (sid: SectionId, patch: Partial<Section>) => update({ sections: c.sections.map(s => (s.id === sid ? { ...s, ...patch } : s)) });
   const listed = c.sections.filter(s => !unusedSection(id, s));
+  const openPart = group ? 'group' : listed.some(s => s.id === part) ? part : 'basic';
+  const partsJson = JSON.stringify(group ? [] : [{ key: 'basic', label: 'Hero ба үндсэн мэдээлэл', hidden: false }, ...listed.map(s => ({ key: s.id as string, label: SECTION_LABEL[s.id], hidden: !s.visible }))]);
+  // Until the saved record has loaded, an unlisted ?section= is left alone.
+  const ready = !!draft.rows;
+  useEffect(() => {
+    if (!ready) return;
+    const u = new URL(window.location.href);
+    u.searchParams.set('company', shown);
+    if (openPart === 'basic' || openPart === 'group') u.searchParams.delete('section'); else u.searchParams.set('section', openPart);
+    if (u.href !== window.location.href) window.history.replaceState(window.history.state, '', u);
+    document.querySelector('.mna-pf-body')?.scrollTo({ top: 0 });
+  }, [shown, openPart, ready]);
+  useEffect(() => { window.dispatchEvent(new CustomEvent(PAGE_SHOWN_EVENT, { detail: shown })); }, [shown]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent<PageParts>(PAGE_PARTS_EVENT, { detail: { page: shown, open: openPart, parts: JSON.parse(partsJson) } }));
+  }, [shown, openPart, partsJson]);
   const counts: Record<string, number> = Object.fromEntries(LIST_SECTIONS.map(k => [k, c.items[k].filter(i => i.visible).length]));
 
   const groupHero = readGroupHero(draft.value(GROUP_REF));
@@ -312,7 +326,6 @@ export default function CompaniesAdmin() {
   const path = group ? GROUP_PATH : companyPath(id);
 
   const renderGroup = () => <>
-      <Notice kind="info">“Үйл ажиллагаа” хуудасны “MONGOL NAMSHIN LLC” шүүлтүүрээр харагдах хэсгийн гарчиг. MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Бичвэрийг “Хуудсууд → Үйл ажиллагаа”-аас засна.</Notice>
       <HeroSettings value={groupHero} hasLogo={false} onChange={setGroupHero} />
     </>;
   const renderBasic = () => <>
@@ -324,7 +337,6 @@ export default function CompaniesAdmin() {
       <TriField label="Hero зургийн тайлбар (alt)" value={c.heroAlt} lang={lang} onChange={v => update({ heroAlt: v })} />
       <div className="mna-sep" />
       <h3>Гарчгийн байрлал, хэмжээ</h3>
-      <Notice kind="info">MN / EN / KO бүх хэлэнд ижил үйлчилнэ. Өөрчлөлтийг баруун талын урьдчилсан харагдацаас шууд харна; Desktop / Mobile товчоор шалгана уу.</Notice>
       <HeroSettings value={c.hero} hasLogo={!!c.logo} onChange={h => update({ hero: h })} />
       <div className="mna-sep" />
       <h3>Онцлох статус</h3>
@@ -371,8 +383,6 @@ export default function CompaniesAdmin() {
         <TriField label="Хэсгийн гарчиг" value={section.title} lang={lang} onChange={t => setSection(section.id, { title: t })} />
         <TriField label="Хэсгийн тайлбар" value={section.intro} lang={lang} area onChange={t => setSection(section.id, { intro: t })} hint="Хоосон бол харагдахгүй." />
       </>}
-      {section.id === 'tours' && <Notice kind="info">“Аялал, хөтөлбөр” хэсгийн нийтлэгдсэн, эхлэх огноо нь өнөөдрөөс хойш аяллууд автоматаар харагдана. Дууссан аялал харагдахгүй.</Notice>}
-      {section.id === 'news' && <Notice kind="info">Энэ компанид холбогдсон, нийтлэгдсэн мэдээ “Мэдээ” цэснээс (Холбогдох компани талбараар) автоматаар харагдана. Мэдээгүй үед хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'visa' && <Notice kind="warn">Хуучин хураамж, банкны данс, шалгуурыг баталгаажуулалгүй оруулахгүй. Карт бүрийг нээж текст ба/эсвэл зураг оруулаад, ЭСЯ / KVAC-ийн одоогийн мэдээлэлтэй тулгасны дараа “Нийтэлсэн”-ийг сонгоно. Ноорог эсвэл хоосон карт сайт дээр “Мэдээлэл бэлтгэгдэж байна” гэж харагдах бөгөөд цонх нээгдэхгүй. Утас, “Зөвлөгөө авах” товч нь “Холбоо барих, сошиал” хэсгийн мэдээллийг ашиглана.</Notice>}
       {section.id === 'visa' && <>
         <h3 style={{ marginTop: 6 }}>Албан ёсны материалын жагсаалтын холбоос</h3>
@@ -381,9 +391,7 @@ export default function CompaniesAdmin() {
         <TriField label="Товчны бичвэр" value={c.visaLink.label} lang={lang} onChange={v => update({ visaLink: { ...c.visaLink, label: v } })} />
         <TriField label="Товчны өмнөх тайлбар" value={c.visaLink.text} lang={lang} area onChange={v => update({ visaLink: { ...c.visaLink, text: v } })} />
       </>}
-      {section.id === 'gallery' && <Notice kind="warn">Зөвхөн компанийн бодит зургийг оруулна уу. Зураггүй бол хэсэг сайт дээр харагдахгүй.</Notice>}
       {section.id === 'venue' && <>
-        <Notice kind="info">Мэдэгдэхгүй мэдээллийг хоосон үлдээнэ үү — хоосон талбар сайт дээр харагдахгүй. Хүчин чадал, цагийн хуваарь, хаяг, Google Maps товч нь танилцуулгын хэсгийн мэдээллийн картуудад харагдана (гарчиг, дараалал, нуухыг “Танилцуулга → Мэдээллийн картууд”-аас).</Notice>
         <div className="mna-grid mna-grid-2">
           <Field label="Хүлээн авах хүчин чадал (хүн)" hint="Жишээ: 60 эсвэл 50–60"><input inputMode="numeric" value={v.capacity} maxLength={15} onChange={e => update({ venue: { ...v, capacity: e.target.value.replace(/[^\d\s–—-]/g, '') } })} /></Field>
           <Field label="Хаалттай арга хэмжээ (хүн)"><input inputMode="numeric" value={v.privateCapacity} onChange={e => update({ venue: { ...v, privateCapacity: e.target.value.replace(/\D/g, '') } })} /></Field>
@@ -396,7 +404,6 @@ export default function CompaniesAdmin() {
         <Field label="Захиалгын холбоо барих" hint="Нэр, утас эсвэл тайлбар"><input value={v.reservation} maxLength={200} onChange={e => update({ venue: { ...v, reservation: e.target.value } })} /></Field>
       </>}
       {section.id === 'contact' && <>
-        {id === 'balida' && <Notice kind="info">Энд оруулсан утас, Facebook, Instagram, и-мэйл нь BALIDA-гийн цэсний хуудсын “Захиалга өгөх”, “Ширээ захиалах” хэсэгт ашиглагдана. Хоосон бол тэнд группийн мэдээлэл орлохгүй.</Notice>}
         <Field label="Facebook (https://facebook.com/…)" hint={socialWarn('facebook') || 'Хоосон бол дүрс харагдахгүй (эсвэл группийн Facebook).'}><input value={so.facebook} onChange={e => update({ social: { ...so, facebook: e.target.value.trim() } })} /></Field>
         <Field label="Instagram (https://instagram.com/…)" hint={socialWarn('instagram')}><input value={so.instagram} onChange={e => update({ social: { ...so, instagram: e.target.value.trim() } })} /></Field>
         <div className="mna-grid mna-grid-2">
@@ -412,14 +419,13 @@ export default function CompaniesAdmin() {
   };
 
   const title = group ? 'Монгол Намшин ХХК' : LABEL[id];
-  // Each part opens and closes on its own; only the first starts open, so the page reads as a short list.
-  const card = (key: string, heading: string, note: ReactNode, body: ReactNode, hidden = false, first = false) =>
-    <div className="mna-form" key={`${shown}-${key}`}><details className={`mna-form-card mna-co-card${hidden ? ' is-hidden' : ''}`} open={first}>
-      <summary className="mna-form-head mna-form-toggle"><div><h2>{heading}</h2>{note && <p>{note}</p>}</div>
-        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Харагдаж байна</span>}
-        <span className="mna-cardbox-chev" aria-hidden="true" /></summary>
+  const card = (key: string, heading: string, body: ReactNode, hidden = false) =>
+    <div className="mna-form" key={`${shown}-${key}`}><section className={`mna-form-card mna-co-card${hidden ? ' is-hidden' : ''}`}>
+      <div className="mna-form-head mna-co-head"><h2>{heading}</h2>
+        {hidden ? <span className="mna-pill bad">Сайтад нуусан</span> : <span className="mna-pill ok">Харагдаж байна</span>}</div>
       <div className="mna-stack mna-pf-fields">{body}</div>
-    </details></div>;
+    </section></div>;
+  const openSection = listed.find(s => s.id === openPart);
   return <div className="mna-editor is-form is-pageform">
     <section className="mna-editor-center">
       <div className="mna-toolbar">
@@ -430,11 +436,10 @@ export default function CompaniesAdmin() {
       {draft.error && <div style={{ padding: 10 }}><Notice kind="bad">{draft.error} <button className="mna-btn small" onClick={() => void draft.load()}>Дахин</button></Notice></div>}
       <div className="mna-pf-body">
         {!draft.rows ? <div className="mna-pf-card"><Spinner label="Ачааллаж байна…" /></div> : group
-          ? card('group', 'Гарчгийн байрлал, хэмжээ', null, renderGroup(), false, true)
-          : <>
-            {card('basic', 'Hero ба үндсэн мэдээлэл', <>Бичвэрийг <b>{lang.toUpperCase()}</b> хэлээр засаж байна. Хэлийг дээрээс солино.</>, renderBasic(), false, true)}
-            {listed.map(sec => card(sec.id, SECTION_LABEL[sec.id] + (sec.id !== 'about' && sec.id in counts ? ` (${counts[sec.id]})` : ''), null, renderSection(sec), !sec.visible))}
-          </>}
+          ? card('group', 'Гарчгийн байрлал, хэмжээ', renderGroup())
+          : openSection
+            ? card(openSection.id, SECTION_LABEL[openSection.id] + (openSection.id !== 'about' && openSection.id in counts ? ` (${counts[openSection.id]})` : ''), renderSection(openSection), !openSection.visible)
+            : card('basic', 'Hero ба үндсэн мэдээлэл', renderBasic())}
         {draft.rows && <div className="mna-pf-save">
           <span className="mna-small mna-muted">Өөрчлөлт бүр эхлээд ноорог болно. “Нийтлэх” дарах хүртэл сайт өөрчлөгдөхгүй.</span>
           <div className="mna-pf-actions"><PublishBar draft={draft} label="Компанийн хуудсууд" onHistory={() => setHistory(true)} /></div>

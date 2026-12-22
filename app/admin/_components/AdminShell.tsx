@@ -33,6 +33,10 @@ type NavItem = { href: string; label: string; en: string; hint: string; icon: Re
 export const OPEN_PAGE_EVENT = 'mna:open-page';
 /** Sent by the page editor whenever the open page changes, so the sidebar can mark it. */
 export const PAGE_SHOWN_EVENT = 'mna:page-shown';
+/** Sent by the company editor: the parts of the open company page, listed under it in the sidebar. A part is opened
+ *  with OPEN_PAGE_EVENT, detail "<page>/<part>". */
+export const PAGE_PARTS_EVENT = 'mna:page-parts';
+export type PageParts = { page: string; open: string; parts: { key: string; label: string; hidden: boolean }[] };
 type NavGroup = { id: string; label: string; icon: ReactNode; items: NavItem[] };
 /** Sidebar, grouped by what the editor wants to do. Every admin screen appears exactly once. */
 export const NAV_GROUPS: NavGroup[] = [
@@ -135,10 +139,15 @@ export default function AdminShell({ children }: { children: ReactNode }) {
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   // The page open in the page editor (its sub-item in the sidebar is marked).
   const [shownPage, setShownPage] = useState('');
+  const [parts, setParts] = useState<PageParts | null>(null);
+  // A click on the company that is already open folds its parts away, and back.
+  const [folded, setFolded] = useState(false);
   useEffect(() => {
     const on = (e: Event) => setShownPage(String((e as CustomEvent).detail || ''));
+    const onParts = (e: Event) => setParts((e as CustomEvent<PageParts>).detail);
     window.addEventListener(PAGE_SHOWN_EVENT, on);
-    return () => window.removeEventListener(PAGE_SHOWN_EVENT, on);
+    window.addEventListener(PAGE_PARTS_EVENT, onParts);
+    return () => { window.removeEventListener(PAGE_SHOWN_EVENT, on); window.removeEventListener(PAGE_PARTS_EVENT, onParts); };
   }, []);
   const searchRef = useRef<HTMLInputElement>(null);
   const dirty = useRef(new Set<string>());
@@ -203,7 +212,11 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     setMenu(false); setQuery('');
   };
   const openChild = (item: NavItem, c: NavChild) => (e: React.MouseEvent) => {
-    setMenu(false); setQuery('');
+    const hasParts = item.href === '/admin/companies' && c.key !== 'group';
+    if (hasParts && pathname === item.href && shownPage === c.key) { e.preventDefault(); setFolded(v => !v); return; }
+    setFolded(false); setQuery('');
+    // On a phone the menu stays open here, so a part can be picked next.
+    if (!hasParts || pathname !== item.href) setMenu(false);
     // Already in the page editor: switch pages in place (the editor asks about unsaved changes itself).
     if (pathname === item.href) { e.preventDefault(); window.dispatchEvent(new CustomEvent(OPEN_PAGE_EVENT, { detail: c.key })); return; }
     if (!confirmLeave()) { e.preventDefault(); return; }
@@ -221,7 +234,13 @@ export default function AdminShell({ children }: { children: ReactNode }) {
       {a}
       {open && <div className="mna-nav-kids">{kids.map(c => {
         const on = active && (shownPage ? shownPage === c.key : c === item.children![0]);
-        return <Link key={c.key} href={c.href} className={`${on ? 'is-active' : ''}${c.child ? ' is-child' : ''}`} aria-current={on ? 'page' : undefined} onClick={openChild(item, c)}>{c.label}</Link>;
+        const own = on && parts?.page === c.key && item.href === '/admin/companies' ? parts.parts : [];
+        const row = <Link key={c.key} href={c.href} className={`${on ? (own.length ? 'is-open-co' : 'is-active') : ''}${c.child ? ' is-child' : ''}`} aria-current={on && !own.length ? 'page' : undefined} aria-expanded={own.length ? !folded : undefined} onClick={openChild(item, c)}>{c.label}</Link>;
+        if (!own.length) return row;
+        return <div key={c.key} className="mna-nav-co">{row}
+          {!folded && <div className="mna-nav-parts">{own.map(x => <button key={x.key} type="button" className={`${parts?.open === x.key ? 'is-active' : ''}${x.hidden ? ' is-off' : ''}`} aria-current={parts?.open === x.key ? 'page' : undefined} title={x.hidden ? 'Сайтад нуусан' : undefined}
+            onClick={() => { setMenu(false); setQuery(''); window.dispatchEvent(new CustomEvent(OPEN_PAGE_EVENT, { detail: `${c.key}/${x.key}` })); }}>{x.label}</button>)}</div>}
+        </div>;
       })}</div>}
     </div>;
   };
