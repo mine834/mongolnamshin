@@ -48,7 +48,7 @@ const UI = {
   location: { mn: 'Байршил', en: 'Location', ko: '위치' },
   viewMap: { mn: 'Газрын зураг дээр харах', en: 'View on map', ko: '지도에서 보기' },
   email: { mn: 'И-мэйл', en: 'E-mail', ko: '이메일' },
-  openPage: { mn: 'Хуудас руу орох ↗', en: 'Open page ↗', ko: '페이지 열기 ↗' },
+  openPage: { mn: 'Хуудас руу орох', en: 'Open page', ko: '페이지 열기' },
   inquiry: { mn: 'Хүсэлт илгээх', en: 'Send an inquiry', ko: '문의 보내기' },
   contactLead: { mn: 'Асуулт, хүсэлтээ бидэнд илгээнэ үү.', en: 'Send us your questions and requests.', ko: '궁금한 점이나 요청 사항을 보내 주세요.' },
   others: { mn: 'Группийн бусад компаниуд', en: 'Other group companies', ko: '그룹 내 다른 회사' },
