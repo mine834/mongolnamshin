@@ -315,12 +315,13 @@ function OffsetPanel({ id, title, hint, draft }: { id: LayoutId; title: string; 
 
 /** The image's frame in the preview: its shape and how the site's CSS draws it without saved framing. */
 type ImageProbe = { aspect: number; baseline: ImagePos };
-/** The element's current on-page font size (px) in the preview, so size controls start from what is shown. */
-function probeFontSize(doc: Document | null, source: string): number | null {
+/** The element's current on-page font size (px) and whether the design makes it bold, so the controls start from what is shown. */
+type FontProbe = { size: number; bold: boolean };
+function probeFont(doc: Document | null, source: string): FontProbe | null {
   const el = doc?.querySelector<HTMLElement>(`[data-mn-cms-key="${CSS.escape(source)}"]`);
   if (!el || !el.getClientRects().length) return null;
-  const px = parseFloat(getComputedStyle(el).fontSize);
-  return Number.isFinite(px) && px > 0 ? Math.round(px) : null;
+  const cs = getComputedStyle(el), px = parseFloat(cs.fontSize);
+  return Number.isFinite(px) && px > 0 ? { size: Math.round(px), bold: Number(cs.fontWeight) >= 600 } : null;
 }
 
 function probeImage(doc: Document | null, source: string): ImageProbe | null {
@@ -343,7 +344,7 @@ function probeImage(doc: Document | null, source: string): ImageProbe | null {
 // Colours already used by the site theme (logo navy and green, body text, muted text, white).
 const BRAND_SWATCHES = [['#22398a', 'Брэнд navy'], ['#1d2f74', 'Гүн navy'], ['#38ad90', 'Логоны ногоон'], ['#172033', 'Үндсэн бичвэр'], ['#5b6473', 'Саарал бичвэр'], ['#ffffff', 'Цагаан']] as const;
 
-function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, styleOnly = false }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => number | null; styleOnly?: boolean }) {
+function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, styleOnly = false }: { item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; probe?: () => ImageProbe | null; fontProbe?: () => FontProbe | null; styleOnly?: boolean }) {
   const route: CmsRoute = item.shared ? '/' : page.record;
   const textRef = { route, lang, kind: item.kind, source: item.source } as const;
   const styleRef = { route, lang, kind: 'format' as const, source: STYLE + item.source };
@@ -353,7 +354,8 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
   const [allLangs, setAllLangs] = useState(true);
   const [picker, setPicker] = useState(false);
   const [step, setStep] = useState(4);
-  const [baseSize] = useState(() => (item.kind === 'text' ? fontProbe?.() ?? null : null));
+  const [base] = useState(() => (item.kind === 'text' ? fontProbe?.() ?? null : null));
+  const baseSize = base?.size ?? null, baseBold = base ? base.bold : /^h[1-6]$/.test(item.tag);
   const hidden = current === HIDDEN;
   const langsFor = (all: boolean) => all && item.stable ? LANGS : [lang];
 
@@ -406,6 +408,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
   }
 
   const styled = !isEmptyStyle(style);
+  const bold = style.fontWeight ? style.fontWeight >= 600 : baseBold;
   const resetStyle = () => { for (const l of langsFor(allLangs)) draft.set({ ...styleRef, lang: l }, null); };
   const nudge = (dx: number, dy: number) => setStyle({ x: style.x + dx * step, y: style.y + dy * step });
   return <div className="mna-insp">
@@ -435,7 +438,7 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
     </>}
 
     <section className="mna-insp-card">
-      <header><span>Үсэг</span>{(style.fontSize || style.fontWeight || style.lineHeight || style.align) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ fontSize: 0, fontWeight: 0, lineHeight: 0, align: '' })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
+      <header><span>Үсэг</span>{(style.fontSize || style.fontWeight || style.lineHeight || style.align || style.italic || style.underline) ? <button type="button" className="mna-insp-clear" onClick={() => setStyle({ fontSize: 0, fontWeight: 0, lineHeight: 0, align: '', italic: undefined, underline: undefined })}>Одоогийнх руу</button> : <em>Одоогийн</em>}</header>
       <div className="mna-insp-label">Хэмжээ <b>{style.fontSize ? `${style.fontSize}px` : baseSize ? `Одоогийн · ${baseSize}px` : 'Одоогийн'}</b></div>
       <div className="mna-insp-size">
         <button type="button" aria-label="Жижигрүүлэх" onClick={() => setStyle({ fontSize: Math.max(8, (style.fontSize || baseSize || 16) - 2) })}>A−</button>
@@ -443,10 +446,12 @@ function ElementInspector({ item, page, lang, setLang, draft, probe, fontProbe, 
         <button type="button" aria-label="Томруулах" onClick={() => setStyle({ fontSize: Math.min(150, (style.fontSize || baseSize || 16) + 2) })}>A+</button>
         <input type="number" min={0} max={150} value={style.fontSize || ''} placeholder={baseSize ? String(baseSize) : '—'} onChange={e => setStyle({ fontSize: Number(e.target.value) || 0 })} aria-label="Үсгийн хэмжээ (px)" />
       </div>
-      <div className="mna-insp-label">Жин</div>
-      <div className="mna-seg mna-seg-grid" role="group" aria-label="Жин">
-        {([[0, 'Одоогийн'], [300, 'Нимгэн'], [400, 'Энгийн'], [600, 'Дунд'], [700, 'Тод'], [900, 'Хэт тод']] as const).map(([w, l]) =>
-          <button key={w} type="button" aria-pressed={style.fontWeight === w} onClick={() => setStyle({ fontWeight: w })} style={w ? { fontWeight: w } : undefined}>{l}</button>)}
+      {/* MN_TEXT_BIU_V1: Word-style toggles. Bold off on text the design makes bold is stored as regular weight. */}
+      <div className="mna-insp-label">Хэлбэр</div>
+      <div className="mna-biu" role="group" aria-label="Үсгийн хэлбэр">
+        <button type="button" aria-pressed={bold} title="Тод" aria-label="Тод" onClick={() => setStyle({ fontWeight: bold === baseBold ? (bold ? 400 : 700) : 0 })}><b>B</b></button>
+        <button type="button" aria-pressed={!!style.italic} title="Налуу" aria-label="Налуу" onClick={() => setStyle({ italic: style.italic ? undefined : true })}><i>I</i></button>
+        <button type="button" aria-pressed={!!style.underline} title="Доогуур зураас" aria-label="Доогуур зураас" onClick={() => setStyle({ underline: style.underline ? undefined : true })}><u>U</u></button>
       </div>
       <div className="mna-insp-two">
         <div>
@@ -578,7 +583,7 @@ function isShortText(i: Item, current: string | null | undefined) {
 
 function FormField({ item, page, lang, setLang, draft, name, focused, onFocus, probe, fontProbe }: {
   item: Item; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; name: string; focused: boolean; onFocus: () => void;
-  probe?: () => ImageProbe | null; fontProbe?: () => number | null;
+  probe?: () => ImageProbe | null; fontProbe?: () => FontProbe | null;
 }) {
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
@@ -662,7 +667,7 @@ function VideoField({ value, live, onChange }: { value: string; live: string; on
 function SectionForm({ section, page, lang, setLang, draft, order, move, focus, setFocus, top, layout, probes, defaultOpen = true }: {
   section: Section; page: PageDef; lang: Lang; setLang: (l: Lang) => void; draft: CmsDraft; order: string[]; move: (dir: -1 | 1) => void;
   focus?: string; setFocus: (uid: string) => void; top?: ReactNode; layout?: ReactNode;
-  probes: { image: (source: string) => ImageProbe | null; font: (source: string) => number | null };
+  probes: { image: (source: string) => ImageProbe | null; font: (source: string) => FontProbe | null };
   defaultOpen?: boolean;
 }) {
   const visRef = { route: page.record, lang: 'mn' as const, kind: 'text' as const, source: SECTION + section.id };
@@ -989,7 +994,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           formSections.map((sec, n) => <SectionForm key={`${sec.id}|${page.path}`} defaultOpen={n === 0} section={sec} page={page} lang={lang} setLang={setLang} draft={draft} order={order} move={d => move(sec.id, d)}
             focus={sel.section === sec.id ? sel.item : undefined} setFocus={uid => setSel({ section: sec.id, item: uid })}
             top={sectionTop(sec.id)} layout={layoutPanels(false, true, sec)}
-            probes={{ image: src => probeImage(docRef.current, src), font: src => probeFontSize(docRef.current, src) }} />)}
+            probes={{ image: src => probeImage(docRef.current, src), font: src => probeFont(docRef.current, src) }} />)}
         {formSections.length > 0 && <div className="mna-pf-save">
           <div className="mna-pf-actions"><PublishBar draft={draft} label={`${page.label} (${page.path})`} onHistory={() => setHistory(true)} /></div>
         </div>}
@@ -1045,7 +1050,7 @@ export default function PageEditor({ pages, scopeFor, allow, emptyHint, sectionP
           <div className="mna-row" style={{ justifyContent: 'space-between' }}>
             <button type="button" className="mna-btn small ghost" onClick={() => setSel({ section: section.id })} disabled={!item}>← {section.label}</button>
           </div>
-          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={item.kind === 'image' ? () => probeImage(docRef.current, item.source) : undefined} fontProbe={item.stable ? () => probeFontSize(docRef.current, item.source) : undefined} /> : <>
+          {item ? <ElementInspector key={item.uid} item={item} page={page} lang={lang} setLang={setLang} draft={draft} probe={item.kind === 'image' ? () => probeImage(docRef.current, item.source) : undefined} fontProbe={item.stable ? () => probeFont(docRef.current, item.source) : undefined} /> : <>
             {section.id === TOURS_HERO_SECTION && <><ToursHeroEditor draft={draft} slide={heroSlide} onSlide={chooseSlide} /><div className="mna-sep" /></>}
             {(() => { const extra = sectionPanel?.(section.id, draft, lang); return extra ? <>{extra}<div className="mna-sep" /></> : null; })()}
             <SectionInspector section={section} page={page} draft={draft} order={order} move={d => move(section.id, d)} />

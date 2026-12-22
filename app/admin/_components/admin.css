@@ -420,7 +420,6 @@
 .mna .mna-switch input:checked+span{background:#38ad90}
 .mna .mna-switch input:checked+span::after{transform:translateX(16px)}
 .mna .mna-switch input:focus-visible+span{outline:2px solid #1b3354;outline-offset:2px}
-.mna .mna-seg.mna-seg-grid{display:grid;grid-template-columns:repeat(3,1fr)}
 
 /* ===== Page editor: form view (default) ===== */
 .mna-editor.is-form{grid-template-columns:250px minmax(0,1fr)}
@@ -760,3 +759,9 @@
 .mna .mna-pf-actions .mna-dirty{font-size:12px}
 /* phones: the top bar already says “unsaved”, so the buttons fit on one line */
 @media (max-width:480px){.mna .mna-pf-save{padding:6px}.mna .mna-pf-actions .mna-dirty{display:none}.mna .mna-pf-actions{gap:4px}.mna .mna-pf-actions .mna-btn{padding:0 7px;font-size:12px}}
+
+/* MN_TEXT_BIU_V1: bold / italic / underline, as in a word processor */
+.mna .mna-biu{display:flex;gap:6px}
+.mna .mna-biu>button{width:40px;height:36px;border:1px solid #e4e8f2;border-radius:9px;background:#fff;color:#344054;font-size:16px;cursor:pointer;font-family:Georgia,serif}
+.mna .mna-biu>button:hover{background:#eef2fb}
+.mna .mna-biu>button[aria-pressed=true]{background:#14264b;border-color:#14264b;color:#fff}

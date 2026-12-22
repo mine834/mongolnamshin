@@ -2953,7 +2953,7 @@ html body .nm-site .mn-tours-cta-fixed .nm-cta a {
 html body [data-mn-cms-rendered]:not(#mnCmsA):not(#mnCmsB):not(#mnCmsC):not(#mnCmsD) {
   
   font-weight: var(--mn-fw, inherit) !important;
-  font-style: inherit !important;
+  font-style: var(--mn-fi, inherit) !important;
   font-size: var(--mn-fs, inherit) !important;
   line-height: var(--mn-lh, inherit) !important;
   color: var(--mn-fc, inherit) !important;

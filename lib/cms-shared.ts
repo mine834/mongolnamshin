@@ -134,7 +134,7 @@ export const PAGES: PageDef[] = [
 export const pageByPath = (path: string) => PAGES.find(p => p.path === path);
 
 // ---------- element style ----------
-export type ElementStyle = { x: number; y: number; fontSize: number; align: '' | 'left' | 'center' | 'right'; color: string; fontWeight: number; lineHeight: number; fontFamily?: string };
+export type ElementStyle = { x: number; y: number; fontSize: number; align: '' | 'left' | 'center' | 'right'; color: string; fontWeight: number; lineHeight: number; fontFamily?: string; /** Stored only when on. */ italic?: true; underline?: true };
 export const EMPTY_STYLE: ElementStyle = { x: 0, y: 0, fontSize: 0, align: '', color: '', fontWeight: 0, lineHeight: 0 };
 const HEX = /^#[0-9a-f]{6}$/i;
 const clampInt = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : 0;
@@ -147,10 +147,11 @@ export function sanitizeElementStyle(input: unknown): ElementStyle {
     color: typeof d.color === 'string' && HEX.test(d.color) ? d.color : '',
     fontWeight: typeof d.fontWeight === 'number' && [300, 400, 500, 600, 700, 800, 900].includes(d.fontWeight) ? d.fontWeight : 0,
     lineHeight: lh,
+    ...(d.italic === true && { italic: true as const }), ...(d.underline === true && { underline: true as const }),
   };
   return out;
 }
-export const isEmptyStyle = (s: ElementStyle) => !s.x && !s.y && !s.fontSize && !s.align && !s.color && !s.fontWeight && !s.lineHeight;
+export const isEmptyStyle = (s: ElementStyle) => !s.x && !s.y && !s.fontSize && !s.align && !s.color && !s.fontWeight && !s.lineHeight && !s.italic && !s.underline;
 
 // ---------- section style ----------
 export type SectionStyle = { bg: string; color: string; pt: number | null; pb: number | null; align: '' | 'left' | 'center' | 'right' };

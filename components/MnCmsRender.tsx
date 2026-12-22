@@ -74,6 +74,8 @@ function styleFrom(raw?: string): React.CSSProperties | undefined {
     if (d.align === 'left' || d.align === 'center' || d.align === 'right') { result.textAlign = d.align; if (d.align !== 'left') result.display = 'block'; }
     if (typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color)) vars['--mn-fc'] = d.color;
     if (typeof d.fontWeight === 'number' && [300, 400, 500, 600, 700, 800, 900].includes(d.fontWeight)) vars['--mn-fw'] = String(d.fontWeight);
+    if (d.italic === true) vars['--mn-fi'] = 'italic';
+    if (d.underline === true) { result.textDecorationLine = 'underline'; result.textUnderlineOffset = '.18em'; }
     // Font families come only from the two global settings (Design Settings); a family stored in an old
     // per-element record is kept in the data but no longer applied.
     Object.assign(result, vars);
